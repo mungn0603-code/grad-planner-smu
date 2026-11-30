@@ -3,9 +3,9 @@
 www.smu.ac.kr '학사안내' 페이지 본문과 첨부 PDF 글자를 카테고리별 마크다운으로 저장한다.
   python etl/smu-cheonan/collect_rules.py
 결과: data/smu-cheonan/rules-docs/<카테고리>/*.md, index.json (학교 홈페이지 학사안내·FAQ + 규정관리시스템 학생 규정 22개)
-첨부 원본(PDF·HWP)은 rules-docs/_files/ (git 제외). HWP 글자는 아직 뽑지 않는다.
+첨부 원본(PDF·HWP)은 rules-docs/_files/ (git 제외). HWP는 hwp5html(pyhwp)이 깔려 있으면 표를 읽는다.
 """
-import io, json, re, sys, time, urllib.parse, urllib.request
+import io, json, re, shutil, subprocess, sys, tempfile, time, urllib.parse, urllib.request
 from datetime import date
 from pathlib import Path
 
@@ -44,6 +44,8 @@ REGS = {
                 '외국인유학생 및 어학연수생 관리 규정', '학생생활관 규정'],
 }
 SKIP_ATTACH = re.compile(r'시간표|서울')  # 강의시간표·서울캠퍼스 첨부는 받지 않는다
+# 학생과 관계없는 FAQ: 교원자격증 재교부, 강사 계좌등록 (사용자 결정 2026-11-30)
+SKIP_FAQ = {'745218', '264773'}
 
 
 def get(url: str) -> bytes:
@@ -69,6 +71,24 @@ def pdf_text(data: bytes) -> str:
     return '\n'.join((p.extract_text() or '') for p in PdfReader(io.BytesIO(data)).pages).strip()
 
 
+def hwp_text(path: Path) -> str:
+    """HWP 표를 한 줄에 한 행으로. hwp5txt는 표를 '<표>'로만 내서 hwp5html(pyhwp, 별도 설치 도구)로 푼다."""
+    if not shutil.which('hwp5html'):
+        print(f'  hwp5html 없음, 건너뜀: {path.name}')
+        return ''
+    with tempfile.TemporaryDirectory() as tmp:
+        subprocess.run(['hwp5html', '--output', tmp, str(path)], check=True, capture_output=True)
+        s = BeautifulSoup((Path(tmp) / 'index.xhtml').read_text(encoding='utf-8'), 'html.parser')
+    for tr in s.select('tr'):
+        tr.replace_with(' | '.join(c.get_text(' ', strip=True) for c in tr.select('th, td')) + '\n')
+    return '\n'.join(l.strip() for l in s.get_text('\n').splitlines() if l.strip())
+
+
+def is_seoul(text: str) -> bool:
+    """서울캠퍼스에만 있는 학과가 나오고 천안 학과가 없으면 서울 표."""
+    return bool(re.search(r'국어교육|역사콘텐츠|휴먼지능', text)) and not re.search(r'간호|그린화학', text)
+
+
 def save(cat: str, slug: str, title: str, url: str, body: str, index: list, **extra):
     d = OUT / cat
     d.mkdir(parents=True, exist_ok=True)
@@ -91,11 +111,13 @@ def attachments(node, page_url: str, cat: str, slug: str, title: str, index: lis
         FILES.mkdir(parents=True, exist_ok=True)
         n += 1
         ext = 'pdf' if data[:4] == b'%PDF' else 'hwp'
-        (FILES / f'{slug}-{n}.{ext}').write_bytes(data)
-        if ext == 'pdf':
-            save(cat, f'{slug}-첨부{n}', f'{title} 첨부: {name}', url, pdf_text(data), index, attachment_of=page_url)
-        else:
-            print(f'  HWP 건너뜀(글자 추출 미구현): {name}')
+        f = FILES / f'{slug}-{n}.{ext}'
+        f.write_bytes(data)
+        text = pdf_text(data) if ext == 'pdf' else hwp_text(f)
+        if is_seoul(text):  # 졸업이수학점 첨부는 서울·천안 표가 섞여 있다. 서울 표는 혼동을 주므로 뺀다(사용자 결정 2026-11-30)
+            print(f'  서울캠퍼스 표 뺌: {name}')
+        elif text:
+            save(cat, f'{slug}-첨부{n}', f'{title} 첨부: {name}', url, text, index, attachment_of=page_url)
         if limit and n >= limit:
             break
 
@@ -110,6 +132,8 @@ def faq(index: list):
             break
         nos += [x for x in found if x not in nos]
     for no in nos:
+        if no in SKIP_FAQ:
+            continue
         url = f'{page}?mode=view&articleNo={no}'
         node = main_content(get(url))
         head = node.select_one('.board-view-title-wrap')

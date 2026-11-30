@@ -211,30 +211,6 @@
   "chars": 1279
  },
  {
-  "title": "졸업 첨부: 2026학년도 입학자 기준 졸업이수학점.pdf",
-  "category": "05_졸업",
-  "url": "https://www.smu.ac.kr/kor/life/credits.do?mode=download&articleNo=763584&attachNo=555248",
-  "campus": "공통",
-  "dept": "전체",
-  "years": "확인 전",
-  "fetched": "2026-11-30",
-  "attachment_of": "https://www.smu.ac.kr/kor/life/credits.do",
-  "file": "05_졸업/credits-첨부2.md",
-  "chars": 2152
- },
- {
-  "title": "졸업 첨부: 2025학년도 입학자 기준 졸업이수학점.pdf",
-  "category": "05_졸업",
-  "url": "https://www.smu.ac.kr/kor/life/credits.do?mode=download&articleNo=753984&attachNo=544335",
-  "campus": "공통",
-  "dept": "전체",
-  "years": "확인 전",
-  "fetched": "2026-11-30",
-  "attachment_of": "https://www.smu.ac.kr/kor/life/credits.do",
-  "file": "05_졸업/credits-첨부3.md",
-  "chars": 2216
- },
- {
   "title": "졸업 첨부: 2025학년도 입학자 졸업이수학점 현황.pdf",
   "category": "05_졸업",
   "url": "https://www.smu.ac.kr/kor/life/credits.do?mode=download&articleNo=753888&attachNo=543900",
@@ -245,18 +221,6 @@
   "attachment_of": "https://www.smu.ac.kr/kor/life/credits.do",
   "file": "05_졸업/credits-첨부4.md",
   "chars": 1758
- },
- {
-  "title": "졸업 첨부: 2024학년도 입학자 기준 졸업이수학점.pdf",
-  "category": "05_졸업",
-  "url": "https://www.smu.ac.kr/kor/life/credits.do?mode=download&articleNo=743967&attachNo=531849",
-  "campus": "공통",
-  "dept": "전체",
-  "years": "확인 전",
-  "fetched": "2026-11-30",
-  "attachment_of": "https://www.smu.ac.kr/kor/life/credits.do",
-  "file": "05_졸업/credits-첨부5.md",
-  "chars": 2299
  },
  {
   "title": "졸업 첨부: 2024학년도 입학자 졸업이수학점.pdf",
@@ -273,18 +237,6 @@
  {
   "title": "졸업 첨부: 2023학년도 입학자 졸업이수학점.pdf",
   "category": "05_졸업",
-  "url": "https://www.smu.ac.kr/kor/life/credits.do?mode=download&articleNo=739089&attachNo=525983",
-  "campus": "공통",
-  "dept": "전체",
-  "years": "확인 전",
-  "fetched": "2026-11-30",
-  "attachment_of": "https://www.smu.ac.kr/kor/life/credits.do",
-  "file": "05_졸업/credits-첨부7.md",
-  "chars": 1868
- },
- {
-  "title": "졸업 첨부: 2023학년도 입학자 졸업이수학점.pdf",
-  "category": "05_졸업",
   "url": "https://www.smu.ac.kr/kor/life/credits.do?mode=download&articleNo=734465&attachNo=520044",
   "campus": "공통",
   "dept": "전체",
@@ -295,16 +247,16 @@
   "chars": 1807
  },
  {
-  "title": "졸업 첨부: 2022학년도 입학자 졸업이수학점.pdf",
+  "title": "졸업 첨부: 2022학년도_입학자_졸업이수학점.hwp",
   "category": "05_졸업",
-  "url": "https://www.smu.ac.kr/kor/life/credits.do?mode=download&articleNo=739088&attachNo=525982",
+  "url": "https://www.smu.ac.kr/kor/life/credits.do?mode=download&articleNo=727427&attachNo=561383",
   "campus": "공통",
   "dept": "전체",
   "years": "확인 전",
   "fetched": "2026-11-30",
   "attachment_of": "https://www.smu.ac.kr/kor/life/credits.do",
-  "file": "05_졸업/credits-첨부9.md",
-  "chars": 1868
+  "file": "05_졸업/credits-첨부10.md",
+  "chars": 3294
  },
  {
   "title": "졸업",
@@ -428,17 +380,6 @@
   "fetched": "2026-11-30",
   "file": "09_FAQ/faq-746604.md",
   "chars": 167
- },
- {
-  "title": "교직)교원자격증 재교부 안내",
-  "category": "09_FAQ",
-  "url": "https://www.smu.ac.kr/kor/life/faq.do?mode=view&articleNo=745218",
-  "campus": "공통",
-  "dept": "전체",
-  "years": "확인 전",
-  "fetched": "2026-11-30",
-  "file": "09_FAQ/faq-745218.md",
-  "chars": 493
  },
  {
   "title": "학사)이번 학기 장학금을 받았는데, 휴학을 하고 싶어요. 장학금 이월 가능한가요?",
@@ -571,17 +512,6 @@
   "fetched": "2026-11-30",
   "file": "09_FAQ/faq-264774.md",
   "chars": 87
- },
- {
-  "title": "학사)신규제청강사 계좌등록 방법은?",
-  "category": "09_FAQ",
-  "url": "https://www.smu.ac.kr/kor/life/faq.do?mode=view&articleNo=264773",
-  "campus": "공통",
-  "dept": "전체",
-  "years": "확인 전",
-  "fetched": "2026-11-30",
-  "file": "09_FAQ/faq-264773.md",
-  "chars": 140
  },
  {
   "title": "일반)비밀번호 찾기는 어떻게 진행하나요?",
