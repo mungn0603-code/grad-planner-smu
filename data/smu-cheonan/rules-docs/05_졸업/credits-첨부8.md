@@ -5,7 +5,7 @@ url: "https://www.smu.ac.kr/kor/life/credits.do?mode=download&articleNo=734465&a
 campus: "천안"
 dept: "전체"
 years: "2023"
-fetched: "2026-11-30"
+fetched: "2026-12-01"
 attachment_of: "https://www.smu.ac.kr/kor/life/credits.do"
 ---
 

@@ -5,7 +5,7 @@ url: "https://primeee.smu.ac.kr/primeee/index.do"
 campus: "천안"
 dept: "전자공학과"
 years: "2025"
-fetched: "2026-11-30"
+fetched: "2026-12-01"
 ---
 
 # 전자공학과 교육과정(2025학년도 입학)

@@ -5,7 +5,7 @@ url: "https://smkorean.smu.ac.kr/smkorean/index.do"
 campus: "천안"
 dept: "한국언어문화전공"
 years: "2022"
-fetched: "2026-11-30"
+fetched: "2026-12-01"
 ---
 
 # 한국언어문화전공 교육과정(2022학년도 입학)

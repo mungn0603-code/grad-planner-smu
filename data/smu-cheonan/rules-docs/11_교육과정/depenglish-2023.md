@@ -5,7 +5,7 @@ url: "https://depenglish.smu.ac.kr/depenglish/index.do"
 campus: "천안"
 dept: "영어권지역학전공"
 years: "2023"
-fetched: "2026-11-30"
+fetched: "2026-12-01"
 ---
 
 # 영어권지역학전공 교육과정(2023학년도 입학)

@@ -5,7 +5,7 @@ url: "https://www.smu.ac.kr/kor/life/CourseRegistration.do?mode=download&article
 campus: "천안"
 dept: "전체"
 years: "2023~"
-fetched: "2026-11-30"
+fetched: "2026-12-01"
 attachment_of: "https://www.smu.ac.kr/kor/life/CourseRegistration.do?mode=view&articleNo=767412&article.offset=0&articleLimit=10"
 ---
 

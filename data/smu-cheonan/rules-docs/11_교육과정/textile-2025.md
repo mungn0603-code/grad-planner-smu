@@ -5,7 +5,7 @@ url: "https://textile.smu.ac.kr/textile/index.do"
 campus: "천안"
 dept: "텍스타일디자인전공"
 years: "2025"
-fetched: "2026-11-30"
+fetched: "2026-12-01"
 ---
 
 # 텍스타일디자인전공 교육과정(2025학년도 입학)

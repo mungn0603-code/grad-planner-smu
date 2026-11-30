@@ -5,7 +5,7 @@ url: "https://sportforall.smu.ac.kr/sportforall/index.do"
 campus: "천안"
 dept: "사회체육학과"
 years: "2022"
-fetched: "2026-11-30"
+fetched: "2026-12-01"
 ---
 
 # 사회체육학과 교육과정(2022학년도 입학)

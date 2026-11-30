@@ -5,3 +5,6 @@ pypdf==6.18.1
 beautifulsoup4==4.15.0
 # openpyxl: SM-CDR 엑셀(SM-CDR_DB.xlsx) 읽기(etl/smu-cheonan/convert_guide.py), MIT
 openpyxl==3.1.5
+# pypdfium2: 글자 없는(스캔) PDF를 그림으로 바꿔 Tesseract로 읽기(collect_rules.py ocr_pdf), BSD-3-Clause/Apache-2.0
+# Tesseract OCR(Apache-2.0)은 pip가 아니라 PC에 따로 설치: winget install UB-Mannheim.TesseractOCR, 한국어 데이터 kor.traineddata(tessdata_best)를 TESSDATA_PREFIX 폴더에
+pypdfium2==5.15.2

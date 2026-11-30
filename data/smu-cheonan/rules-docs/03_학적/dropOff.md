@@ -5,7 +5,7 @@ url: "https://www.smu.ac.kr/kor/life/dropOff.do"
 campus: "공통"
 dept: "전체"
 years: "전체"
-fetched: "2026-11-30"
+fetched: "2026-12-01"
 ---
 
 # 자퇴 및 제적

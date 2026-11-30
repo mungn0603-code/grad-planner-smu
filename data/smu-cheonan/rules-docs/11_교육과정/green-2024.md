@@ -5,7 +5,7 @@ url: "https://green.smu.ac.kr/green/index.do"
 campus: "천안"
 dept: "그린화학공학과"
 years: "2024"
-fetched: "2026-11-30"
+fetched: "2026-12-01"
 ---
 
 # 그린화학공학과 교육과정(2024학년도 입학)

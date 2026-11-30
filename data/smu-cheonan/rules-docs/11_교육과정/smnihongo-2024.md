@@ -5,7 +5,7 @@ url: "https://smnihongo.smu.ac.kr/smnihongo/index.do"
 campus: "천안"
 dept: "일본어권지역학전공"
 years: "2024"
-fetched: "2026-11-30"
+fetched: "2026-12-01"
 ---
 
 # 일본어권지역학전공 교육과정(2024학년도 입학)

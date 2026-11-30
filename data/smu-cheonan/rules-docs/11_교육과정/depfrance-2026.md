@@ -5,7 +5,7 @@ url: "https://depfrance.smu.ac.kr/depfrance/index.do"
 campus: "천안"
 dept: "프랑스어권지역학전공"
 years: "2026"
-fetched: "2026-11-30"
+fetched: "2026-12-01"
 ---
 
 # 프랑스어권지역학전공 교육과정(2026학년도 입학)

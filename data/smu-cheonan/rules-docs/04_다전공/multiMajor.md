@@ -5,7 +5,7 @@ url: "https://www.smu.ac.kr/kor/life/multiMajor.do"
 campus: "공통"
 dept: "전체"
 years: "전체"
-fetched: "2026-11-30"
+fetched: "2026-12-01"
 ---
 
 # 다전공(제2전공)
