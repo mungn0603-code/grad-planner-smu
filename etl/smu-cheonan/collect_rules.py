@@ -1,0 +1,170 @@
+"""학교 공통 학사 규정 수집(ADR 0035, 이슈 #106).
+
+www.smu.ac.kr '학사안내' 페이지 본문과 첨부 PDF 글자를 카테고리별 마크다운으로 저장한다.
+  python etl/smu-cheonan/collect_rules.py
+결과: data/smu-cheonan/rules-docs/<카테고리>/*.md, index.json (학교 홈페이지 학사안내·FAQ + 규정관리시스템 학생 규정 22개)
+첨부 원본(PDF·HWP)은 rules-docs/_files/ (git 제외). HWP 글자는 아직 뽑지 않는다.
+"""
+import io, json, re, sys, time, urllib.parse, urllib.request
+from datetime import date
+from pathlib import Path
+
+from bs4 import BeautifulSoup
+from pypdf import PdfReader
+
+BASE = 'https://www.smu.ac.kr'
+OUT = Path(__file__).resolve().parents[2] / 'data' / 'smu-cheonan' / 'rules-docs'
+FILES = OUT / '_files'
+UA = {'User-Agent': 'Mozilla/5.0 (grad-planner rules collector)'}
+TODAY = date.today().isoformat()
+
+# 카테고리 폴더 → (경로, 제목)
+PAGES = {
+    '01_학칙규정': [('policyGuide', '학사제도 안내서')],
+    '02_수강': [('sugang', '수강신청 안내'), ('abandonment', '학점포기'), ('seasonal', '계절수업'), ('attendance_guide', '출결 지침 안내')],
+    '03_학적': [('leave', '학적변동(휴학)'), ('reinstatement', '복학'), ('readmission', '재입학'), ('dropOff', '자퇴 및 제적'), ('warning', '학사경고')],
+    '04_다전공': [('majorChoice', '전공선택'), ('advancedDegree', '심화전공'), ('multiMajor', '다전공(제2전공)'), ('multiMajor2', '다전공(연계/융합전공)'),
+               ('multiMajor3', '다전공(자기설계융합전공)'), ('minor', '부전공'), ('microMajor', '마이크로전공')],
+    '05_졸업': [('credits', '졸업'), ('requirements', '졸업의 요건'), ('earlygradu', '조기졸업'), ('graduatecertificate', '졸업인증제'), ('thesis', '포트폴리오 졸업인증제')],
+    '06_성적': [('evaluation', '성적')],
+    '07_장학': [('scholarships', '교내 장학금')],  # scholarships2(천안)는 본문이 같다
+}
+# onlineGuide·academicCalendar는 본문이 스크립트로 그려져 글자가 없어 뺐다(2026-11-30). 08_학사일정은 빈 폴더로 남는다.
+
+# 규정관리시스템(rule.smu.ac.kr) 학생 관련 규정 22개. 사용자가 목록에서 고름(2026-11-30, ADR 0035)
+RULE = 'https://rule.smu.ac.kr/smulaw/jsp/lkms3/jsp'
+REGS = {
+    '01_학칙규정': ['학칙', '학사에 관한 규정', '시간제 등록생 운영에 관한 시행세칙'],
+    '02_수강': ['국내대학 간 학점교류에 관한 시행세칙', '원격수업 개발 및 운영에 관한 시행세칙', '현장실습학기제 운영 규정'],
+    '04_다전공': ['마이크로전공에 관한 시행세칙', '컴퓨터·정보(공)학교육인증에 관한 규정', '지능형로봇학과 운영에 관한 시행세칙',
+               '바이오헬스 융합전공 운영에 관한 시행세칙', '공동체혁신 융합전공 운영에 관한 시행세칙'],
+    '05_졸업': ['SM-IN 핵심역량 인증에 관한 시행세칙', '비교과교육과정 마일리지 시행세칙'],
+    '07_장학': ['장학금 지급 규정', '국가장학금(Ⅰ,Ⅱ유형)제도 운영 규정', '국가지원 근로장학제도 운영에 관한 규정'],
+    '10_학생생활': ['학생준칙 시행세칙', '학생상벌 규정', '증명서 발급에 관한 시행세칙', '장애학생 지원에 관한 규정',
+                '외국인유학생 및 어학연수생 관리 규정', '학생생활관 규정'],
+}
+SKIP_ATTACH = re.compile(r'시간표|서울')  # 강의시간표·서울캠퍼스 첨부는 받지 않는다
+
+
+def get(url: str) -> bytes:
+    time.sleep(1)  # 학교 서버 부담을 줄인다
+    with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60) as r:
+        return r.read()
+
+
+def main_content(html: bytes):
+    return BeautifulSoup(html, 'html.parser').select_one('#jwxe_main_content')
+
+
+def to_text(node) -> str:
+    for t in node.select('script, style, .tab-control-wrap button'):
+        t.decompose()
+    for tr in node.select('tr'):  # 표는 한 줄에 한 행
+        tr.replace_with(' | '.join(c.get_text(' ', strip=True) for c in tr.select('th, td')) + '\n')
+    lines = [l.strip() for l in node.get_text('\n').replace('\r', '').splitlines()]
+    return re.sub(r'\n{3,}', '\n\n', '\n'.join(lines)).strip()
+
+
+def pdf_text(data: bytes) -> str:
+    return '\n'.join((p.extract_text() or '') for p in PdfReader(io.BytesIO(data)).pages).strip()
+
+
+def save(cat: str, slug: str, title: str, url: str, body: str, index: list, **extra):
+    d = OUT / cat
+    d.mkdir(parents=True, exist_ok=True)
+    meta = {'title': title, 'category': cat, 'url': url, 'campus': '공통', 'dept': '전체', 'years': '확인 전', 'fetched': TODAY, **extra}
+    head = '\n'.join(f'{k}: {json.dumps(v, ensure_ascii=False)}' for k, v in meta.items())
+    (d / f'{slug}.md').write_text(f'---\n{head}\n---\n\n# {title}\n\n{body}\n', encoding='utf-8', newline='\n')
+    index.append({**meta, 'file': f'{cat}/{slug}.md', 'chars': len(body)})
+    print(f'{cat}/{slug}.md {len(body)}자')
+
+
+def attachments(node, page_url: str, cat: str, slug: str, title: str, index: list, limit=None):
+    seen, n = set(), 0
+    for a in node.select('a[href]'):
+        h, name = a['href'], a.get_text(strip=True)
+        if not ('fileDownload.do' in h or 'mode=download' in h) or h in seen or SKIP_ATTACH.search(name):
+            continue
+        seen.add(h)
+        url = urllib.parse.urljoin(page_url, h)
+        data = get(url)
+        FILES.mkdir(parents=True, exist_ok=True)
+        n += 1
+        ext = 'pdf' if data[:4] == b'%PDF' else 'hwp'
+        (FILES / f'{slug}-{n}.{ext}').write_bytes(data)
+        if ext == 'pdf':
+            save(cat, f'{slug}-첨부{n}', f'{title} 첨부: {name}', url, pdf_text(data), index, attachment_of=page_url)
+        else:
+            print(f'  HWP 건너뜀(글자 추출 미구현): {name}')
+        if limit and n >= limit:
+            break
+
+
+def faq(index: list):
+    page = f'{BASE}/kor/life/faq.do'
+    nos = []
+    for off in (0, 10, 20):
+        node = main_content(get(f'{page}?mode=list&articleLimit=10&article.offset={off}'))
+        found = re.findall(r'articleNo=(\d+)', ' '.join(a['href'] for a in node.select('a[href*="mode=view"]')))
+        if not found:
+            break
+        nos += [x for x in found if x not in nos]
+    for no in nos:
+        url = f'{page}?mode=view&articleNo={no}'
+        node = main_content(get(url))
+        head = node.select_one('.board-view-title-wrap')
+        for etc in head.select('.board-etc-wrap'):
+            etc.decompose()
+        body = node.select_one('.board-view-content-wrap')
+        save('09_FAQ', f'faq-{no}', head.get_text(' ', strip=True), url, to_text(body), index)
+
+
+def reg_text(html: bytes) -> str:
+    body = BeautifulSoup(html.decode('cp949', errors='replace'), 'html.parser').select_one('#innerbody')
+    for br in body.select('br'):
+        br.replace_with('\n')
+    for d in body.select('div.jo, div.hang, div.ho, div.mok, div.jotag'):
+        d.insert_before('\n')
+    t = re.sub(r'[ \t　\xa0]+', ' ', body.get_text(' ').replace('\r', ''))
+    t = re.sub(r'\n{2,}', '\n', re.sub(r' *\n *', '\n', t)).strip()
+    return re.sub(r'(제\d+조(?:의\d+)?)\n(\([^)\n]*\))\n', r'\1 \2 ', t)  # '제1조 (목적) 본문' 한 줄로
+
+
+def regulations(index: list):
+    for cat, titles in REGS.items():
+        for title in titles:
+            req = urllib.request.Request(f'{RULE}/getData.jsp', headers=UA, data=urllib.parse.urlencode(
+                {'key': 'A', 'sMenu': 'T', 'sMenu2': 'A', 'schText': title, 'start': 0, 'limit': 50}, encoding='cp949').encode())  # 서버가 EUC-KR(cp949)로 읽는다
+            time.sleep(1)
+            raw = urllib.request.urlopen(req, timeout=60).read().decode('cp949', errors='replace')
+            rows = json.loads(raw[raw.index('{"total'):])['result']  # 앞에 세션 안내 스크립트가 붙어 온다
+            r = next(x for x in rows if x['title'].strip() == title)
+            url = f'{RULE}/regulation/regulationView.jsp?Bookid={r["bookid"]}'
+            save(cat, f'reg-{r["bookcode"]}', title, url, reg_text(get(url)), index, revised=r.get('promuldt'))
+
+
+def main():
+    index = []
+    for cat, pages in PAGES.items():
+        for path, title in pages:
+            url = f'{BASE}/kor/life/{path}.do'
+            node = main_content(get(url))
+            if node is None:
+                print(f'본문 없음: {url}', file=sys.stderr)
+                continue
+            attachments(node, url, cat, path, title, index)
+            save(cat, path, title, url, to_text(node), index)
+    # 천안 학사안내 책자: 게시판 첫 [천안] 글의 첨부(시간표 제외)
+    board = f'{BASE}/kor/life/CourseRegistration.do'
+    node = main_content(get(board))
+    first = next(a for a in node.select('a[href*="mode=view"]') if '[천안]' in a.get_text())
+    art = urllib.parse.urljoin(board, first['href'])
+    attachments(main_content(get(art)), art, '01_학칙규정', 'cheonan-guidebook', first.get_text(strip=True), index)
+    faq(index)
+    regulations(index)
+    (OUT / 'index.json').write_text(json.dumps(index, ensure_ascii=False, indent=1), encoding='utf-8', newline='\n')
+    print(f'문서 {len(index)}개')
+
+
+if __name__ == '__main__':
+    main()
