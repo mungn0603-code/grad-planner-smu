@@ -3,3 +3,5 @@
 pypdf==6.18.1
 # beautifulsoup4: 학교 학사안내·규정 페이지 글자 추출(etl/smu-cheonan/collect_rules.py), MIT
 beautifulsoup4==4.15.0
+# openpyxl: SM-CDR 엑셀(SM-CDR_DB.xlsx) 읽기(etl/smu-cheonan/convert_guide.py), MIT
+openpyxl==3.1.5
