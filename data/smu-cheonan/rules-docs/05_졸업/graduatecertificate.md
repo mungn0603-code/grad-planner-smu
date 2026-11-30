@@ -4,7 +4,7 @@ category: "05_졸업"
 url: "https://www.smu.ac.kr/kor/life/graduatecertificate.do"
 campus: "공통"
 dept: "전체"
-years: "확인 전"
+years: "전체"
 fetched: "2026-11-30"
 ---
 

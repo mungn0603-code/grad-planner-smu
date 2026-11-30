@@ -2,9 +2,9 @@
 title: "졸업 첨부: 2026학년도 입학자 졸업이수학점.pdf"
 category: "05_졸업"
 url: "https://www.smu.ac.kr/kor/life/credits.do?mode=download&articleNo=763380&attachNo=554990"
-campus: "공통"
+campus: "천안"
 dept: "전체"
-years: "확인 전"
+years: "2026"
 fetched: "2026-11-30"
 attachment_of: "https://www.smu.ac.kr/kor/life/credits.do"
 ---

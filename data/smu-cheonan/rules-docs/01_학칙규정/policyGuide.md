@@ -4,7 +4,7 @@ category: "01_학칙규정"
 url: "https://www.smu.ac.kr/kor/life/policyGuide.do"
 campus: "공통"
 dept: "전체"
-years: "확인 전"
+years: "전체"
 fetched: "2026-11-30"
 ---
 

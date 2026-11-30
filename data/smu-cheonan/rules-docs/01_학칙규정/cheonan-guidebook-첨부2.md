@@ -2,9 +2,9 @@
 title: "[천안][교무팀] 2026학년도 제2학기 학사안내자료 및 강의시간표 책자(천안캠퍼스) 첨부: [부록1] 2026학년도 제2학기 타학과 전공선택 인정 교과목_20260803.pdf"
 category: "01_학칙규정"
 url: "https://www.smu.ac.kr/kor/life/CourseRegistration.do?mode=download&articleNo=767412&attachNo=562605"
-campus: "공통"
+campus: "천안"
 dept: "전체"
-years: "확인 전"
+years: "전체"
 fetched: "2026-11-30"
 attachment_of: "https://www.smu.ac.kr/kor/life/CourseRegistration.do?mode=view&articleNo=767412&article.offset=0&articleLimit=10"
 ---

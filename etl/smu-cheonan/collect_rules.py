@@ -29,7 +29,7 @@ PAGES = {
     '06_성적': [('evaluation', '성적')],
     '07_장학': [('scholarships', '교내 장학금')],  # scholarships2(천안)는 본문이 같다
 }
-# onlineGuide·academicCalendar는 본문이 스크립트로 그려져 글자가 없어 뺐다(2026-11-30). 08_학사일정은 빈 폴더로 남는다.
+# onlineGuide는 본문이 스크립트로 그려져 글자가 없어 뺐다(2026-11-30). 학사일정은 화면이 부르는 데이터 주소로 따로 받는다(calendar()).
 
 # 규정관리시스템(rule.smu.ac.kr) 학생 관련 규정 22개. 사용자가 목록에서 고름(2026-11-30, ADR 0035)
 RULE = 'https://rule.smu.ac.kr/smulaw/jsp/lkms3/jsp'
@@ -46,6 +46,14 @@ REGS = {
 SKIP_ATTACH = re.compile(r'시간표|서울')  # 강의시간표·서울캠퍼스 첨부는 받지 않는다
 # 학생과 관계없는 FAQ: 교원자격증 재교부, 강사 계좌등록 (사용자 결정 2026-11-30)
 SKIP_FAQ = {'745218', '264773'}
+# 입학년도 표시(years): 대부분 '전체'. 학번으로 갈리는 구간만 떼어 따로 저장한다(사용자 결정 2026-11-30, 이슈 #105)
+# 학사안내 책자의 (시작 문구, 끝 문구, 입학년도, 제목). 본문 곳곳의 한 줄짜리 학번 예외는 문장에 학번이 적혀 있어 그대로 둔다.
+YEAR_SPLITS = [
+    ('가) 2023학년도 이후 입학자 졸업이수학점', '나) 2022학년도 입학자 졸업이수학점', '2023~', '2023학년도 이후 입학자 졸업이수학점'),
+    ('나) 2022학년도 입학자 졸업이수학점', '나. 복학(재입학)생', '2022', '2022학년도 입학자 졸업이수학점'),
+    ('(1) (2023학번 이후 기준)', '(2) (2022학번 이전 기준)', '2023~', '편입생 졸업이수학점·인정학점(2023학번 이후)'),
+    ('(2) (2022학번 이전 기준)', '(3) (외국인특별전형)', '~2022', '편입생 졸업이수학점·인정학점(2022학번 이전)'),
+]
 
 
 def get(url: str) -> bytes:
@@ -92,7 +100,7 @@ def is_seoul(text: str) -> bool:
 def save(cat: str, slug: str, title: str, url: str, body: str, index: list, **extra):
     d = OUT / cat
     d.mkdir(parents=True, exist_ok=True)
-    meta = {'title': title, 'category': cat, 'url': url, 'campus': '공통', 'dept': '전체', 'years': '확인 전', 'fetched': TODAY, **extra}
+    meta = {'title': title, 'category': cat, 'url': url, 'campus': '공통', 'dept': '전체', 'years': '전체', 'fetched': TODAY, **extra}
     head = '\n'.join(f'{k}: {json.dumps(v, ensure_ascii=False)}' for k, v in meta.items())
     (d / f'{slug}.md').write_text(f'---\n{head}\n---\n\n# {title}\n\n{body}\n', encoding='utf-8', newline='\n')
     index.append({**meta, 'file': f'{cat}/{slug}.md', 'chars': len(body)})
@@ -117,7 +125,17 @@ def attachments(node, page_url: str, cat: str, slug: str, title: str, index: lis
         if is_seoul(text):  # 졸업이수학점 첨부는 서울·천안 표가 섞여 있다. 서울 표는 혼동을 주므로 뺀다(사용자 결정 2026-11-30)
             print(f'  서울캠퍼스 표 뺌: {name}')
         elif text:
-            save(cat, f'{slug}-첨부{n}', f'{title} 첨부: {name}', url, text, index, attachment_of=page_url)
+            extra = {'attachment_of': page_url}
+            if slug == 'credits' or slug == 'cheonan-guidebook':  # 천안 자료만 남긴 첨부
+                extra['campus'] = '천안'
+            if y := re.search(r'(\d{4})학년도.?입학자', name):  # 졸업이수학점표는 입학년도별 파일
+                extra['years'] = y.group(1)
+            for i, (start, end, years, label) in enumerate(YEAR_SPLITS, 1):
+                if start in text and end in text:
+                    a, b = text.index(start), text.index(end)
+                    save(cat, f'{slug}-첨부{n}-학번{i}', f'{title} 첨부: {name} ({label})', url, text[a:b].strip(), index, **{**extra, 'years': years})
+                    text = text[:a] + text[b:]
+            save(cat, f'{slug}-첨부{n}', f'{title} 첨부: {name}', url, text, index, **extra)
         if limit and n >= limit:
             break
 
@@ -141,6 +159,23 @@ def faq(index: list):
             etc.decompose()
         body = node.select_one('.board-view-content-wrap')
         save('09_FAQ', f'faq-{no}', head.get_text(' ', strip=True), url, to_text(body), index)
+
+
+def calendar(index: list):
+    """학사일정: 화면(app.bachelor_calendar.calendar.js)이 부르는 목록 주소. 게시판 85번이 학사일정. 제목·날짜만 쓴다(작성자 정보 제외)."""
+    page = f'{BASE}/kor/life/academicCalendar.do'
+    year = date.today().year
+    events = {}
+    for month in (3, 9):  # 한 번에 앞뒤 몇 달씩 오므로 1·2학기 두 번이면 한 해가 덮인다
+        req = urllib.request.Request(f'{BASE}/app/common/selectDataList.do', headers=UA, data=urllib.parse.urlencode({
+            'sqlId': 'jw.Article.selectCalendarArticle', 'modelNm': 'list',
+            'jsonStr': json.dumps({'year': str(year), 'month': str(month), 'bachelorBoardNoList': ['85']})}).encode())
+        time.sleep(1)
+        for e in json.loads(urllib.request.urlopen(req, timeout=60).read())['list']:
+            events[e['articleNo']] = (e['etcChar6'], e['etcChar7'], e['articleTitle'].strip())
+    rows = sorted(events.values())
+    body = '시작 | 끝 | 내용\n' + '\n'.join(' | '.join(r) for r in rows)
+    save('08_학사일정', 'academicCalendar', f'학사일정({year}학년도 전후)', page, body, index)
 
 
 def reg_text(html: bytes) -> str:
@@ -184,6 +219,7 @@ def main():
     first = next(a for a in node.select('a[href*="mode=view"]') if '[천안]' in a.get_text())
     art = urllib.parse.urljoin(board, first['href'])
     attachments(main_content(get(art)), art, '01_학칙규정', 'cheonan-guidebook', first.get_text(strip=True), index)
+    calendar(index)
     faq(index)
     regulations(index)
     (OUT / 'index.json').write_text(json.dumps(index, ensure_ascii=False, indent=1), encoding='utf-8', newline='\n')

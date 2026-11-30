@@ -4,7 +4,7 @@ category: "01_학칙규정"
 url: "https://www.smu.ac.kr/cms/fileDownload.do?path=%2F_res%2Fkor%2Fetc%2F2026%ED%95%99%EB%85%84%EB%8F%84_%EC%98%A8%EB%9D%BC%EC%9D%B8_%ED%95%99%EC%82%AC%EC%A0%9C%EB%8F%84_%EC%95%88%EB%82%B4%EC%84%9C_%E3%80%8C%EC%9C%A0%EC%97%B0%ED%95%98%EA%B2%8C_%EC%97%84%EC%A0%95%ED%95%98%EA%B2%8C%E3%80%8D.pdf"
 campus: "공통"
 dept: "전체"
-years: "확인 전"
+years: "전체"
 fetched: "2026-11-30"
 attachment_of: "https://www.smu.ac.kr/kor/life/policyGuide.do"
 ---
