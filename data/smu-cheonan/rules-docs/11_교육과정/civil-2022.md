@@ -5,7 +5,7 @@ url: "https://civil.smu.ac.kr/civil/index.do"
 campus: "천안"
 dept: "건설시스템공학과"
 years: "2022"
-fetched: "2026-11-30"
+fetched: "2026-12-01"
 ---
 
 # 건설시스템공학과 교육과정(2022학년도 입학)

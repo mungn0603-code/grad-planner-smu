@@ -5,7 +5,7 @@ url: "https://globaladm.smu.ac.kr/globaladm/index.do"
 campus: "천안"
 dept: "글로벌금융경영학부"
 years: "2023"
-fetched: "2026-11-30"
+fetched: "2026-12-01"
 ---
 
 # 글로벌금융경영학부 교육과정(2023학년도 입학)

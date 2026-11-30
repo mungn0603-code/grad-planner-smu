@@ -5,7 +5,7 @@ url: "https://movie.smu.ac.kr/movie/index.do"
 campus: "천안"
 dept: "영화영상전공"
 years: "2026"
-fetched: "2026-11-30"
+fetched: "2026-12-01"
 ---
 
 # 영화영상전공 교육과정(2026학년도 입학)

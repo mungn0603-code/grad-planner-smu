@@ -1,17 +1,18 @@
 """앞서 모은 학사 자료를 챗봇 검색용 문서로 바꾼다(이슈 #105, ADR 0035).
 
   python etl/smu-cheonan/convert_guide.py <가이드_학사자료 폴더>
-교육과정은 앱 데이터(data/smu-cheonan/gen), 나머지(교과목 해설·SM-CDR·교양·포트폴리오·학과 안내·학과 공지)는 로컬 '가이드_학사자료'에서 읽는다.
+교육과정은 앱 데이터(data/smu-cheonan/gen), 교과목 해설·SM-CDR·교양·포트폴리오·학과 안내는 로컬 '가이드_학사자료'에서, 학과 공지는 학과 홈페이지에서 새로 받는다.
+PDF에 글자가 없으면 Tesseract(별도 설치, 한국어 데이터 TESSDATA_PREFIX)로 읽는다.
 결과: data/smu-cheonan/rules-docs/11_교육과정 ~ 15_학과공지, index-guide.json (collect_rules.py의 index.json과 따로 둔다)
 """
-import json, re, shutil, sys
+import io, json, re, shutil, sys, urllib.parse, zipfile
 from pathlib import Path
 
 import openpyxl
 from bs4 import BeautifulSoup
 
 sys.path.insert(0, str(Path(__file__).parent))
-from collect_rules import OUT, hwp_text, pdf_text, save, to_text  # noqa: E402
+from collect_rules import FILES, OUT, get, hwp_text, pdf_text, save, to_text  # noqa: E402
 
 GEN = Path(__file__).resolve().parents[2] / 'data' / 'smu-cheonan' / 'gen'
 CATS = ['11_교육과정', '12_SM-CDR', '13_교양', '14_학과안내', '15_학과공지']
@@ -99,29 +100,74 @@ def dept_info(g: Path, index: list):
          campus='천안', fetched=COLLECTED)
 
 
-def notices(g: Path, index: list):
-    site = g / '99_원본HTML' / '천안확장_2026-10-10' / '01_학과사이트'
-    for page in sorted(site.glob('*/notice/[0-9]*.html')):
-        dept, no = page.parts[-3], page.stem
-        s = BeautifulSoup(page.read_bytes(), 'html.parser')
-        head, body = s.select_one('.board-view-title-wrap'), s.select_one('.board-view-content-wrap')
-        if not (head and body):
+# 학과 공지: 학과 홈페이지 게시판을 검색어로 찾아 졸업·논문·내규·포트폴리오 글만 받는다(가이드_학사자료 collect_meta.py와 같은 기준)
+NOTICE_KW = ['졸업', '논문', '내규', '포트폴리오']
+NOTICE_TITLE = re.compile(r'내규|졸업\s*논문|졸업\s*작품|졸업\s*인증|졸업\s*시험|졸업\s*요건|포트폴리오|논문\s*대체|졸업\s*심사|졸업\s*프로젝트|졸업\s*전시|졸업\s*공연')
+NOTICE_BOARD = {'정보보안공학과': 'https://dis.smu.ac.kr/dis/admission/notice.do'}  # 다른 학과는 <사이트>/community/notice.do
+
+
+def attach_text(data: bytes, path: Path) -> str:
+    """확장자 대신 파일 앞부분으로 종류를 가린다. 서버가 파일 대신 오류 페이지를 주면 빈 글자."""
+    if data[:4] == b'%PDF':
+        return pdf_text(data)
+    if data[:4] == b'\xd0\xcf\x11\xe0':  # HWP(OLE)
+        return hwp_text(path)
+    if data[:2] == b'PK' and path.suffix == '.hwpx':  # HWPX: zip 안 Contents/section*.xml, 문단(hp:p)마다 한 줄
+        with zipfile.ZipFile(io.BytesIO(data)) as z:
+            xml = '\n'.join(z.read(n).decode('utf-8', 'replace') for n in sorted(z.namelist()) if re.match(r'Contents/section\d+\.xml', n))
+        text = BeautifulSoup(xml.replace('</hp:p>', '</hp:p>\n'), 'html.parser').get_text()
+        return '\n'.join(l.strip() for l in text.splitlines() if l.strip())
+    return ''
+
+
+def notices(reg: dict, index: list):
+    # 학과 게시판은 옛 글을 목록·검색에서 숨기기도 한다(글 주소는 그대로 열림, 2026-12-01 확인). 지난번에 받은 글 번호도 다시 확인한다
+    prev = OUT / 'index-guide.json'
+    known = [x['url'] for x in json.loads(prev.read_text(encoding='utf-8')) if x['category'] == '15_학과공지'] if prev.exists() else []
+    seen = set()
+    for dept, r in reg.items():
+        board = NOTICE_BOARD.get(dept) or (r.get('site') or '').replace('/index.do', '/community/notice.do')
+        if not board or board in seen:  # 홈페이지 없는 학과, 같은 사이트를 쓰는 학과(디지털콘텐츠·AI미디어콘텐츠)
             continue
-        date = re.search(r'작성일\s*(\d{4}-\d{2}-\d{2})', head.get_text(' '))
-        for etc in head.select('.board-etc-wrap'):
-            etc.decompose()
-        board = (s.select_one('link[rel=canonical]') or {}).get('href', '')
-        text = [to_text(body)]
-        for f in sorted(page.parent.glob(f'{no}_*')):  # 첨부
+        seen.add(board)
+        found = set()
+        for k in NOTICE_KW:
             try:
-                t = pdf_text(f.read_bytes()) if f.suffix == '.pdf' else hwp_text(f) if f.suffix == '.hwp' else ''
-            except Exception as e:  # 깨졌거나 읽을 수 없는 첨부는 건너뛴다(본문은 남김)
-                print(f'  첨부 못 읽음: {f.name} ({type(e).__name__})')
+                node = BeautifulSoup(get(f'{board}?article.offset=0&articleLimit=50&srSearchVal={urllib.parse.quote(k)}'), 'html.parser')
+            except Exception as e:
+                print(f'  {dept} 게시판 못 읽음: {e}')
+                break
+            for a in node.select('a[href*="mode=view"]'):
+                no = re.search(r'articleNo=(\d+)', a['href'])
+                if no and NOTICE_TITLE.search(a.get_text(' ', strip=True)):
+                    found.add(no.group(1))
+        found |= {re.search(r'articleNo=(\d+)', u).group(1) for u in known if u.startswith(board + '?')}
+        for no in sorted(found, key=int):
+            url = f'{board}?mode=view&articleNo={no}'
+            s = BeautifulSoup(get(url), 'html.parser')
+            head, body = s.select_one('.board-view-title-wrap'), s.select_one('.board-view-content-wrap')
+            if not (head and body):
                 continue
-            if t:
-                text.append(f'## 첨부: {f.name[len(no) + 1:]}\n{t}')
-        save('15_학과공지', f'{dept}-{no}', head.get_text(' ', strip=True), f'{board}?mode=view&articleNo={no}' if board else '', '\n\n'.join(text), index,
-             campus='천안', dept=dept, fetched=COLLECTED, posted=date.group(1) if date else None)
+            posted = re.search(r'작성일\s*(\d{4}-\d{2}-\d{2})', head.get_text(' '))
+            for etc in head.select('.board-etc-wrap'):
+                etc.decompose()
+            text = [to_text(body)]
+            for i, a in enumerate(s.select('a[href*="mode=download"]'), 1):
+                name = a.get_text(' ', strip=True)
+                ext = re.search(r'\.(pdf|hwpx?)\b', name, re.I)
+                if not ext:
+                    continue
+                data = get(urllib.parse.urljoin(url, a['href']))
+                f = FILES / 'notice' / f'{dept}-{no}-{i}.{ext.group(1).lower()}'
+                f.parent.mkdir(parents=True, exist_ok=True)
+                f.write_bytes(data)
+                t = attach_text(data, f)
+                if t:
+                    text.append(f'## 첨부: {name}\n{t}')
+                else:
+                    print(f'  첨부 글자 없음: {dept} {no} {name}')
+            save('15_학과공지', f'{dept}-{no}', head.get_text(' ', strip=True), url, '\n\n'.join(text), index,
+                 campus='천안', dept=dept, posted=posted.group(1) if posted else None)
 
 
 def main():
@@ -137,7 +183,7 @@ def main():
     general_ed(g, index)
     portfolio(g, index)
     dept_info(g, index)
-    notices(g, index)
+    notices(reg, index)
     (OUT / 'index-guide.json').write_text(json.dumps(index, ensure_ascii=False, indent=1), encoding='utf-8', newline='\n')
     print(f'문서 {len(index)}개')
 

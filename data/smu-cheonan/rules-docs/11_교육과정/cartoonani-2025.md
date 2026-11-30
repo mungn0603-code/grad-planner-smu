@@ -5,7 +5,7 @@ url: "https://dcartoonani.smu.ac.kr/cartoonani/index.do"
 campus: "천안"
 dept: "디지털만화영상전공"
 years: "2025"
-fetched: "2026-11-30"
+fetched: "2026-12-01"
 ---
 
 # 디지털만화영상전공 교육과정(2025학년도 입학)

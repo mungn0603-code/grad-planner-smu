@@ -5,7 +5,7 @@ url: "https://photo.smu.ac.kr/photo/index.do"
 campus: "천안"
 dept: "사진영상미디어전공"
 years: "2023"
-fetched: "2026-11-30"
+fetched: "2026-12-01"
 ---
 
 # 사진영상미디어전공 교육과정(2023학년도 입학)

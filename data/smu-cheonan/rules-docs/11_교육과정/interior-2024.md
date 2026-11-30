@@ -5,7 +5,7 @@ url: "https://interior.smu.ac.kr/interior/index.do"
 campus: "천안"
 dept: "스페이스디자인전공"
 years: "2024"
-fetched: "2026-11-30"
+fetched: "2026-12-01"
 ---
 
 # 스페이스디자인전공 교육과정(2024학년도 입학)

@@ -5,7 +5,7 @@ url: "https://ceramic.smu.ac.kr/ceramic/index.do"
 campus: "천안"
 dept: "세라믹디자인전공"
 years: "2022"
-fetched: "2026-11-30"
+fetched: "2026-12-01"
 ---
 
 # 세라믹디자인전공 교육과정(2022학년도 입학)

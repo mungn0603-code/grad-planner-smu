@@ -5,7 +5,7 @@ url: "https://sportindustry.smu.ac.kr/sportindustry/index.do"
 campus: "천안"
 dept: "스포츠산업학과"
 years: "2023"
-fetched: "2026-11-30"
+fetched: "2026-12-01"
 ---
 
 # 스포츠산업학과 교육과정(2023학년도 입학)

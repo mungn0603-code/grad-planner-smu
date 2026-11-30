@@ -5,7 +5,7 @@ url: "https://german.smu.ac.kr/german/index.do"
 campus: "천안"
 dept: "독일어권지역학전공"
 years: "2024"
-fetched: "2026-11-30"
+fetched: "2026-12-01"
 ---
 
 # 독일어권지역학전공 교육과정(2024학년도 입학)

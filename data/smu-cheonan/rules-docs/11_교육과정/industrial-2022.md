@@ -5,7 +5,7 @@ url: "https://www.smu.ac.kr/industrial/index.do"
 campus: "천안"
 dept: "인더스트리얼디자인전공"
 years: "2022"
-fetched: "2026-11-30"
+fetched: "2026-12-01"
 ---
 
 # 인더스트리얼디자인전공 교육과정(2022학년도 입학)

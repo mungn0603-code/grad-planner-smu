@@ -5,7 +5,7 @@ url: "https://performance.smu.ac.kr/performance/index.do"
 campus: "천안"
 dept: "무대미술전공"
 years: "2025"
-fetched: "2026-11-30"
+fetched: "2026-12-01"
 ---
 
 # 무대미술전공 교육과정(2025학년도 입학)

@@ -5,7 +5,7 @@ url: "https://www.smu.ac.kr/cms/fileDownload.do?path=%2F_res%2Fkor%2Fetc%2F2026%
 campus: "공통"
 dept: "전체"
 years: "전체"
-fetched: "2026-11-30"
+fetched: "2026-12-01"
 attachment_of: "https://www.smu.ac.kr/kor/life/policyGuide.do"
 ---
 

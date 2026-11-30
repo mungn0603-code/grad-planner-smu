@@ -5,7 +5,7 @@ www.smu.ac.kr '학사안내' 페이지 본문과 첨부 PDF 글자를 카테고�
 결과: data/smu-cheonan/rules-docs/<카테고리>/*.md, index.json (학교 홈페이지 학사안내·FAQ + 규정관리시스템 학생 규정 22개)
 첨부 원본(PDF·HWP)은 rules-docs/_files/ (git 제외). HWP는 hwp5html(pyhwp)이 깔려 있으면 표를 읽는다.
 """
-import io, json, re, shutil, subprocess, sys, tempfile, time, urllib.parse, urllib.request
+import hashlib, io, json, re, shutil, subprocess, sys, tempfile, time, urllib.parse, urllib.request
 from datetime import date
 from pathlib import Path
 
@@ -15,6 +15,7 @@ from pypdf import PdfReader
 BASE = 'https://www.smu.ac.kr'
 OUT = Path(__file__).resolve().parents[2] / 'data' / 'smu-cheonan' / 'rules-docs'
 FILES = OUT / '_files'
+FIXES = Path(__file__).parent / 'ocr-fixes'  # 스캔 PDF 손 옮김본
 UA = {'User-Agent': 'Mozilla/5.0 (grad-planner rules collector)'}
 TODAY = date.today().isoformat()
 
@@ -57,9 +58,16 @@ YEAR_SPLITS = [
 
 
 def get(url: str) -> bytes:
-    time.sleep(1)  # 학교 서버 부담을 줄인다
-    with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60) as r:
-        return r.read()
+    for attempt in range(3):  # 일시 네트워크 오류(DNS 등)는 쉬었다 다시 시도. HTTP 오류(404 등)는 바로 올린다
+        time.sleep(1 + attempt * 10)  # 학교 서버 부담을 줄인다
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60) as r:
+                return r.read()
+        except urllib.error.HTTPError:
+            raise
+        except (urllib.error.URLError, TimeoutError, ConnectionError):
+            if attempt == 2:
+                raise
 
 
 def main_content(html: bytes):
@@ -76,7 +84,36 @@ def to_text(node) -> str:
 
 
 def pdf_text(data: bytes) -> str:
-    return '\n'.join((p.extract_text() or '') for p in PdfReader(io.BytesIO(data)).pages).strip()
+    # 글자 인식 오타가 많은 스캔 PDF는 사람이 원본을 보고 옮긴 글을 쓴다(파일 SHA-256 앞 16자). 빈 파일은 넣지 않을 첨부(학생 명단 등)
+    fix = FIXES / f'{hashlib.sha256(data).hexdigest()[:16]}.txt'
+    if fix.exists():
+        return fix.read_text(encoding='utf-8').strip()
+    try:
+        text = '\n'.join((p.extract_text() or '') for p in PdfReader(io.BytesIO(data)).pages).strip()
+    except Exception:
+        text = ''
+    if len(re.findall('[가-힣]', text)) >= 30:
+        return text
+    return ocr_pdf(data) or text  # 스캔 이미지거나 글꼴(KSC-EUC)을 못 읽어 한글이 거의 없으면 글자 인식
+
+
+def ocr_pdf(data: bytes) -> str:
+    """쪽을 그림으로 바꿔 Tesseract(별도 설치 도구, 한국어 데이터는 TESSDATA_PREFIX)로 읽는다. 없으면 빈 글자."""
+    tess = shutil.which('tesseract') or r'C:\Program Files\Tesseract-OCR\tesseract.exe'
+    if not Path(tess).exists() and not shutil.which('tesseract'):
+        print('  tesseract 없음, 글자 인식 건너뜀')
+        return ''
+    import pypdfium2
+    out = []
+    with tempfile.TemporaryDirectory() as tmp:
+        for i, page in enumerate(pypdfium2.PdfDocument(data)):
+            png = Path(tmp) / f'{i}.png'
+            page.render(scale=300 / 72).to_pil().save(png)  # 300dpi
+            # kor 단독·자동 배치(psm 3)가 kor+eng·psm 6보다 한글 오타가 적었다(2026-12-01 공지 PDF로 비교)
+            r = subprocess.run([tess, str(png), 'stdout', '-l', 'kor', '--psm', '3'], capture_output=True, check=True)
+            lines = r.stdout.decode('utf-8', 'replace').splitlines()
+            out.append('\n'.join(l.strip() for l in lines if len(re.findall('[가-힣]', l)) >= 2))  # 장식·화면 캡처에서 나온 깨진 줄은 버린다
+    return '\n'.join(out).strip()
 
 
 def hwp_text(path: Path) -> str:

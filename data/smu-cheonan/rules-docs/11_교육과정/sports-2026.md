@@ -5,7 +5,7 @@ url: "https://convergenceofsports.smu.ac.kr/convergenceofsports/index.do"
 campus: "천안"
 dept: "스포츠융합학부"
 years: "2026"
-fetched: "2026-11-30"
+fetched: "2026-12-01"
 ---
 
 # 스포츠융합학부 교육과정(2026학년도 입학)
