@@ -1,6 +1,6 @@
 # 0037. 학사 챗봇 파이프라인 8단계: 단계별 현황·레퍼런스·정할 것
 
-- 상태: 제안 (2026-12-01. 단계 구성과 측정 범위는 사용자 결정, 단계별 방법은 측정 뒤 결정)
+- 상태: 일부 채택 (2026-12-01. 단계 구성·측정 범위·성능 기준·임베딩·운영 위치는 사용자 결정, 파서·청킹·LLM은 측정 뒤 결정)
 - 관련: 이슈 #107(P12), #108(P13), [0035](0035-chatbot-plan.md), [0036](0036-chatbot-db-and-admin.md), [단어 검색 비교 보고서](../reports/keyword-search-benchmark.md)
 
 ## 맥락
@@ -220,6 +220,9 @@
 | 3 | 임베딩·리랭커 | 지금 후보 두 조합(automation-portal의 e5-small-ko + mMiniLM, 한양대의 bge-m3 계열 + bge-reranker-v2-m3)에 그치지 않고, 다른 학교 챗봇·한국어 RAG 사례의 조합을 더 찾아 여러 조합을 우리 질문 세트로 재서 최적 조합을 고른다 |
 | 4 | 유료 API | 지금은 무료 모델만 쓴다. LLM·예상 질문은 OpenRouter `:free` 모델(누적 충전 10크레딧 미만이면 하루 50회), 임베딩·리랭커는 이 PC에서 직접 재고 호스팅은 뒤에 정한다 |
 | 5 | 국외 이전 고지 확인 | 남음(학교 도입 전) |
+| 6 | 검색 성능 기준 | R@5 0.95 이상, R@20 거의 1.0, 엉뚱한 즉답 0에 가깝게, 응답 3초 안 (2026-12-01 채택) |
+| 7 | 임베딩·리랭커 | **bge-m3 + 글자 2개 BM25 RRF** 채택(R@5 0.972). bge-reranker-v2-m3는 다음 단계(GPU 비용), mMiniLM 기각, e5-small 기각(R@5 0.944). 근거: [보고서](../reports/model-and-hosting.md) |
+| 8 | 운영 위치 | **Cloudflare(화면·Workers·Workers AI bge-m3·Vectorize) + Supabase Pro(DB·로그인·RLS)**. 학교 도입 때 월 약 $51(LLM 포함, 하루 1,000 질문 가정). 실제 이전은 별도 이슈. 운영 전에 Cloudflare bge-m3로 질문 세트 재측정 필요 |
 
 [^lc-index]: https://github.com/langchain-ai/langchain/blob/master/libs/core/langchain_core/indexing/api.py
 [^etag]: https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/ETag
