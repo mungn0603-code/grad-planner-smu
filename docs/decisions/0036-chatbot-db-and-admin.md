@@ -58,7 +58,7 @@ P11에서 문서 629개(약 172만 자, 1000자 청크로 약 2~3천 개)를 모
 
 | 안 | 무료 한도 | 한국어 키워드·하이브리드 | 권한 | 판단 |
 |---|---|---|---|---|
-| **Supabase Postgres + pgvector** | DB 500 MB, 파일 1 GB, 7일 쓰지 않으면 일시정지[^sb-price] | 하이브리드 가이드(RRF)[^sb-hybrid] 있음. 기본 전문 검색에 Korean 사전 없음[^pg-dict] → PGroonga[^pgroonga]·`pg_trgm` 시험, `pg_trgm`이 나음(아래 시험) | RLS 그대로[^rbac] | **추천** |
+| **Supabase Postgres + pgvector** | DB 500 MB, 파일 1 GB, 7일 쓰지 않으면 일시정지[^sb-price] | 하이브리드 가이드(RRF)[^sb-hybrid] 있음. 기본 전문 검색에 Korean 사전 없음[^pg-dict] → PGroonga[^pgroonga]·`pg_trgm`·BM25 비교, 글자 2개 단위 BM25가 나음(아래 비교) | RLS 그대로[^rbac] | **추천** |
 | Neon(Postgres + pgvector) | 1 GB, 5분 유휴 시 0으로 축소[^neon] | Postgres라 방법은 같음(Neon 문서로 확인 안 함) | Postgres RLS 가능하나 로그인은 Supabase에 있어 둘을 이어야 함 | 서비스만 하나 늘어남 |
 | Qdrant Cloud | 1 GB RAM·4 GB 디스크, 1주 미사용 정지·4주 뒤 삭제[^qdrant] | sparse+dense RRF 지원[^qdrant-hy] | 행 권한 기능 확인 못 함 → 권한은 별도 계층 | 서비스 추가 + 권한 이중 관리 |
 | Pinecone Starter | 2 GB, us-east-1만[^pinecone] | 희소 모델이 영어용(`pinecone-sparse-english-v0`) | 확인 못 함 | 한국어 키워드 약함 |
@@ -74,10 +74,57 @@ P11에서 문서 629개(약 172만 자, 1000자 청크로 약 2~3천 개)를 모
 
 위험과 대응
 
-- 한국어 키워드 검색: PGroonga 문서는 "Japanese, Chinese, etc."만 적어 Korean 동작은 확인 불가였다 → 아래 '한국어 단어 검색 시험'에서 재어 `pg_trgm`을 고름.
+- 한국어 키워드 검색: PGroonga 문서는 "Japanese, Chinese, etc."만 적어 Korean 동작은 확인 불가였다 → 아래 '한국어 단어 검색 비교'에서 10가지를 재어 글자 2개 단위 BM25를 제안.
 - 무료 플랜 7일 일시정지: 매주 수집이 DB에 쓰므로 활동이 생긴다(추정, 운영에서 확인).
 
-### 한국어 단어 검색 시험 (2026-12-01, 제안: `pg_trgm`, 승인 대기)
+### 한국어 단어 검색 비교 (2026-12-01, 제안: 글자 2개 단위 BM25, 승인 대기)
+
+1차 시험(아래)은 질문 14개·문서 57개라 작아서, 문서 629개 전체로 다시 쟀다(사용자 결정: 레퍼런스의 여러 방법을 모두 비교해 맞는 것을 고른다).
+
+레퍼런스
+
+| 출처 | 내용 | 한계 |
+|---|---|---|
+| AutoRAG BM25 문서[^autorag] | 한국어 BM25는 Kiwi 형태소 분석을 강하게 권장 | 수치 없음 |
+| AutoRAG 한국어 임베딩 벤치마크[^autorag-bench] | 임베딩만 비교(bge-m3 Recall@10 0.96) | 키워드 비교 없음 |
+| Allganize 한국어 RAG 리더보드[^allganize] | 키워드+벡터 섞은 쪽 0.847, 벡터만 0.61 | 답 쓰는 LLM도 달라 섞은 효과만 떼어 볼 수 없음 |
+| 한양대 RAG 챗봇[^hanyang] | BM25(GPT 토크나이저로 자름) + 벡터를 RRF(k=60)로 합치고 bge-reranker-v2-m3로 재정렬 | 형태소 분석을 안 씀 |
+| Anthropic Contextual Retrieval[^anthropic-cr] | 검색 실패율(1−recall@20) 벡터 5.7% → +BM25 2.9% → +리랭커 1.9% | 영어 |
+| Sentence-Transformers retrieve & re-rank[^sbert] | 1단계가 후보 약 100개를 뽑고 리랭커가 순서만 다시 매김 → 1단계 recall이 상한 | — |
+
+Kiwi·Mecab·n-gram을 한국어 BM25에서 직접 비교한 공개 수치는 찾지 못했다(확인 불가). 그래서 우리 데이터로 잰다. 리랭커가 후보 안에서만 순서를 바꾸므로 지표는 후보 20·50개 안에 정답이 드는 비율(R@20·R@50)을 주로 본다.
+
+방법
+
+- 문서 629개 전체, 1000자 청크(앞에 제목을 붙임) 2,108개. 이 PC의 Docker Postgres 17(`groonga/pgroonga` 이미지, 운영과 같은 17버전)에서 재서 운영 DB는 건드리지 않았다
+- 질문 108개: Claude가 문서를 읽고 학생 말투로 씀(공통 62·교육과정 10·SM-CDR 8·교양 4·학과안내 8·학과공지 16). 문서 단어를 그대로 쓴 질문 32, 조사·어미가 붙은 질문 46, 다른 단어로 바꿔 말한 질문 30. 정답 문서는 답 문구를 전체에서 찾아 읽고 정함(중복 문서 포함)
+- 문서 단위 순위(청크 중 최고 점수). 스크립트·질문·결과: `etl/smu-cheonan/bench/`
+
+| 방법 | R@1 | R@5 | R@20 | R@50 | MRR@10 | 질문당 |
+|---|---|---|---|---|---|---|
+| **글자 2개 단위 BM25 (분석기 없음)** | **0.602** | **0.843** | **0.944** | **0.972** | **0.702** | 14ms |
+| Kiwi 형태소 + BM25 | 0.602 | 0.796 | 0.926 | 0.954 | 0.682 | 6ms |
+| Kiwi BM25 + `pg_trgm` RRF | 0.602 | 0.815 | 0.935 | 0.972 | 0.691 | 316ms |
+| `pg_trgm` `word_similarity` | 0.519 | 0.704 | 0.852 | 0.935 | 0.604 | 342ms |
+| `pg_trgm`, Kiwi로 다듬은 질문 | 0.333 | 0.657 | 0.815 | 0.917 | 0.464 | 340ms |
+| Kiwi 형태소 + Postgres `ts_rank_cd` | 0.269 | 0.528 | 0.778 | 0.898 | 0.395 | 38ms |
+| PGroonga, Kiwi로 다듬은 질문 OR | 0.250 | 0.519 | 0.806 | 0.880 | 0.376 | 6ms |
+| PGroonga, Kiwi 형태소 칸 OR | 0.222 | 0.537 | 0.787 | 0.880 | 0.352 | 7ms |
+| PGroonga OR | 0.250 | 0.546 | 0.759 | 0.861 | 0.377 | 5ms |
+| PGroonga AND | 0.037 | 0.037 | 0.037 | 0.037 | 0.037 | 2ms |
+
+말투별 R@20: 글자 2개 BM25는 문서 단어 1.000·조사 붙음 0.913·바꿔 말함 0.933, Kiwi BM25는 1.000·0.913·0.867, `pg_trgm`은 0.969·0.870·0.700.
+
+해석
+
+- 점수 매기는 방식이 차이를 만든다. PGroonga는 2글자로 자르지만(`TokenBigram`) 점수가 단어 수 위주라 순위가 약하고, 같은 글자 2개 자르기에 BM25(드문 단어에 가중치, 긴 청크 보정)를 쓰면 1위가 된다.
+- 형태소 분석(Kiwi)은 이 데이터에서 이득이 없었다. "휴학하면"도 2글자 조각 '휴학'이 맞아 찾아지고, 전자공학과 23학번 질문은 Kiwi BM25만 놓쳤는데, 학과명·과목명 같은 붙여 쓴 고유명사를 다르게 잘랐기 때문으로 보인다(추정, 토큰을 따로 확인하지 않음). Kiwi 모델이 104MB라 서버에서 질문을 자를 때의 부담도 없어진다.
+- `pg_trgm`은 문서가 57개→629개로 늘자 1위 적중이 크게 떨어졌다(비슷한 문서가 많아짐). 인덱스를 못 쓰는 정렬이라 질문당 300ms대다.
+- 셋 다 놓친 질문은 바꿔 말한 질문("학교 그만두려면"→자퇴, "와이파이"→무선인터넷)이다. 이건 벡터 검색이 맡는다. 학과·학번이 붙은 질문은 학번·학과 표시로 먼저 거르면 더 좋아진다.
+
+한계: 질문을 문서를 보고 썼으므로 문서 단어와 겹치는 쪽으로 치우칠 수 있다. 정답은 한 명(Claude)이 정했다. 벡터·리랭커와 합친 최종 결과는 임베딩 비교 때 다시 잰다. 운영에서 BM25를 어디서 계산할지(Postgres 함수 / 서버 함수 메모리)는 아직 정하지 않았다.
+
+#### 1차 시험 (질문 14개·문서 57개, 운영 Supabase)
 
 운영 Supabase(Postgres)에 확장 `pgroonga` 3.2.5·`pg_trgm` 1.6이 있고 둘 다 켜져 있지 않았다. 시험용 스키마에 넣어 재고, 끝난 뒤 스키마와 확장을 모두 지웠다.
 
@@ -103,6 +150,12 @@ P11에서 문서 629개(약 172만 자, 1000자 청크로 약 2~3천 개)를 모
 - 질문·정답 세트, Recall@k·MRR, 즉답·되묻기 기준값
 - LLM 모델(OpenRouter 비교)
 
+[^autorag]: https://autorag-docs.nomadamas.org/legacy/nodes/retrieval/bm25.html
+[^autorag-bench]: https://github.com/Marker-Inc-Korea/AutoRAG-example-korean-embedding-benchmark
+[^allganize]: https://huggingface.co/datasets/allganize/RAG-Evaluation-Dataset-KO
+[^hanyang]: https://huggingface.co/spaces/restvatikan/hanyang-chatbot/blob/main/server.py
+[^anthropic-cr]: https://www.anthropic.com/news/contextual-retrieval
+[^sbert]: https://www.sbert.net/examples/sentence_transformer/applications/retrieve_rerank/README.html
 [^vercel]: https://vercel.com/docs/functions/runtimes
 [^rbac]: https://supabase.com/docs/guides/database/postgres/custom-claims-and-role-based-access-control-rbac
 [^gha-bill]: https://docs.github.com/en/billing/concepts/product-billing/github-actions
