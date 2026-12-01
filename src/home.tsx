@@ -1,6 +1,6 @@
 // 홈(시작 화면)과 이용안내(샘물 가져오기 동의 내용과 같음). 홈은 왼쪽 소개 판 + 오른쪽 시작 카드(넓은 화면), 휴대폰은 한 화면에 들어오게 줄인다
 import type { ReactNode } from 'react';
-import { ArrowRight, CalendarRange, Calculator, Loader2, ShieldCheck, Sparkles } from 'lucide-react';
+import { ArrowRight, CalendarRange, Calculator, Loader2, ShieldCheck } from 'lucide-react';
 import { Page, AppMark, Box, BoxTitle } from './ui.tsx';
 
 // 체험 계정(README '체험하기'와 같은 시연용 기록). 누르면 샘물 가져오기 화면에서 바로 불러온다(join.tsx demo)
@@ -14,8 +14,8 @@ export function BrandPanel({ full }: { full?: boolean }) {
   return <div className="relative flex flex-col overflow-hidden rounded-2xl bg-cover bg-[center_40%] p-5 text-white md:p-10"
     style={{ backgroundImage: 'linear-gradient(180deg, rgba(10,24,96,.42) 0%, rgba(10,24,96,.55) 50%, rgba(8,20,79,.88) 100%), url(campus.jpg)' }}>
     <a href="#/" className="hidden items-center gap-2 text-white md:flex"><AppMark className="size-8 rounded-[9px] ring-1 ring-white/25" /><b className="text-lg tracking-tight">학점플래너</b></a>
-    <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-white/12 px-3 py-1 text-xs font-semibold text-white/90 ring-1 ring-white/20 md:mt-12">
-      <Sparkles className="size-3.5" />상명대 천안캠퍼스 · 2022~2026학번</span>
+    <span className="inline-flex w-fit items-center rounded-full bg-white/12 px-3 py-1 text-xs font-semibold text-white/90 ring-1 ring-white/20 md:mt-12">
+      상명대 천안캠퍼스 · 2022~2026학번</span>
     <h1 className="mt-3 text-[28px] leading-[1.2] font-extrabold tracking-[-0.03em] md:mt-5 md:text-[44px]">졸업까지,<br />편하게, 생각대로.</h1>
     <p className="mt-2 text-[15px] text-white/75 md:mt-4 md:text-base">남은 학점과 학기 계획을 한 번에 확인해요.</p>
     {full && <ul className="mt-10 hidden flex-col gap-4 md:flex">{feats.map(([ic, t]) => <li key={t} className="flex items-center gap-3 text-[15px] text-white/90">
