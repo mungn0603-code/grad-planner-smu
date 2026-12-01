@@ -6,7 +6,8 @@ import { audit, type Audit, type Ctx } from '../engine/audit.ts';
 import type { Univ } from '../engine/types.ts';
 import { loadUniv, loadCtx, primaries, yearsOf } from './data.ts';
 import { blank, toProfile, type State, type Action } from './state.ts';
-import { Icon, LoginButtons } from './ui.tsx';
+import { Icon, LoginButtons, AppMark, cn } from './ui.tsx';
+import { Button } from '@/components/ui/button';
 import { HomePage, TermsPage } from './home.tsx';
 import { JoinPage } from './join.tsx';
 import { ResultPage } from './reqs.tsx';
@@ -105,53 +106,44 @@ function App() {
   const toast = (m: string) => { setMsg(m); clearTimeout(timer.current); timer.current = window.setTimeout(() => setMsg(''), 3200); };
 
   const props = { s, dispatch, univ, ctx, profile, a: auditOk, toast };
+  // 위 알림 줄(오류·계정 기록·로그인 권유): 본문 폭에 맞춘 흰 카드
+  const notice = 'relative mx-auto mt-4 flex w-[calc(100%-2rem)] max-w-5xl flex-wrap items-center gap-3 rounded-2xl border border-line bg-white px-4 py-3 text-[15px] shadow-card';
   return <>
-    <Sprite />
-    <nav className="top"><div className="in">
-      <a className="logo" href="#/"><Cap /><b>학점플래너</b></a>
-      <ul>
-        {MENU.map(k => <li key={k}><a href={`#/${k}`} aria-current={k === page ? 'page' : undefined}>{PAGES[k]}</a></li>)}
-        <li className="who">{s.me.name ? <a href="#/my"><b>{s.me.name}</b>님</a> : <a href="#/join" aria-current={page === 'join' ? 'page' : undefined}>시작하기</a>}</li>
-      </ul>
-    </div></nav>
-    <main key={page} className="view">
-      {(err || (a instanceof Error && s.es.length > 0)) && <div className="callout top-callout">{err ? '정보를 불러오지 못했어요. 새로고침해 주세요.' : '졸업요건을 계산하지 못했어요. 새로고침해 주세요.'}</div>}
-      {ask && <div className="callout top-callout ask-login" role="alert">
-        <span>계정에 저장된 기록이 있어요{ask.at ? `(${new Date(ask.at).toLocaleDateString('ko-KR', { month: 'long', day: 'numeric' })})` : ''}.</span>
-        <span className="row"><button className="btn p" onClick={() => { dispatch({ t: 'load', s: ask.s }); setAsk(null); }}>계정 기록 불러오기</button>
-          <button className="btn" onClick={() => setAsk(null)}>이 기기 내용으로 저장</button></span></div>}
+    <nav className="sticky top-0 z-30 border-b border-line bg-white/95 backdrop-blur">
+      <div className="mx-auto flex h-[52px] max-w-5xl items-center gap-6 px-4 md:h-(--nav) md:px-5">
+        <a className="flex items-center gap-2 text-brand" href="#/"><AppMark className="size-7 md:size-8" /><b className="text-base font-extrabold tracking-tight md:text-lg">학점플래너</b></a>
+        <ul className="ml-auto flex items-center gap-1 text-[15px]">
+          {MENU.map(k => <li key={k} className="max-md:hidden"><a href={`#/${k}`} aria-current={k === page ? 'page' : undefined}
+            className="rounded-lg px-3 py-2 text-foreground/80 transition hover:bg-brand-50 hover:text-brand aria-[current=page]:font-bold aria-[current=page]:text-brand">{PAGES[k]}</a></li>)}
+          <li className="md:ml-3 md:border-l md:border-line md:pl-4">{s.me.name
+            ? <a href="#/my" className="text-sm text-muted-foreground md:text-[15px]"><b className="font-bold text-brand">{s.me.name}</b>님</a>
+            : <a href="#/join" aria-current={page === 'join' ? 'page' : undefined} className="text-sm font-semibold text-brand md:text-[15px]">시작하기</a>}</li>
+        </ul>
+      </div>
+    </nav>
+    <main key={page} className="min-h-[60vh] animate-in duration-200 fade-in-0 max-md:pb-[calc(var(--tab)+env(safe-area-inset-bottom))]">
+      {(err || (a instanceof Error && s.es.length > 0)) && <div className={cn(notice, 'border-l-4 border-l-bad')} role="alert">{err ? '정보를 불러오지 못했어요. 새로고침해 주세요.' : '졸업요건을 계산하지 못했어요. 새로고침해 주세요.'}</div>}
+      {ask && <div className={notice} role="alert">
+        <span className="min-w-[200px] flex-1">계정에 저장된 기록이 있어요{ask.at ? `(${new Date(ask.at).toLocaleDateString('ko-KR', { month: 'long', day: 'numeric' })})` : ''}.</span>
+        <span className="flex gap-2"><Button onClick={() => { dispatch({ t: 'load', s: ask.s }); setAsk(null); }}>계정 기록 불러오기</Button>
+          <Button variant="outline" onClick={() => setAsk(null)}>이 기기 내용으로 저장</Button></span></div>}
       {/* 샘물에서 막 가져왔고 로그인 전이면 결과 화면 위에서 한 번 권한다 */}
-      {page === 'result' && acct === null && !skip && nudge.shown() && <div className="callout ok-box top-callout ask-login">
-        <span>로그인하면 다른 기기에서도 이어서 볼 수 있어요.</span><LoginButtons />
-        <button className="icon-btn sm" aria-label="닫기" onClick={() => { nudge.off(); setSkip(true); }}><Icon id="x" size={14} /></button></div>}
+      {page === 'result' && acct === null && !skip && nudge.shown() && <div className={notice}>
+        <span className="min-w-[200px] flex-1 max-sm:pr-8">로그인하면 다른 기기에서도 이어서 볼 수 있어요.</span><LoginButtons className="max-sm:w-full" />
+        <Button variant="ghost" size="icon-sm" className="text-muted-foreground max-sm:absolute max-sm:top-2 max-sm:right-2" aria-label="닫기" onClick={() => { nudge.off(); setSkip(true); }}><Icon id="x" className="size-4" /></Button></div>}
       {page === '' ? <HomePage start={s.es.length ? '#/result' : '#/join'} />
         : page === 'join' ? <JoinPage {...props} acct={acct} /> : page === 'result' ? <ResultPage {...props} /> : page === 'plan' ? <PlanPage {...props} /> : page === 'record' ? <RecordPage {...props} />
         : page === 'my' ? <MyPage {...props} acct={acct} setAcct={setAcct} /> : <TermsPage />}
     </main>
     {/* 휴대폰: 주 메뉴를 아래 탭바로(Material 내비게이션 바·iOS 탭바, 3~5개 목적지) */}
-    <nav className="tabbar" aria-label="주 메뉴">{MENU.map(k => <a key={k} href={`#/${k}`} aria-current={k === page ? 'page' : undefined}><Icon id={k} />{TAB[k]}</a>)}</nav>
-    <footer><a href="#/terms">이용안내</a> · 졸업요건 결과는 학교의 공식 판정이 아니에요. 졸업 사정은 학과 사무실과 샘물에서 확인해 주세요.</footer>
-    <div className={'toast' + (msg ? ' show' : '')} role="status" aria-live="polite">{msg}</div>
+    <nav className="fixed inset-x-0 bottom-0 z-30 flex h-[calc(var(--tab)+env(safe-area-inset-bottom))] border-t border-line bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden" aria-label="주 메뉴">
+      {MENU.map(k => <a key={k} href={`#/${k}`} aria-current={k === page ? 'page' : undefined}
+        className="flex flex-1 flex-col items-center justify-center gap-0.5 text-[11px] font-medium text-[#8b95a1] aria-[current=page]:font-bold aria-[current=page]:text-brand"><Icon id={k} className="size-6" />{TAB[k]}</a>)}</nav>
+    <footer className="bg-[#2b2f33] px-4 pt-5 pb-5 text-center text-[13px] leading-relaxed text-[#aab0b8] max-md:pb-[calc(1.25rem+var(--tab)+env(safe-area-inset-bottom))]">
+      <a href="#/terms" className="underline underline-offset-2">이용안내</a> · 졸업요건 결과는 학교의 공식 판정이 아니에요. 졸업 사정은 학과 사무실과 샘물에서 확인해 주세요.</footer>
+    <div role="status" aria-live="polite" className={cn('pointer-events-none fixed bottom-6 left-1/2 z-50 max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-xl bg-[#333B3D] px-4 py-2.5 text-sm text-white shadow-lift transition duration-300 ease-soft max-md:bottom-[calc(1rem+var(--tab)+env(safe-area-inset-bottom))]',
+      msg ? 'translate-y-0 opacity-100' : 'translate-y-3 opacity-0')}>{msg}</div>
   </>;
 }
-
-// 학사모 선 그림: 앱 아이콘(ADR 0032)과 같은 좌표
-const Cap = () => <svg viewBox="160 140 720 400" aria-hidden="true">
-  <g fill="none" stroke="currentColor" strokeWidth="44" strokeLinejoin="round" strokeLinecap="round">
-    <path d="M512 170 830 300 512 430 194 300Z" /><path d="M320 375v95a192 70 0 0 0 384 0v-95" /><path d="M830 300v170" strokeWidth="30" />
-  </g>
-  <circle cx="830" cy="490" r="30" fill="currentColor" />
-</svg>;
-
-const Sprite = () => <svg style={{ display: 'none' }} aria-hidden="true">
-  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" /></symbol>
-  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5" /></symbol>
-  <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6" /></symbol>
-  <symbol id="i-swap" viewBox="0 0 24 24"><path d="M7 4 3 8l4 4M3 8h14m0 12 4-4-4-4m4 4H7" /></symbol>
-  <symbol id="i-result" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2" /><path d="M8 7h8M8 12h2m3 0h3m-8 4h2m3 0h3" /></symbol>
-  <symbol id="i-plan" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="16" rx="2" /><path d="M4 10h16M9 3v4m6-4v4" /></symbol>
-  <symbol id="i-record" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01" /></symbol>
-  <symbol id="i-my" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" /><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" /></symbol>
-</svg>;
 
 createRoot(document.getElementById('root')!).render(<StrictMode><App /></StrictMode>);

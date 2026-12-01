@@ -1,4 +1,5 @@
 import { defineConfig, loadEnv } from 'vite';
+import tailwind from '@tailwindcss/vite';
 import vercel from './vercel.json' with { type: 'json' };
 import smul from './api/smul.ts';
 import account from './api/account.ts';
@@ -25,9 +26,10 @@ export default defineConfig(({ mode }) => {
   return {
   base: './',                          // 정적 호스팅 어느 경로에 올려도 동작
   oxc: { jsx: { runtime: 'automatic' } },
+  resolve: { alias: [{ find: /^@\//, replacement: '/src/' }] }, // shadcn/ui 부품의 '@/…' import(tsconfig paths와 같게). @types/node 없이 프로젝트 루트 기준 경로로
   worker: { format: 'es' },            // 추천 Worker가 엔진의 top-level await를 쓴다
   // 배포(vercel.json)와 같은 보안 헤더로 미리보기. HSTS는 localhost에 걸지 않는다
   preview: { headers: Object.fromEntries(vercel.headers[0].headers.filter(h => h.key !== 'Strict-Transport-Security').map(h => [h.key, h.value])) },
   // 개발 서버·빌드 미리보기에서도 배포(Vercel 함수)와 같은 /api/smul·/api/account를 쓴다
-  plugins: [{ name: 'local-api', configureServer: mount, configurePreviewServer: mount }],
+  plugins: [tailwind(), { name: 'local-api', configureServer: mount, configurePreviewServer: mount }],
 };});

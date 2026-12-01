@@ -36,6 +36,12 @@ export const isPlanned = (term: string | undefined, now: string) => !term || !no
 export const norm = (s: string) => s.replace(/\s/g, '');
 export const gpaText = (g: number) => g.toFixed(2);
 
+// 이수구분마다 색 하나(이슈 #91): 주전공은 전선·전심·전필(학부기초 포함), 교양은 교필·교선, 일선. 다전공·부전공·마이크로·교직은 태그로 묶는다.
+// 앞 숫자(1전선의 1)는 빼고 본다. 표에 없는 이수구분은 회색
+const TONE: Record<string, string> = { 전선: 'js', 전심: 'jd', 전필: 'jp', 학기: 'jp', 학부기초: 'jp', 교필: 'gp', 교기: 'gp', 교선: 'gs', 일선: 'il' };
+export const grp = (u: Univ, c: string) => { const t = u.categories[c] ?? [];
+  return t.includes('md') ? 'md' : t.includes('m2.minor') ? 'mn' : t.includes('major2') ? 'm2' : t.includes('teach') ? 'tc' : TONE[c.replace(/^\d/, '')] ?? 'etc'; };
+
 export const OWN = 'ism'; // 자기설계융합전공 프로그램 id. 학생이 넣은 교육과정(Profile.own)을 이 프로그램에 붙인다
 
 // micro: 전공제도 계획에서 마이크로전공을 골랐을 때(마이크로전공 2개 이상으로 다·부·심화전공 대신)
