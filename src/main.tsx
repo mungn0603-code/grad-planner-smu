@@ -106,7 +106,6 @@ function App() {
 
   const props = { s, dispatch, univ, ctx, profile, a: auditOk, toast };
   return <>
-    <Sprite />
     <nav className="top"><div className="in">
       <a className="logo" href="#/"><Cap /><b>학점플래너</b></a>
       <ul>
@@ -134,16 +133,5 @@ function App() {
     <div className={'toast' + (msg ? ' show' : '')} role="status" aria-live="polite">{msg}</div>
   </>;
 }
-
-const Sprite = () => <svg style={{ display: 'none' }} aria-hidden="true">
-  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" /></symbol>
-  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5" /></symbol>
-  <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6" /></symbol>
-  <symbol id="i-swap" viewBox="0 0 24 24"><path d="M7 4 3 8l4 4M3 8h14m0 12 4-4-4-4m4 4H7" /></symbol>
-  <symbol id="i-result" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2" /><path d="M8 7h8M8 12h2m3 0h3m-8 4h2m3 0h3" /></symbol>
-  <symbol id="i-plan" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="16" rx="2" /><path d="M4 10h16M9 3v4m6-4v4" /></symbol>
-  <symbol id="i-record" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01" /></symbol>
-  <symbol id="i-my" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" /><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" /></symbol>
-</svg>;
 
 createRoot(document.getElementById('root')!).render(<StrictMode><App /></StrictMode>);

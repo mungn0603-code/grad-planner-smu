@@ -4,7 +4,7 @@ import { RefreshCw } from 'lucide-react';
 import type { PlanOpts } from '../engine/plan.ts';
 import type { Result, Univ } from '../engine/types.ts';
 import { tracksOf } from './data.ts';
-import { termOrd, termLabel, OWN, modeOf, progName, type PageProps, type State } from './state.ts';
+import { termOrd, termLabel, OWN, modeOf, progName, grp, type PageProps, type State } from './state.ts';
 import { runPlan, applySwaps, type PlanMsg } from './run.ts';
 import { Reqs } from './reqs.tsx';
 import { useWhatIf, wiOf, WhatIfFields, WhatIfBox, OwnBox, CompareBox, Opt } from './major.tsx';
@@ -25,12 +25,6 @@ function RecSettings({ s, univ, dispatch }: PageProps & { univ: Univ }) {
     <WhatIfFields s={s} univ={univ} d={wi} set={v => opt({ whatif: wiOf({ ...wi, ...v }, s.me) })} />
   </section>;
 }
-
-// 이수구분마다 색 하나(이슈 #91): 주전공은 전선·전심·전필(학부기초 포함), 교양은 교필·교선, 일선. 다전공·부전공·마이크로·교직은 태그로 묶는다.
-// 앞 숫자(1전선의 1)는 빼고 본다. 표에 없는 이수구분은 회색
-const TONE: Record<string, string> = { 전선: 'js', 전심: 'jd', 전필: 'jp', 학기: 'jp', 학부기초: 'jp', 교필: 'gp', 교기: 'gp', 교선: 'gs', 일선: 'il' };
-const grp = (u: Univ, c: string) => { const t = u.categories[c] ?? [];
-  return t.includes('md') ? 'md' : t.includes('m2.minor') ? 'mn' : t.includes('major2') ? 'm2' : t.includes('teach') ? 'tc' : TONE[c.replace(/^\d/, '')] ?? 'etc'; };
 
 export function PlanPage(props: PageProps) {
   const { s, dispatch, univ, ctx, profile, a: a0, toast } = props;

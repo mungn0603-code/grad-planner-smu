@@ -1,5 +1,6 @@
 // 여러 화면이 같이 쓰는 작은 부품: 탭 고르기, 스위치, 아이콘, 불러오는 중, 빈 화면, 접기, 화면 틀, 창, 로그인 버튼, 밀어서 담기·빼기
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { ArrowLeftRight, Calculator, CalendarRange, Check, ChevronRight, ListChecks, UserRound, X, type LucideIcon } from 'lucide-react';
 import { login } from './account.ts';
 
 // 과목 줄을 왼쪽으로 밀면 오른쪽에서 버튼 하나(담기·빼기)가 들어온다. 줄은 움직이지 않아 짧은 과목명도 가려지지 않는다. 터치에서만 밀리고,
@@ -34,12 +35,14 @@ export function Seg<T extends string>({ items, value, onChange, label }: { items
 }
 export const Switch = ({ on, set, label }: { on: boolean; set: (v: boolean) => void; label: string }) =>
   <label className="switch"><input type="checkbox" checked={on} onChange={e => set(e.target.checked)} aria-label={label} /><i /></label>;
-export const Icon = ({ id, size }: { id: string; size?: number }) => <svg style={size ? { width: size, height: size } : undefined} aria-hidden="true"><use href={`#i-${id}`} /></svg>;
+// 아이콘은 lucide 하나로(ADR 0038·0039). 탭바·메뉴는 화면 이름(result·plan·record·my)으로 부른다
+const ICONS: Record<string, LucideIcon> = { x: X, check: Check, right: ChevronRight, swap: ArrowLeftRight, result: Calculator, plan: CalendarRange, record: ListChecks, my: UserRound };
+export const Icon = ({ id, size }: { id: string; size?: number }) => { const I = ICONS[id] ?? X; return <I style={size ? { width: size, height: size } : undefined} aria-hidden="true" />; };
 // 기다리는 동안 요약 상자 모양(큰 숫자·막대·줄)을 미리 그려 둔다. 막대 길이는 줄마다 다르게(styles.css .sk)
 export const Loading = () => <div className="sk" role="status" aria-label="불러오는 중"><i /><i /><i /><i /><i /></div>;
 // 수강 기록이 없을 때의 빈 화면(로그인 전 계산기·플래너·이수 현황 공통)
 export const Empty = () => <div className="box empty"><p>아직 수강 기록이 없어요.</p><a className="cta blue" href="#/join">샘물에서 가져오기</a></div>;
-export const Caret = ({ corner }: { corner?: boolean }) => <svg className={'caret' + (corner ? ' corner' : '')} aria-hidden="true"><use href="#i-right" /></svg>;
+export const Caret = ({ corner }: { corner?: boolean }) => <ChevronRight className={'caret' + (corner ? ' corner' : '')} aria-hidden="true" />;
 
 // 닫힌 채로 시작하는 토글. 안의 내용은 열 때 그린다(관련 과목처럼 무거운 목록)
 export function Fold({ title, className, children }: { title: ReactNode; className?: string; children: ReactNode }) {

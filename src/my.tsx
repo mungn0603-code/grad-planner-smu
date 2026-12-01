@@ -7,36 +7,41 @@ import { termOrd, termLabel, termOptions, isPlanned, blank, modeOf, progName, ro
 import { useChecks } from './checks.tsx';
 import { MajorRows } from './join.tsx';
 import { ExtFields } from './major.tsx';
-import { Page, Seg, Switch, Caret, Loading, LoginButtons } from './ui.tsx';
+import { ChevronRight, ClipboardCheck, Cloud, LogOut, Pencil, UserRound } from 'lucide-react';
+import { Page, Seg, Switch, Loading, LoginButtons, Modal } from './ui.tsx';
 import { logout, quit, type Acct } from './account.ts';
 
 type AcctProps = { acct: Acct | null | undefined; setAcct: (a: Acct | null) => void };
 
+// 위: 프로필 카드(이름·학번·학과와 주요 학적 뱃지), 아래: 학적·설정·계정 목록(ADR 0039). 정보 수정·직접 입력 항목은 줄을 누르면 창으로 연다
 export function MyPage(p: PageProps & AcctProps) {
   const { s, univ, profile } = p, me = s.me;
   const prog = univ?.programs[me.program];
   const checks = useChecks(p);
+  const [edit, setEdit] = useState<'' | 'info' | 'checks'>('');
   // 샘물에서 가져왔으면 학적의 다전공 이름 그대로, 아니면 직접 고른 다전공·부전공
   const majors = me.majors ?? (univ ? me.ext.map(g => ({ kind: roleText(univ, g), name: progName(univ, g) })) : []);
-  return <Page title="마이페이지" sub={<a className="cta small-cta" href="#/result">학점 계산기 보기</a>} narrow>
-      <div className="box">
-        <h2>내 정보</h2>
-        {!me.sno && !s.es.length ? <p className="muted">아직 가져온 정보가 없어요.</p> : <table className="info"><tbody>
-          {me.sno && <tr><td>학번</td><td>{me.sno}</td></tr>}{me.name && <tr><td>이름</td><td>{me.name}</td></tr>}
-          <tr><td>학과</td><td>{prog?.name ?? '—'}</td></tr>
-          <tr><td>입학구분</td><td>{me.entr ?? ({ freshman: '신입', transfer: '편입', bachelor: '학사편입' })[me.admission]}{me.student === 'international' ? ' · 유학생' : ''}</td></tr>
-          {profile && <tr><td>이수 형태</td><td>{modeOf(profile, me)}</td></tr>}
-          <MajorRows ms={majors} />
-          <tr><td>입학년도</td><td>{me.year || '—'}</td></tr>
-          {me.base?.GRDT_CMP_CDT != null && <tr><td>졸업 기준학점</td><td>{me.base.GRDT_CMP_CDT}학점</td></tr>}
-          <tr><td>현재 학기</td><td>{me.now || '졸업'}</td></tr>
-        </tbody></table>}
-        <details className="fold"><summary><span>정보 수정 <small className="muted">{me.sno ? '학과·현재 학기·휴학' : '학과·다전공·편입·휴학'}</small></span><Caret /></summary>
-          <div className="fold-body"><ProfileForm {...p} /></div></details>
-        {!!checks.count && <details className="fold"><summary><span>직접 입력 항목 <small className="muted">평점·인증 등 {checks.count}개</small></span><Caret /></summary>
-          <div className="fold-body">{checks.form}</div></details>}
-        <Account {...p} />
-      </div>
+  const empty = !me.sno && !s.es.length;
+  const tags = [profile && modeOf(profile, me), me.year && `${me.year}학번`, me.base?.GRDT_CMP_CDT != null && `졸업 ${me.base.GRDT_CMP_CDT}학점`, me.now ? `${me.now} 재학` : '졸업'].filter(Boolean);
+  return <Page title="마이페이지" narrow>
+    <section className="box my-card">
+      <div className="my-id"><span className="my-av" aria-hidden="true">{me.name ? me.name.slice(-2) : <UserRound />}</span>
+        <div><b>{me.name ?? '내 정보'}</b><span>{empty ? '아직 가져온 정보가 없어요.' : [me.sno, prog?.name].filter(Boolean).join(' · ')}</span></div></div>
+      {empty ? <a className="btn p my-go" href="#/join">샘물에서 가져오기</a> : <ul className="my-tags">{tags.map(t => <li key={String(t)}>{t}</li>)}</ul>}
+    </section>
+    {!empty && <><h2 className="my-h">학적</h2>
+      <section className="box my-list"><table className="info"><tbody>
+        <tr><td>입학구분</td><td>{me.entr ?? ({ freshman: '신입', transfer: '편입', bachelor: '학사편입' })[me.admission]}{me.student === 'international' ? ' · 유학생' : ''}</td></tr>
+        <MajorRows ms={majors} />
+      </tbody></table></section></>}
+    <h2 className="my-h">설정</h2>
+    <section className="box my-list">
+      <button className="my-row" onClick={() => setEdit('info')}><Pencil /><span>정보 수정<small>{me.sno ? '학과·현재 학기·휴학' : '학과·다전공·편입·휴학'}</small></span><ChevronRight className="my-go-i" /></button>
+      {!!checks.count && <button className="my-row" onClick={() => setEdit('checks')}><ClipboardCheck /><span>직접 입력 항목<small>평점·인증 등 {checks.count}개</small></span><ChevronRight className="my-go-i" /></button>}
+    </section>
+    <Account {...p} />
+    <Modal open={edit === 'info'} onClose={() => setEdit('')} title="정보 수정"><ProfileForm {...p} /></Modal>
+    <Modal open={edit === 'checks'} onClose={() => setEdit('')} title="직접 입력 항목">{checks.form}</Modal>
   </Page>;
 }
 
@@ -136,13 +141,16 @@ function Account({ s, dispatch, toast, acct, setAcct }: PageProps & AcctProps) {
   if (acct === undefined) return null;
   const out = () => { if (!confirm(acct ? '로그아웃하면 이 기기에 있는 정보가 지워져요. 다시 로그인하면 불러올 수 있어요.' : '로그아웃하면 이 기기에 있는 내 정보와 수강 기록이 지워져요.')) return;
     if (acct) logout(); dispatch({ t: 'load', s: blank() }); setAcct(null); };
-  const outBtn = <button className="btn" onClick={out}>로그아웃</button>;
-  if (!acct) return <>
-    <div className="sec acct"><span>로그인<small className="muted">다른 기기에서도 이어서 볼 수 있어요.</small></span><LoginButtons /></div>
-    {(s.me.sno || s.es.length > 0) && <div className="sec out">{outBtn}</div>}</>;
-  const who = `${NAME[acct.provider] ?? ''} 계정`.trim();
-  return <div className="sec"><span>{`${who}에 저장 중`}
-      <button className="lnk small quit" onClick={async () => { if (!confirm('탈퇴하면 서버에 저장된 정보가 지워져요. 이 기기에 있는 정보는 그대로 남아요.')) return;
-        try { await quit(); setAcct(null); toast('탈퇴했어요.'); } catch (x) { toast((x as Error).message); } }}>탈퇴</button></span>
-    {outBtn}</div>;
+  const outRow = <button className="my-row" onClick={out}><LogOut /><span>로그아웃</span></button>;
+  const del = async () => { if (!confirm('탈퇴하면 서버에 저장된 정보가 지워져요. 이 기기에 있는 정보는 그대로 남아요.')) return;
+    try { await quit(); setAcct(null); toast('탈퇴했어요.'); } catch (x) { toast((x as Error).message); } };
+  return <>
+    <h2 className="my-h">계정</h2>
+    <section className="box my-list">
+      {acct ? <div className="my-row"><Cloud /><span>{`${`${NAME[acct.provider] ?? ''} 계정`.trim()}에 저장 중`}</span></div>
+        : <div className="my-row my-login"><Cloud /><span>로그인<small>다른 기기에서도 이어서 볼 수 있어요.</small></span><LoginButtons /></div>}
+      {(acct || s.me.sno || s.es.length > 0) && outRow}
+    </section>
+    {acct && <button className="lnk small my-quit" onClick={del}>탈퇴</button>}
+  </>;
 }
