@@ -216,7 +216,7 @@ export function Reqs({ props, a, profile, ctx, es, plan, calc }: { props: PagePr
               return <button key={g.id} className={'pill' + (on ? ' on' : '')} aria-pressed={on} onClick={() => setMe({ tracks: on ? s.me.tracks.filter(x => x !== g.id) : [...s.me.tracks, g.id] })}>{univ.programs[g.id]?.name ?? g.id}</button>; })}</div>
             <h3>{mine.length ? '고른 트랙' : '전체 트랙'}</h3>
             <Detail c={tc} x={look} report={report} recs={recsFor(tc, plan, s.swaps ?? {})}
-              extra={gs.length > 0 && <Fold title="인증 항목 입력"><div className="form">{gs.map(g => <div key={g.id} className="track-checks"><b>{g.name}</b><div className="grid checks">{g.checks.map(checks.input)}</div></div>)}</div></Fold>} />
+              extra={gs.length > 0 && <Fold title="인증 항목 입력"><div className="form">{gs.map(g => <div key={g.id} className="track-checks"><b>{g.name}</b><div className="fgrid checks">{g.checks.map(checks.input)}</div></div>)}</div></Fold>} />
           </div></details>; })()}
     </div></section>}
   </>;

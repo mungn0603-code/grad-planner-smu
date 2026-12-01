@@ -6,7 +6,7 @@ import { audit, type Audit, type Ctx } from '../engine/audit.ts';
 import type { Univ } from '../engine/types.ts';
 import { loadUniv, loadCtx, primaries, yearsOf } from './data.ts';
 import { blank, toProfile, type State, type Action } from './state.ts';
-import { Icon, LoginButtons } from './ui.tsx';
+import { Icon, LoginButtons, Cap } from './ui.tsx';
 import { HomePage, TermsPage } from './home.tsx';
 import { JoinPage } from './join.tsx';
 import { ResultPage } from './reqs.tsx';
@@ -134,14 +134,6 @@ function App() {
     <div className={'toast' + (msg ? ' show' : '')} role="status" aria-live="polite">{msg}</div>
   </>;
 }
-
-// 학사모 선 그림: 앱 아이콘(ADR 0032)과 같은 좌표
-const Cap = () => <svg viewBox="160 140 720 400" aria-hidden="true">
-  <g fill="none" stroke="currentColor" strokeWidth="44" strokeLinejoin="round" strokeLinecap="round">
-    <path d="M512 170 830 300 512 430 194 300Z" /><path d="M320 375v95a192 70 0 0 0 384 0v-95" /><path d="M830 300v170" strokeWidth="30" />
-  </g>
-  <circle cx="830" cy="490" r="30" fill="currentColor" />
-</svg>;
 
 const Sprite = () => <svg style={{ display: 'none' }} aria-hidden="true">
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" /></symbol>

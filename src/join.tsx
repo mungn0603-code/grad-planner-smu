@@ -1,12 +1,12 @@
 // 샘물 가져오기: 동의 → 학번·비밀번호 → 가져온 정보 확인 → 저장. 학적은 src/student.ts fromSmul로 학생 정보에 넣는다(ADR 0025)
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { Enrollment } from '../engine/types.ts';
 import { primaries, tracksOf, collegesOf } from './data.ts';
 import { rowsToEnrollments, guessLeaves } from './paste.ts';
 import { fromSmul, programId, type Student } from './student.ts';
 import { termOrd, termLabel, termOptions, isPlanned, norm, toProfile, modeOf, type Major, type Me, type PageProps } from './state.ts';
-import { Page, Loading, LoginButtons } from './ui.tsx';
-import { TERMS } from './home.tsx';
+import { Loading, LoginButtons } from './ui.tsx';
+import { TERMS, BrandPanel, DemoGrid } from './home.tsx';
 import { nudge, type Acct } from './account.ts';
 
 type Retake = NonNullable<Me['retake']>[number];
@@ -22,6 +22,10 @@ export const MajorRows = ({ ms }: { ms: Major[] }) => <>
 
 export function JoinPage({ s, dispatch, univ, ctx, acct }: PageProps & { acct: Acct | null | undefined }) {
   const [got, setGot] = useState<Got | null>(null), [pick, setPick] = useState('');
+  // 체험 계정: 불러오면 확인 단계 없이 바로 저장하고 결과로 간다(quick). 홈에서 누르면 sessionStorage로 넘겨받는다
+  const [quick, setQuick] = useState(false), [dbusy, setDbusy] = useState(''), [derr, setDerr] = useState('');
+  const runDemo = (id: string) => { setDbusy(id); setDerr(''); getSmul(id, DEMO_PW).then(g => { setQuick(true); setGot(g); }, x => setDerr(x.message)).finally(() => setDbusy('')); };
+  useEffect(() => { let id: string | null = null; try { id = sessionStorage.getItem('demo'); sessionStorage.removeItem('demo'); } catch { /* 저장 불가 */ } if (id) runDemo(id); }, []); // eslint-disable-line
   const consent = !!s.consent;
   const progs = univ ? primaries(univ) : [];
   const auto = got && univ ? programId(univ, got.student.dept, 'primary') ?? '' : '';
@@ -43,9 +47,20 @@ export function JoinPage({ s, dispatch, univ, ctx, acct }: PageProps & { acct: A
       es: [...keep, ...recg, ...es.map(e => ({ ...e, ...(isPlanned(e.term, s.me.now) ? { planned: true as const } : {}) }))] } });
     nudge.on(); location.hash = '#/result';
   };
-  return <Page title="샘물 가져오기" sub="샘물 학번과 비밀번호로 수강 기록을 한 번에 가져와요." narrow>
+  useEffect(() => { if (!quick || !got || !me || !program || !univ || !ctx) return; setQuick(false);
+    const res = rowsToEnrollments(got.rows); if (res.header) save(res.es.map(e => (e.term ? e : { ...e, term: s.me.now }))); }, [quick, got, me, program, univ, ctx]); // eslint-disable-line
+  return <div className="bg-page px-4 py-5 md:py-10"><div className="mx-auto grid max-w-5xl items-start gap-6 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+    <div className="hidden md:sticky md:top-[calc(var(--nav)+24px)] md:block"><BrandPanel /></div>
+    <div className="min-w-0">
+    <h1 className="mt-1 mb-1 text-[24px] font-extrabold tracking-[-0.03em] md:text-[28px]">샘물 가져오기</h1>
+    <p className="mt-0 mb-5 text-[15px] text-slate-500">샘물 학번과 비밀번호로 수강 기록을 한 번에 가져와요.</p>
     {/* 새 기기: 전에 로그인해서 저장했으면 샘물 비밀번호 없이 불러온다(ADR 0029) */}
     {acct === null && !got && <div className="box ask-login"><span>전에 저장한 적이 있다면<small className="muted">로그인하면 바로 불러와요.</small></span><LoginButtons /></div>}
+    {!got && <div className="box">
+      <h2>샘물 계정 없이 체험하기 <span className="sub">누르면 바로 결과로 가요</span></h2>
+      <DemoGrid onPick={runDemo} busy={dbusy} />
+      {derr && <p className="warn mt-3" role="alert">{derr}</p>}
+    </div>}
     <div className="steps-h"><span className="on">1 동의</span><span className={consent ? 'on' : ''}>2 재학생 인증</span><span className={got ? 'on' : ''}>3 확인</span></div>
     {!got ? <div className="box">
       <h2>개인정보 수집·이용 동의</h2>{TERMS}
@@ -71,19 +86,28 @@ export function JoinPage({ s, dispatch, univ, ctx, acct }: PageProps & { acct: A
       <Preview rows={got.rows} terms={termOptions(year || new Date().getFullYear())} now={s.me.now} add={save} onDone={() => setGot(null)}
         label="저장하고 결과 보기" disabled={!program} />
     </div>}
-  </Page>;
+    </div>
+  </div></div>;
+}
+
+// 체험 계정 비밀번호(README '체험하기'에 공개된 시연용 값)
+const DEMO_PW = '1234';
+// 샘물 가져오기 요청. 실패하면 화면에 보일 문구로 던진다
+async function getSmul(id: string, pw: string): Promise<Got> {
+  try {
+    const r = await fetch('/api/smul', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id, pw }) });
+    const j = await r.json().catch(() => null);
+    if (!r.ok || !Array.isArray(j?.rows)) throw new Error(j?.error ?? '지금 서버에 문제가 있어요. 잠시 후 다시 시도해 주세요.');
+    return { id: typeof j.id === 'string' ? j.id : id, rows: j.rows, student: { name: '', dept: '', entr: '', ...j.student, majors: Array.isArray(j.student?.majors) ? j.student.majors : [] }, ...(j.cdr ? { cdr: j.cdr } : {}), ...(j.cmp ? { cmp: j.cmp } : {}), ...(j.base ? { base: j.base } : {}), ...(j.retake ? { retake: j.retake } : {}), ...(Array.isArray(j.recg) ? { recg: j.recg } : {}) };
+  } catch (x) { throw x instanceof TypeError ? new Error('서버에 연결하지 못했어요. 인터넷 연결을 확인해 주세요.') : x; }
 }
 
 // 학번·비밀번호는 이 화면 상태에만 두고(저장 안 함) 받아 온 뒤 비밀번호 칸을 비운다
 function SmulLogin({ consent, onDone }: { consent: boolean; onDone: (x: Got) => void }) {
   const [id, setId] = useState(''), [pw, setPw] = useState(''), [busy, setBusy] = useState(false), [err, setErr] = useState('');
   return <form className="login" onSubmit={async e => { e.preventDefault(); setBusy(true); setErr('');
-    try {
-      const r = await fetch('/api/smul', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id, pw }) });
-      const j = await r.json().catch(() => null);
-      if (!r.ok || !Array.isArray(j?.rows)) throw new Error(j?.error ?? '지금 서버에 문제가 있어요. 잠시 후 다시 시도해 주세요.');
-      setPw(''); onDone({ id: typeof j.id === 'string' ? j.id : id, rows: j.rows, student: { name: '', dept: '', entr: '', ...j.student, majors: Array.isArray(j.student?.majors) ? j.student.majors : [] }, ...(j.cdr ? { cdr: j.cdr } : {}), ...(j.cmp ? { cmp: j.cmp } : {}), ...(j.base ? { base: j.base } : {}), ...(j.retake ? { retake: j.retake } : {}), ...(Array.isArray(j.recg) ? { recg: j.recg } : {}) });
-    } catch (x) { setErr(x instanceof TypeError ? '서버에 연결하지 못했어요. 인터넷 연결을 확인해 주세요.' : (x as Error).message); }
+    try { const g = await getSmul(id, pw); setPw(''); onDone(g); }
+    catch (x) { setErr((x as Error).message); }
     finally { setBusy(false); } }}>
     <input className="in-f" value={id} onChange={e => setId(e.target.value.trim())} inputMode="numeric" pattern="\d{9}|\d{4}" title="숫자 9자리" maxLength={9} autoComplete="username" placeholder="학번 (9자리)" aria-label="학번" required disabled={!consent} />
     <input className="in-f" type="password" value={pw} onChange={e => setPw(e.target.value)} maxLength={100} autoComplete="current-password" placeholder="샘물 비밀번호" aria-label="샘물 비밀번호" required disabled={!consent} />

@@ -51,7 +51,7 @@ function ProfileForm({ s, dispatch, univ }: PageProps) {
   const leaveTerms = termOptions(me.year || thisYear, true).filter(t => !me.now || termOrd(t) <= termOrd(me.now) + 2);
   const setProgram = (program: string) => set({ program, year: 0, tracks: [], ext: me.ext.filter(g => g.id !== program) });
   return <div className="form">
-    <div className="grid">
+    <div className="fgrid">
       <label className="field">단과대학<select value={college} disabled={!univ} onChange={e => { const c = e.target.value; setCollege(c); const first = progs.find(p => p.college === c); if (first && first.college !== progs.find(p => p.id === me.program)?.college) setProgram(first.id); }}>
         {collegesOf(progs).map(c => <option key={c} value={c}>{c || '기타'}</option>)}</select></label>
       <label className="field">학과·전공<select value={me.program} disabled={!univ} onChange={e => setProgram(e.target.value)}>
@@ -104,7 +104,7 @@ function SearchAdd({ ctx, terms, now, add }: { ctx: Ctx; terms: string[]; now: s
     return [...m.values()]; }, [ctx]);
   const [q, setQ] = useState(''), [term, setTerm] = useState(now);
   const hit = list.find(r => q.startsWith(r.c + ' ') || q === r.c || q === r.n);
-  return <form className="grid" onSubmit={e => { e.preventDefault(); if (hit) { add([{ code: hit.c, ...(term ? { term } : {}) }]); setQ(''); } }}>
+  return <form className="fgrid" onSubmit={e => { e.preventDefault(); if (hit) { add([{ code: hit.c, ...(term ? { term } : {}) }]); setQ(''); } }}>
     <label className="field" style={{ gridColumn: '1 / -1' }}>과목명 또는 학수번호<input list="catalog" value={q} onChange={e => setQ(e.target.value)} placeholder={`${list.length}과목에서 검색`} />
       <datalist id="catalog">{list.map(r => <option key={r.c} value={`${r.c} ${r.n}`}>{`${r.cr}학점 · ${r.t}`}</option>)}</datalist></label>
     <TermSelect terms={terms} value={term} set={setTerm} />
@@ -115,7 +115,7 @@ function SearchAdd({ ctx, terms, now, add }: { ctx: Ctx; terms: string[]; now: s
 function DirectAdd({ univ, terms, now, add }: { univ: Univ; terms: string[]; now: string; add: (es: Enrollment[]) => void }) {
   const empty = { name: '', credits: '3', category: '', area: '', grade: '', term: now, kind: '' as '' | 'transfer' | 'exchange' };
   const [f, setF] = useState(empty), up = (v: Partial<typeof f>) => setF({ ...f, ...v });
-  return <form className="grid" onSubmit={e => { e.preventDefault(); if (!f.name.trim()) return;
+  return <form className="fgrid" onSubmit={e => { e.preventDefault(); if (!f.name.trim()) return;
     add([{ name: f.name.trim(), credits: +f.credits || 0, ...(f.category ? { category: f.category } : {}), ...(f.area ? { area: f.area } : {}), ...(f.grade ? { grade: f.grade } : {}),
       ...(f.term ? { term: f.term } : {}), ...(f.kind ? { src: f.kind } : {}), ...(f.kind === 'transfer' ? { lump: true as const } : {}) }]); setF({ ...empty, term: f.term }); }}>
     <label className="field">과목명<input value={f.name} onChange={e => up({ name: e.target.value })} required /></label>

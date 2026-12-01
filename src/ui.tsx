@@ -76,3 +76,11 @@ const GoogleMark = () => <svg viewBox="0 0 48 48" width="16" height="16" aria-hi
   <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z" />
   <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z" /></svg>;
 const KakaoMark = () => <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="#000" d="M12 3C6.48 3 2 6.52 2 10.86c0 2.8 1.86 5.26 4.66 6.65l-.95 3.48c-.08.3.26.54.52.37l4.15-2.75c.53.07 1.07.11 1.62.11 5.52 0 10-3.52 10-7.86S17.52 3 12 3z" /></svg>;
+
+// 학사모 선 그림: 앱 아이콘(ADR 0032)과 같은 좌표
+export const Cap = () => <svg viewBox="160 140 720 400" aria-hidden="true">
+  <g fill="none" stroke="currentColor" strokeWidth="44" strokeLinejoin="round" strokeLinecap="round">
+    <path d="M512 170 830 300 512 430 194 300Z" /><path d="M320 375v95a192 70 0 0 0 384 0v-95" /><path d="M830 300v170" strokeWidth="30" />
+  </g>
+  <circle cx="830" cy="490" r="30" fill="currentColor" />
+</svg>;

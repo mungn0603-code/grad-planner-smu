@@ -39,7 +39,7 @@ export function RecordPage(p: PageProps) {
         {its.map(it => { const [cls, txt] = stat(it), open = openI === it.i, e = s.es[it.i];
           const mine = e?.planned && it.term !== s.me.now; // 담은 이수 예정 과목(이번 학기 수강 중은 샘물 기록)
           const del = () => { dispatch({ t: 'del', i: it.i }); setOpenI(-1); toast(`'${it.name}' 뺐어요.`); };
-          const row = <div className={'course' + (it.out ? ' fixed' : '') + (open ? ' open' : '')}>
+          const row = <div className={'course' + (it.out ? ' kept' : '') + (open ? ' open' : '')}>
             <button className="course-btn" aria-expanded={open} onClick={() => setOpenI(open ? -1 : it.i)}>{e?.grade && <b className="grade">{e.grade}</b>}{it.name} · {it.cr}
               <small>{cls !== 'ok' && <span className={'chip ' + cls}>{txt}</span>}{it.cat || '이수구분 없음'}</small></button>
             {open && <div className="alts small">
