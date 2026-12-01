@@ -57,6 +57,7 @@
 | [0039](0039-record-my-redesign.md) | 이수 현황 학년별 표, 마이페이지 프로필 + 묶은 목록, 아이콘 lucide 통일, preflight 안 켬 | 일부 대체됨(→0040) |
 | [0040](0040-shadcn-preflight.md) | 화면 전체 Tailwind 전환: preflight 켜기, shadcn/ui(Radix) 도입, 옛 CSS 걷어내기 | 채택 |
 | [0041](0041-app-icon-progress-ring.md) | 앱 아이콘: 진행 링 + 학사모, 글자 없음, 메뉴도 같은 아이콘, 생성 스크립트 tools/icons.py | 채택 |
+| [0042](0042-campus-photo-brand-panel.md) | 캠퍼스 사진을 소개 판 바탕으로(남색 막 42~88%) | 채택 |
 
 > 0001~0019는 첫 버전 저장소(`grad-planner`, 비공개)에서 내린 결정을 그대로 옮긴 것이다. 본문 속 파일 경로는 이식하며 바뀔 수 있다.
 
