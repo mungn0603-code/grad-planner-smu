@@ -7,10 +7,12 @@ import { Page, AppMark, Box, BoxTitle } from './ui.tsx';
 export const DEMOS = [['1001', '22학번', '마이크로전공'], ['1002', '26학번', '일반편입'], ['1003', '22학번', '제2전공'], ['1004', '24학번', '유학생']] as const;
 export const demo = (id: string) => { try { sessionStorage.setItem('demo', id); } catch { /* 저장 불가 */ } location.hash = '#/join'; };
 
-// 남색 소개 판. full: 기능 목록까지(넓은 화면 홈)
+// 소개 판: 천안캠퍼스 사진 + 남색 막(ADR 0042). full: 기능 목록까지(넓은 화면 홈)
 export function BrandPanel({ full }: { full?: boolean }) {
   const feats: [ReactNode, string][] = [[<Calculator className="size-5" />, '졸업까지 남은 학점을 한눈에'], [<CalendarRange className="size-5" />, '남은 학기마다 들을 과목 추천']];
-  return <div className="relative flex flex-col overflow-hidden rounded-2xl bg-[radial-gradient(120%_80%_at_70%_0%,#2A4BD7_0%,transparent_55%),linear-gradient(160deg,#13288F_0%,#0E207F_45%,#08144F_100%)] p-5 text-white md:p-10">
+  // 바탕: 천안캠퍼스 사진 위에 남색 막(예전 시작 화면과 같은 농도, 아래 안내 글이 읽히게 아래로 갈수록 진하게). 사진은 public/campus.jpg(0032에서 유지 결정)
+  return <div className="relative flex flex-col overflow-hidden rounded-2xl bg-cover bg-[center_40%] p-5 text-white md:p-10"
+    style={{ backgroundImage: 'linear-gradient(180deg, rgba(10,24,96,.42) 0%, rgba(10,24,96,.55) 50%, rgba(8,20,79,.88) 100%), url(campus.jpg)' }}>
     <a href="#/" className="hidden items-center gap-2 text-white md:flex"><AppMark className="size-8 rounded-[9px] ring-1 ring-white/25" /><b className="text-lg tracking-tight">학점플래너</b></a>
     <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-white/12 px-3 py-1 text-xs font-semibold text-white/90 ring-1 ring-white/20 md:mt-12">
       <Sparkles className="size-3.5" />상명대 천안캠퍼스 · 2022~2026학번</span>
