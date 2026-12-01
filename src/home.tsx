@@ -1,7 +1,7 @@
 // 홈(시작 화면)과 이용안내(샘물 가져오기 동의 내용과 같음). 홈은 왼쪽 소개 판 + 오른쪽 시작 카드(넓은 화면), 휴대폰은 한 화면에 들어오게 줄인다
 import type { ReactNode } from 'react';
 import { ArrowRight, CalendarRange, Calculator, Loader2, ShieldCheck, Sparkles } from 'lucide-react';
-import { Page, Cap, Box, BoxTitle } from './ui.tsx';
+import { Page, AppMark, Box, BoxTitle } from './ui.tsx';
 
 // 체험 계정(README '체험하기'와 같은 시연용 기록). 누르면 샘물 가져오기 화면에서 바로 불러온다(join.tsx demo)
 export const DEMOS = [['1001', '22학번', '마이크로전공'], ['1002', '26학번', '일반편입'], ['1003', '22학번', '제2전공'], ['1004', '24학번', '유학생']] as const;
@@ -11,7 +11,7 @@ export const demo = (id: string) => { try { sessionStorage.setItem('demo', id); 
 export function BrandPanel({ full }: { full?: boolean }) {
   const feats: [ReactNode, string][] = [[<Calculator className="size-5" />, '졸업까지 남은 학점을 한눈에'], [<CalendarRange className="size-5" />, '남은 학기마다 들을 과목 추천']];
   return <div className="relative flex flex-col overflow-hidden rounded-2xl bg-[radial-gradient(120%_80%_at_70%_0%,#2A4BD7_0%,transparent_55%),linear-gradient(160deg,#13288F_0%,#0E207F_45%,#08144F_100%)] p-5 text-white md:p-10">
-    <a href="#/" className="hidden items-center gap-2 text-white md:flex"><Cap className="h-6 w-auto" /><b className="text-lg tracking-tight">학점플래너</b></a>
+    <a href="#/" className="hidden items-center gap-2 text-white md:flex"><AppMark className="size-8 rounded-[9px] ring-1 ring-white/25" /><b className="text-lg tracking-tight">학점플래너</b></a>
     <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-white/12 px-3 py-1 text-xs font-semibold text-white/90 ring-1 ring-white/20 md:mt-12">
       <Sparkles className="size-3.5" />상명대 천안캠퍼스 · 2022~2026학번</span>
     <h1 className="mt-3 text-[28px] leading-[1.2] font-extrabold tracking-[-0.03em] md:mt-5 md:text-[44px]">졸업까지,<br />편하게, 생각대로.</h1>
