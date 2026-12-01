@@ -10,6 +10,7 @@ import { useChecks, CheckInput } from './checks.tsx';
 import { Page, Loading, Empty, Caret, Fold, Box, Pill, DataTable, PillToggle, Collapsible, CollapsibleContent, CollapsibleTrigger, cn, type Tone } from './ui.tsx';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
+import { NativeSelect } from '@/components/ui/native-select';
 import { Count } from './count.tsx';
 
 // 상태 → 알약 색(부족·입력 필요·충족)
@@ -61,6 +62,19 @@ const usedIn = (r: Result, out = new Set<number>()) => { r.used?.forEach(i => ou
 const cardsOf = (r: Result, sumExt: boolean) => (r.children ?? []).flatMap(c => (c.id === 'primary' || c.id === 'gearea' || !c.label) && c.children ? c.children : [c])
   .filter(c => c.id !== 'total' && !(c.kind === 'credits' && c.need === 0) && (sumExt || c.id !== 'ext'));
 export type Card = { key: string; title: string; rs: { r: Result; program: string; title?: string }[]; basis?: string; now?: Got };
+// 영역별 정렬(docs/decisions/0043): 규칙이 인정하는 이수구분 태그로 나눈다. major2·md → 다전공, ge → 교양, major → 전공, 판정 칸은 기타
+const AREAS = ['전공', '교양', '다전공·마이크로전공', '기타'];
+const tagsOf = (rule: Rule | undefined, u: Univ): string[] => !rule ? [] : 'use' in rule ? tagsOf(u.blocks[rule.use], u)
+  : 'all' in rule ? rule.all.flatMap(r => tagsOf(r, u)) : 'of' in rule ? [...(rule.of.tags ?? []), ...(rule.of.every ?? [])] : [];
+function areaOf(c: Card, primary: string | undefined, rules: Map<Result, Rule>, u: Univ) {
+  const { r, program } = c.rs[0];
+  if (program !== primary) return 2;
+  if (r.kind === 'check') return 3;
+  const t = tagsOf(rules.get(r), u);
+  return t.some(x => x === 'major2' || x === 'md') ? 2 : t.includes('ge') ? 1 : t.some(x => x.startsWith('major')) ? 0 : 3;
+}
+const SORT_KEY = 'reqSort';
+const readSort = () => { try { return localStorage.getItem(SORT_KEY) === 'status' ? 'status' : 'area'; } catch { return 'area'; } };
 
 // 결과 칸 → 규칙. 결과 트리와 규칙 트리를 나란히 따라간다(use는 바깥 규칙을 남긴다: hint가 거기 있을 수 있다)
 function mapRules(rule: Rule, res: Result, u: Univ, out: Map<Result, Rule>) {
@@ -197,10 +211,16 @@ export function Reqs({ props, a, profile, ctx, es, plan, calc }: { props: PagePr
   // 샘물 학점 대조는 샘물 기준(학점 계산기)에서만 한다. 엔진 경고(표에 없는 이수구분 등)는 개발용이라 화면에 쓰지 않는다(ADR 0018, 이슈 #89)
   const warns = calc && s.me.cmp ? cmpDiff(a.items, es, s.me.cmp) : [];
   if (a.warnings.length) console.warn('audit', a.warnings);
-  // 상태별로 나눈다: 부족 → 입력 필요 → 충족. 부족은 학점 요건을 남은 학점이 많은 순으로 먼저(docs/decisions/0015)
+  // 상태별: 부족 → 입력 필요 → 충족. 부족은 학점 요건을 남은 학점이 많은 순으로 먼저(docs/decisions/0015). 요약 상자 개수에도 쓴다
   const gap = (c: Card) => { const r = c.rs[0].r; return r.kind === 'credits' ? r.need - r.have : -1; };
   const groups: [string, Card[], Tone][] = [['부족', cards.filter(c => c.rs[0].r.ok === false).sort((p, q) => gap(q) - gap(p)), 'bad'],
     ['입력 필요', cards.filter(c => c.rs[0].r.ok === null), 'warn'], ['충족', cards.filter(c => c.rs[0].r.ok === true), 'ok']];
+  // 보이는 순서는 사용자가 고른다: 영역별(기본, 학교 요건 순서) 또는 부족한 순(docs/decisions/0043)
+  const [by, setBy] = useState(readSort);
+  const shown: [string, Card[]][] = by === 'status' ? groups.map(([l, cs]) => [l, cs])
+    : AREAS.map((l, i) => [l, cards.filter(c => areaOf(c, primary?.id, look.rules, univ) === i)]);
+  const head = (cs: Card[]) => { if (by === 'status') return cs.length;
+    const bad = cs.filter(c => c.rs[0].r.ok === false).length; return bad ? `${bad}개 부족` : cs.every(c => c.rs[0].r.ok) ? '모두 충족' : ''; };
   const row = (c: Card) => { const r = c.rs[0].r, ck = r.kind === 'check' ? checkOf(r) : undefined;
     return <ResultCard key={c.key} c={c} input={ck && <CheckInput c={ck} me={s.me} set={setMe} bare />}
       body={r.kind === 'check' ? <CheckHelp rule={look.rules.get(r)} gpa={isGpa(look.rules.get(r), univ) ? a.gpa : undefined} /> : <Detail c={c} x={look} report={report} recs={recsFor(c, plan, s.swaps ?? {})} />} />; };
@@ -219,7 +239,10 @@ export function Reqs({ props, a, profile, ctx, es, plan, calc }: { props: PagePr
       </> : <p className="text-muted-foreground">이 학번·학과는 아직 지원하지 않아요.</p>}
       {warns.length > 0 && <Fold className="mt-4" title={`샘물과 다른 학점 ${warns.length}개`}><ul className="list-disc pl-5 text-sm text-warn">{warns.map(w => <li key={w}>{w}</li>)}</ul></Fold>}
     </Box>
-    {groups.map(([l, cs]) => cs.length > 0 && <section key={l}><GroupHead n={cs.length}>{l}</GroupHead><div className="grid gap-2.5">{cs.map(row)}</div></section>)}
+    {cards.length > 0 && <div className="-mb-5 flex justify-end"><NativeSelect size="sm" className="w-auto" aria-label="정렬" value={by}
+      onChange={e => { const v = e.target.value as 'area' | 'status'; setBy(v); try { localStorage.setItem(SORT_KEY, v); } catch { /* 저장 못 해도 이번 화면엔 반영 */ } }}>
+      <option value="area">영역별</option><option value="status">부족한 순</option></NativeSelect></div>}
+    {shown.map(([l, cs]) => cs.length > 0 && <section key={l}><GroupHead n={head(cs)}>{l}</GroupHead><div className="grid gap-2.5">{cs.map(row)}</div></section>)}
     {!!tracks.length && <section><GroupHead n="SM-CDR · 선택">진로 트랙 인증</GroupHead>
       {(() => { const mine = tracks.filter(g => s.me.tracks.includes(g.id)), list = mine.length ? mine : tracks;
         const tc: Card = { key: 'tracks', title: '진로 트랙 인증(SM-CDR)', rs: list.map(g => ({ r: g.result, program: g.id, title: univ.programs[g.id]?.name })) };
