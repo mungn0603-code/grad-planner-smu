@@ -6,7 +6,11 @@ import { audit, reassign, find, type Ctx } from '../engine/audit.ts';
 import type { Filter, Row, Univ } from '../engine/types.ts';
 import { loadCtx, primaries, progsFor } from './data.ts';
 import { toProfile, roleText, progName, canDeep, OWN, type Me, type PageProps, type Prog, type State, type WhatIf } from './state.ts';
-import { Caret, Fold, Icon, Loading } from './ui.tsx';
+import { Caret, Fold, Icon, Loading, Box, Chip, Pill, DataTable, Collapsible, CollapsibleContent, CollapsibleTrigger } from './ui.tsx';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { NativeSelect } from '@/components/ui/native-select';
+import { Toggle } from '@/components/ui/toggle';
 
 type MdRule = { id: string; label: string; courses: number; of: Filter };
 const mdRulesOf = (u: Univ) => { const m = u.blocks['md.all']; return (m && 'all' in m ? m.all : []) as MdRule[]; };
@@ -49,9 +53,17 @@ export function useWhatIf({ s, univ, ctx }: PageProps, w: WhatIf | undefined) {
 // 고른 값만 남긴 계획. 지금 학적과 같으면 undefined(계획 없음)
 export const wiOf = (d: WhatIf, me: Me): WhatIf | undefined => same(d.ext, me.ext) && !d.mds.length ? undefined : d;
 
-// 설정 한 줄: 왼쪽 이름, 오른쪽 고르는 칸(학점 추천 조건·전공제도 계획이 같이 쓴다)
+// 설정 한 줄: 왼쪽 이름, 오른쪽 고르는 칸(학점 추천 조건·전공제도 계획이 같이 쓴다). 휴대폰은 이름 위, 칸 아래
 export const Opt = ({ label, children }: { label: string; children: ReactNode }) =>
-  <div className="opt"><span className="opt-l">{label}</span><div className="opt-v">{children}</div></div>;
+  <div className="grid gap-2 border-t border-line-2 py-4 first:border-t-0 md:grid-cols-[112px_minmax(0,1fr)] md:gap-4">
+    <span className="text-sm font-semibold text-[#333B3D] md:pt-2">{label}</span><div className="flex min-w-0 flex-col gap-2.5">{children}</div></div>;
+
+// 여러 개 중 고르는 버튼 줄(전공제도 종류는 하나만, SM-CDR 트랙은 여럿). 고른 버튼은 남색으로 채운다. 휴대폰은 가로로 밀기
+export function Kinds({ items, on, set, label, radio }: { items: (readonly [string, string])[]; on: (k: string) => boolean; set: (k: string) => void; label: string; radio?: boolean }) {
+  return <div className="-mx-5 flex gap-1.5 overflow-x-auto px-5 pb-0.5 no-scrollbar md:mx-0 md:flex-wrap md:px-0" role={radio ? 'radiogroup' : 'group'} aria-label={label}>{items.map(([k, l]) =>
+    <Toggle key={k} variant="outline" pressed={on(k)} onPressedChange={() => set(k)} {...(radio ? { role: 'radio', 'aria-checked': on(k) } : {})}
+      className="h-9 shrink-0 rounded-full px-3.5 text-[14px] font-medium data-[state=on]:font-semibold data-[state=on]:shadow-[0_4px_12px_rgba(14,32,127,0.2)]">{l}</Toggle>)}</div>;
+}
 
 // 전공제도 고르기. 종류를 누르면 그 종류의 전공 목록이 나오고, 고르면 바로 반영된다. 심화전공은 다전공·부전공을 하지 않는 것이라 누르면 바로 목록을 비운다(engine withOf).
 // 처음 고른 종류는 학생이 지금 하는 전공제도(첫 다전공·부전공), 없으면 심화전공. 다전공은 제3전공까지(2개). 이수 제외 학생(편입 등)은 심화전공을 할 수 없어 deep=false
@@ -67,13 +79,11 @@ export function ExtFields({ univ, primary, ext, set, deep = true, clear = () => 
   const role = kind === 'minor' ? 'minor' : 'second';
   const opts = progsFor(univ, role).filter(p => p.kind === (kind === 'minor' ? 'dept' : kind) && p.id !== primary && !ext.some(g => g.id === p.id));
   const full = role === 'second' && ext.filter(g => g.role === 'second').length >= 2;
-  return <div className="ext">
-    <div className="kinds" role="radiogroup" aria-label="전공제도 종류">{KINDS.filter(([k]) => deep || k !== 'deep').map(([k, l]) =>
-      <button key={k} type="button" role="radio" aria-checked={k === kind} onClick={() => { setKind(k); if (k === 'deep') clear(); }}>{l}</button>)}</div>
-    {kind !== 'deep' && <select className="pick" value="" disabled={full || !opts.length} aria-label="전공 고르기" onChange={e => e.target.value && set([...ext, { id: e.target.value, role }])}>
-      <option value="">{full ? '다전공 최대 2개 선택' : opts.length ? '전공 고르기' : '선택할 수 있는 전공이 없어요'}</option>{opts.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select>}
-    {ext.length > 0 && <ul className="chips">{ext.map(g => <li key={g.id + g.role}>
-      <button className="pill on" aria-label={`${progName(univ, g)} 빼기`} onClick={() => set(ext.filter(x => x !== g))}>{progName(univ, g)}<small>{roleText(univ, g)}</small><Icon id="x" size={14} /></button></li>)}</ul>}
+  return <div className="flex flex-col gap-2.5">
+    <Kinds radio label="전공제도 종류" items={KINDS.filter(([k]) => deep || k !== 'deep')} on={k => k === kind} set={k => { setKind(k as Kind); if (k === 'deep') clear(); }} />
+    {kind !== 'deep' && <NativeSelect className="max-w-sm" value="" disabled={full || !opts.length} aria-label="전공 고르기" onChange={e => e.target.value && set([...ext, { id: e.target.value, role }])}>
+      <option value="">{full ? '다전공 최대 2개 선택' : opts.length ? '전공 고르기' : '선택할 수 있는 전공이 없어요'}</option>{opts.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</NativeSelect>}
+    {ext.length > 0 && <div className="flex flex-wrap gap-1.5">{ext.map(g => <Chip key={g.id + g.role} sub={roleText(univ, g)} label={`${progName(univ, g)} 빼기`} onRemove={() => set(ext.filter(x => x !== g))}>{progName(univ, g)}</Chip>)}</div>}
   </div>;
 }
 
@@ -83,10 +93,9 @@ export function WhatIfFields({ s, univ, d, set }: { s: State; univ: Univ; d: Wha
   return <>
     <Opt label="전공제도"><ExtFields univ={univ} primary={s.me.program} ext={d.ext} set={ext => set({ ext })} deep={canDeep(s.me)} clear={() => set({ ext: [], mds: [] })} /></Opt>
     {mdRules.length > 0 && <Opt label="마이크로전공">
-      <select className="pick" value="" disabled={full} aria-label="마이크로전공 고르기" onChange={e => e.target.value && set({ mds: [...d.mds, e.target.value] })}>
-        <option value="">{full ? '마이크로전공 최대 3개 선택' : '마이크로전공 고르기'}</option>{mdRules.filter(r => !d.mds.includes(r.id)).map(r => <option key={r.id} value={r.id}>{r.label}</option>)}</select>
-      {d.mds.length > 0 && <ul className="chips">{d.mds.map((id, k) => <li key={id}>
-        <button className="pill on" aria-label={`${label(id)} 빼기`} onClick={() => set({ mds: d.mds.filter(x => x !== id) })}>{label(id)}<small>{k + 1}MD</small><Icon id="x" size={14} /></button></li>)}</ul>}
+      <NativeSelect className="max-w-sm" value="" disabled={full} aria-label="마이크로전공 고르기" onChange={e => e.target.value && set({ mds: [...d.mds, e.target.value] })}>
+        <option value="">{full ? '마이크로전공 최대 3개 선택' : '마이크로전공 고르기'}</option>{mdRules.filter(r => !d.mds.includes(r.id)).map(r => <option key={r.id} value={r.id}>{r.label}</option>)}</NativeSelect>
+      {d.mds.length > 0 && <div className="flex flex-wrap gap-1.5">{d.mds.map((id, k) => <Chip key={id} sub={`${k + 1}MD`} label={`${label(id)} 빼기`} onRemove={() => set({ mds: d.mds.filter(x => x !== id) })}>{label(id)}</Chip>)}</div>}
     </Opt>}
   </>;
 }
@@ -95,17 +104,17 @@ export function WhatIfFields({ s, univ, d, set }: { s: State; univ: Univ; d: Wha
 export function WhatIfBox({ s, univ, dispatch, moved }: PageProps & { univ: Univ; moved: string[] }) {
   const d = s.whatif ?? { ext: s.me.ext, mds: [] }, [n, setN] = useState(0); // n: 되돌리면 종류 고르기를 처음 상태로
   const set = (v: Partial<WhatIf>) => dispatch({ t: 'opt', v: { whatif: wiOf({ ...d, ...v }, s.me) } });
-  return <section className="panel">
+  return <Box className="py-1 max-sm:py-1">
     <WhatIfFields key={n} s={s} univ={univ} d={d} set={set} />
-    {s.whatif && <Opt label=""><button className="lnk" onClick={() => { dispatch({ t: 'opt', v: { whatif: undefined } }); setN(n + 1); }}>내 전공제도로 되돌리기</button></Opt>}
-    {moved.length > 0 && <Fold title={`이수구분이 바뀌는 과목 ${moved.length}개`}><ul className="small">{moved.map(m => <li key={m}>{m}</li>)}</ul></Fold>}
-    <Fold title="신청 안내"><ul className="small muted">
+    {s.whatif && <Opt label=""><Button variant="link" className="h-auto self-start px-0" onClick={() => { dispatch({ t: 'opt', v: { whatif: undefined } }); setN(n + 1); }}>내 전공제도로 되돌리기</Button></Opt>}
+    {moved.length > 0 && <Fold title={`이수구분이 바뀌는 과목 ${moved.length}개`}><ul className="list-disc pl-5 text-sm">{moved.map(m => <li key={m}>{m}</li>)}</ul></Fold>}
+    <Fold title="신청 안내"><ul className="flex list-disc flex-col gap-1 pl-5 text-sm text-muted-foreground">
       <li>다전공·부전공을 신청하지 않으면 3학년 1학기에 심화전공으로 바뀌어요.</li>
       <li>다전공은 제3전공까지 신청할 수 있어요. 마이크로전공은 2개 이상 이수하면 다전공·부전공·심화전공을 대신해요.</li>
       <li>신청 전에 들은 과목을 반영하려면 학기 중(개강일~종강일)에 샘물에서 이수구분 정정을 신청해 주세요.</li>
       {d.mds.length > 1 && <li>두 마이크로전공에 겹치는 과목은 먼저 고른 쪽에 들어가요.</li>}
     </ul></Fold>
-  </section>;
+  </Box>;
 }
 
 // 자기설계융합전공 이수계획표 과목. 학교 교육과정에서 골라 넣는다(이수구분은 다전공과 같은 2전선으로 본다, ADR 0024)
@@ -119,14 +128,14 @@ export function OwnBox({ s, dispatch, univ }: PageProps & { univ: Univ }) {
   const set = (rows: Row[]) => dispatch({ t: 'me', v: { own: rows.length ? rows : undefined } });
   // 목록에서 고르면 바로 넣는다(넣기 버튼 없음)
   const pick = (v: string) => { setQ(v); const h = list.find(r => v.startsWith(r.c + ' ')); if (h && !own.some(r => r.c === h.c)) { set([...own, { c: h.c, n: h.n, cr: h.cr, t: '2전선' }]); setQ(''); } };
-  return <section className="panel">
+  return <Box className="py-1 max-sm:py-1">
     <Opt label="자기설계 과목">
-      {!cx ? <Loading /> : <form onSubmit={e => { e.preventDefault(); if (hit) pick(`${hit.c} ${hit.n}`); }}>
-        <input className="pick" list="own-catalog" value={q} onChange={e => pick(e.target.value)} placeholder="이수계획표 과목 검색" aria-label="자기설계융합전공 과목 검색" />
+      {!cx ? <p className="text-sm text-muted-foreground">불러오는 중…</p> : <form onSubmit={e => { e.preventDefault(); if (hit) pick(`${hit.c} ${hit.n}`); }}>
+        <Input className="max-w-sm" list="own-catalog" value={q} onChange={e => pick(e.target.value)} placeholder="이수계획표 과목 검색" aria-label="자기설계융합전공 과목 검색" />
         <datalist id="own-catalog">{list.map(r => <option key={r.c} value={`${r.c} ${r.n}`}>{`${r.cr}학점`}</option>)}</datalist></form>}
-      {own.length > 0 && <ul className="chips">{own.map(r => <li key={r.c}><button className="pill on" aria-label={`${r.n} 빼기`} onClick={() => set(own.filter(x => x !== r))}>{r.n}<small>{r.cr}학점</small><Icon id="x" size={14} /></button></li>)}</ul>}
+      {own.length > 0 && <div className="flex flex-wrap gap-1.5">{own.map(r => <Chip key={r.c} sub={`${r.cr}학점`} label={`${r.n} 빼기`} onRemove={() => set(own.filter(x => x !== r))}>{r.n}</Chip>)}</div>}
     </Opt>
-  </section>;
+  </Box>;
 }
 
 // 전공선택: 학부·자유전공 입학생이 주전공을 정하기 전에 후보 전공을 같은 수강 기록으로 비교한다(주전공만 바꿔 판정, 다전공·학생별 기준은 빼고).
@@ -146,15 +155,18 @@ export function CompareBox({ s, univ }: PageProps & { univ: Univ }) {
       const r = audit(p, s.es.map((e, i) => moved[i] ? { ...e, category: moved[i] } : e), cx).programs[0].result, t = find(r, 'total'), m = find(r, 'major');
       return { id, left: t ? +Math.max(0, t.need - t.have).toFixed(1) : null, major: m ? `${+m.have.toFixed(1)} / ${m.need}` : '—', ok: r.ok };
     } catch { return { id, left: null, major: '—', ok: null }; } }), [cx, ids, s.es, s.me]); // eslint-disable-line
-  return <details className="panel fold-panel"><summary><b>후보 전공 비교</b><small className="muted">세부전공을 아직 정하지 않았다면</small><Caret /></summary>
-    <Opt label="후보 전공">
-      <select className="pick" value="" disabled={ids.length >= 3} aria-label="후보 전공 고르기" onChange={e => e.target.value && setIds([...ids, e.target.value])}>
-        <option value="">{ids.length >= 3 ? '후보 전공 최대 3개 선택' : '후보 전공 고르기'}</option>{primaries(univ).filter(p => !ids.includes(p.id)).map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select>
-    </Opt>
-    {ids.length > 0 && (!cx ? <Loading /> : <div className="scroll-x tbl-box cmp"><table className="tbl"><thead><tr><th>전공</th><th>졸업까지</th><th>전공 학점</th><th>상태</th><th /></tr></thead><tbody>
-      {rows.map(r => <tr key={r.id}><td className="l">{univ.programs[r.id]?.name}</td><td><b>{r.left == null ? '—' : r.left}</b>{r.left != null && '학점'}</td><td>{r.major}</td>
-        <td><span className={'chip ' + (r.ok === true ? 'ok' : r.ok === false ? 'bad' : 'null')}>{r.ok === true ? '충족' : r.ok === false ? '부족' : '입력 필요'}</span></td>
-        <td><button className="icon-btn sm" aria-label={`${univ.programs[r.id]?.name} 빼기`} onClick={() => setIds(ids.filter(x => x !== r.id))}><Icon id="x" size={14} /></button></td></tr>)}
-    </tbody></table></div>)}
-  </details>;
+  return <Collapsible className="group/cmp rounded-2xl border border-line bg-white shadow-card">
+    <CollapsibleTrigger className="flex w-full items-center gap-3 p-5 text-left max-sm:p-4"><span className="flex-1"><b className="block text-base font-bold">후보 전공 비교</b><small className="text-[13px] text-muted-foreground">세부전공을 아직 정하지 않았다면</small></span><Caret className="group-data-[state=open]/cmp:rotate-90" /></CollapsibleTrigger>
+    <CollapsibleContent className="mx-5 border-t border-line-2 pb-5 max-sm:mx-4">
+      <Opt label="후보 전공">
+        <NativeSelect className="max-w-sm" value="" disabled={ids.length >= 3} aria-label="후보 전공 고르기" onChange={e => e.target.value && setIds([...ids, e.target.value])}>
+          <option value="">{ids.length >= 3 ? '후보 전공 최대 3개 선택' : '후보 전공 고르기'}</option>{primaries(univ).filter(p => !ids.includes(p.id)).map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</NativeSelect>
+      </Opt>
+      {ids.length > 0 && (!cx ? <Loading /> : <DataTable head={['전공', '졸업까지', '전공 학점', '상태', '']}>
+        {rows.map(r => <tr key={r.id}><td className="!text-left">{univ.programs[r.id]?.name}</td><td><b className="font-bold">{r.left == null ? '—' : r.left}</b>{r.left != null && '학점'}</td><td>{r.major}</td>
+          <td><Pill tone={r.ok === true ? 'ok' : r.ok === false ? 'bad' : 'warn'}>{r.ok === true ? '충족' : r.ok === false ? '부족' : '입력 필요'}</Pill></td>
+          <td><Button variant="ghost" size="icon-sm" aria-label={`${univ.programs[r.id]?.name} 빼기`} onClick={() => setIds(ids.filter(x => x !== r.id))}><Icon id="x" className="size-4" /></Button></td></tr>)}
+      </DataTable>)}
+    </CollapsibleContent>
+  </Collapsible>;
 }

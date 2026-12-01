@@ -26,6 +26,9 @@
 - ~~메뉴·탭바 아이콘 lucide로~~: 끝남(0039)
 - 이용안내(`TermsPage`)·푸터는 손대지 않았다.
 
+## 이후 (2026-12-01, 이슈 #116)
+화면 전체를 Tailwind로 옮기고 preflight를 켜고 shadcn/ui를 넣었다([ADR 0040](../decisions/0040-shadcn-preflight.md)). 아래 'Tailwind와 이름이 같은 클래스' 주의는 옛 CSS가 없어져 더는 해당하지 않는다. 새 부품은 `npx shadcn@4.23.0 add <이름>`, 공통 모양은 `src/ui.tsx`.
+
 ## 지킬 것
 - Tailwind 유틸리티와 이름이 같은 클래스(`grid`, `fixed`, `hidden`, `flex`, `border`, `relative` 등)를 기존 규칙에 쓰지 않는다. Tailwind가 소스의 단어를 보고 유틸리티를 만들어 덮어쓴다(0038 결정 3).
 - 넓은 화면 전용 규칙은 `@media (min-width: 761px)`로 감싼다. 감싸지 않아 휴대폰 요건 카드가 한 번 깨졌다.
