@@ -1,4 +1,5 @@
 import { defineConfig, loadEnv } from 'vite';
+import tailwind from '@tailwindcss/vite';
 import vercel from './vercel.json' with { type: 'json' };
 import smul from './api/smul.ts';
 import account from './api/account.ts';
@@ -29,5 +30,5 @@ export default defineConfig(({ mode }) => {
   // 배포(vercel.json)와 같은 보안 헤더로 미리보기. HSTS는 localhost에 걸지 않는다
   preview: { headers: Object.fromEntries(vercel.headers[0].headers.filter(h => h.key !== 'Strict-Transport-Security').map(h => [h.key, h.value])) },
   // 개발 서버·빌드 미리보기에서도 배포(Vercel 함수)와 같은 /api/smul·/api/account를 쓴다
-  plugins: [{ name: 'local-api', configureServer: mount, configurePreviewServer: mount }],
+  plugins: [tailwind(), { name: 'local-api', configureServer: mount, configurePreviewServer: mount }],
 };});

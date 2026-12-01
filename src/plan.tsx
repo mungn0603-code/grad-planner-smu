@@ -1,9 +1,10 @@
 // 학점 플래너: 학점 추천(학기별 추천·바꾸기·담기)과 전공제도 계획(major.tsx). 조건을 바꾸면 바로 저장하고 다시 계산한다(확인 버튼 없음, 이슈 #42)
 import { useEffect, useMemo, useState } from 'react';
+import { RefreshCw } from 'lucide-react';
 import type { PlanOpts } from '../engine/plan.ts';
 import type { Result, Univ } from '../engine/types.ts';
 import { tracksOf } from './data.ts';
-import { termOrd, termLabel, OWN, modeOf, progName, type PageProps, type State } from './state.ts';
+import { termOrd, termLabel, OWN, modeOf, progName, grp, type PageProps, type State } from './state.ts';
 import { runPlan, applySwaps, type PlanMsg } from './run.ts';
 import { Reqs } from './reqs.tsx';
 import { useWhatIf, wiOf, WhatIfFields, WhatIfBox, OwnBox, CompareBox, Opt } from './major.tsx';
@@ -24,12 +25,6 @@ function RecSettings({ s, univ, dispatch }: PageProps & { univ: Univ }) {
     <WhatIfFields s={s} univ={univ} d={wi} set={v => opt({ whatif: wiOf({ ...wi, ...v }, s.me) })} />
   </section>;
 }
-
-// 이수구분마다 색 하나(이슈 #91): 주전공은 전선·전심·전필(학부기초 포함), 교양은 교필·교선, 일선. 다전공·부전공·마이크로·교직은 태그로 묶는다.
-// 앞 숫자(1전선의 1)는 빼고 본다. 표에 없는 이수구분은 회색
-const TONE: Record<string, string> = { 전선: 'js', 전심: 'jd', 전필: 'jp', 학기: 'jp', 학부기초: 'jp', 교필: 'gp', 교기: 'gp', 교선: 'gs', 일선: 'il' };
-const grp = (u: Univ, c: string) => { const t = u.categories[c] ?? [];
-  return t.includes('md') ? 'md' : t.includes('m2.minor') ? 'mn' : t.includes('major2') ? 'm2' : t.includes('teach') ? 'tc' : TONE[c.replace(/^\d/, '')] ?? 'etc'; };
 
 export function PlanPage(props: PageProps) {
   const { s, dispatch, univ, ctx, profile, a: a0, toast } = props;
@@ -105,9 +100,9 @@ export function PlanPage(props: PageProps) {
               <div className="load" aria-hidden="true"><i style={{ width: Math.min(100, lim ? load / lim * 100 : 0) + '%' }} /></div></header>
             {/* 담은 과목: 밀거나 눌러서 빼기·학기 바꾸기(같은 화면에서). 이번 학기 수강 중 과목은 샘물 기록이라 고치지 않는다 */}
             {fx.map(it => { const k = 'f' + it.i, open = openKey === k;
-              if (it.term === s.me.now) return <div className="course fixed" key={k}><span className="c-n">{it.name}</span><span className="c-cr">{it.cr}</span>
+              if (it.term === s.me.now) return <div className="course kept" key={k}><span className="c-n">{it.name}</span><span className="c-cr">{it.cr}</span>
                 <small><Icon id="check" size={13} />수강 중</small></div>;
-              return <Swipe key={k} label="빼기" tone="del" onAct={() => drop(it)}><div className={'course fixed' + (open ? ' open' : '') + (univ ? ' c-' + grp(univ, it.cat) : '')}>
+              return <Swipe key={k} label="빼기" tone="del" onAct={() => drop(it)}><div className={'course kept' + (open ? ' open' : '') + (univ ? ' c-' + grp(univ, it.cat) : '')}>
                 <button className="course-btn" aria-expanded={open} onClick={() => setOpenKey(open ? '' : k)}><span className="c-n">{it.name}</span><span className="c-cr">{it.cr}</span>
                   <small>{it.cat && univ && <span className={'cat ' + grp(univ, it.cat)}>{it.cat}</span>}<Icon id="check" size={13} />담은 과목</small></button>
                 {open && <div className="alts" role="group" aria-label={`${it.name} 빼기·학기 바꾸기`}>
@@ -115,7 +110,7 @@ export function PlanPage(props: PageProps) {
             {rows.map(r => { const alts = (P.alts[r.k] ?? []).filter(x => !usedCodes.has(x.code)), open = openKey === r.k, can = alts.length > 0 || r.swapped, cat = r.cat ?? catOf(r.code);
               return <Swipe key={r.k} label="담기" tone="add" onAct={() => take({ code: r.code, name: r.name, term: t })}><div className={'course' + (r.swapped ? ' swapped' : '') + (open ? ' open' : '') + (cat && univ ? ' c-' + grp(univ, cat) : '')}>
                 <button className="course-btn" aria-expanded={open} onClick={() => setOpenKey(open ? '' : r.k)}><span className="c-n">{r.name}</span><span className="c-cr">{r.cr}</span>
-                  <small>{cat && univ && <span className={'cat ' + grp(univ, cat)}>{cat}</span>}{can && <span className="swap-mark" role="img" aria-label="다른 과목으로 바꿀 수 있음" title="다른 과목으로 바꿀 수 있어요"><Icon id="swap" size={14} /></span>}</small></button>
+                  <small>{cat && univ && <span className={'cat ' + grp(univ, cat)}>{cat}</span>}{can && <span className="swap-mark" role="img" aria-label="다른 과목으로 바꿀 수 있음" title="다른 과목으로 바꿀 수 있어요"><RefreshCw className="size-3.5" /></span>}</small></button>
                 {open && <div className="alts" role="group" aria-label={`${r.orig.name} 담기·바꾸기`}>
                   <button className="btn p" onClick={() => take({ code: r.code, name: r.name, term: t })}>이수 예정으로 담기</button>
                   {r.swapped && <button className="pill" onClick={() => setSwap(r.k, null)}>↺ {r.orig.name} · {r.orig.cr}</button>}

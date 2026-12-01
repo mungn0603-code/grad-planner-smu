@@ -1,13 +1,53 @@
-// 홈과 이용안내(샘물 가져오기 동의 내용과 같음)
-import { Page } from './ui.tsx';
+// 홈(시작 화면)과 이용안내(샘물 가져오기 동의 내용과 같음). 홈은 왼쪽 소개 판 + 오른쪽 시작 카드(넓은 화면), 휴대폰은 한 화면에 들어오게 줄인다
+import type { ReactNode } from 'react';
+import { ArrowRight, CalendarRange, Calculator, ShieldCheck, Sparkles } from 'lucide-react';
+import { Page, Cap } from './ui.tsx';
+
+// 체험 계정(README '체험하기'와 같은 시연용 기록). 누르면 샘물 가져오기 화면에서 바로 불러온다(join.tsx demo)
+export const DEMOS = [['1001', '22학번', '마이크로전공'], ['1002', '26학번', '일반편입'], ['1003', '22학번', '제2전공'], ['1004', '24학번', '유학생']] as const;
+export const demo = (id: string) => { try { sessionStorage.setItem('demo', id); } catch { /* 저장 불가 */ } location.hash = '#/join'; };
+
+// 남색 소개 판. full: 기능 목록까지(넓은 화면 홈)
+export function BrandPanel({ full }: { full?: boolean }) {
+  const feats: [ReactNode, string][] = [[<Calculator className="size-5" />, '졸업까지 남은 학점을 한눈에'], [<CalendarRange className="size-5" />, '남은 학기마다 들을 과목 추천']];
+  return <div className="brand-panel relative flex flex-col overflow-hidden rounded-2xl p-5 text-white md:p-10">
+    <a href="#/" className="hidden items-center gap-2 text-white md:flex"><span className="[&>svg]:h-6 [&>svg]:w-auto"><Cap /></span><b className="text-lg tracking-tight">학점플래너</b></a>
+    <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-white/12 px-3 py-1 text-xs font-semibold text-white/90 ring-1 ring-white/20 md:mt-12">
+      <Sparkles className="size-3.5" />상명대 천안캠퍼스 · 2022~2026학번</span>
+    <h1 className="mt-3 text-[28px] leading-[1.2] font-extrabold tracking-[-0.03em] md:mt-5 md:text-[44px]">졸업까지,<br />편하게, 생각대로.</h1>
+    <p className="mt-2 text-[15px] text-white/75 md:mt-4 md:text-base">남은 학점과 학기 계획을 한 번에 확인해요.</p>
+    {full && <ul className="mt-10 hidden list-none flex-col gap-4 p-0 md:flex">{feats.map(([ic, t]) => <li key={t} className="flex items-center gap-3 text-[15px] text-white/90">
+      <span className="grid size-10 place-items-center rounded-xl bg-white/12 ring-1 ring-white/15">{ic}</span>{t}</li>)}</ul>}
+    <div className={'mt-4 flex items-start gap-3 rounded-xl bg-white/10 p-3.5 text-[13px] leading-snug text-white/85 ring-1 ring-white/15 ' + (full ? 'md:mt-auto' : 'md:mt-10')}>
+      <ShieldCheck className="mt-px size-5 shrink-0 text-emerald-300" />
+      <span><b className="font-semibold text-white">샘물 비밀번호는 저장하지 않아요.</b><br />로그인하지 않으면 기록은 이 기기에만 남아요.</span></div>
+  </div>;
+}
 
 export function HomePage({ start }: { start: string }) {
-  return <div className="hero full"><div>
-    <small>졸업까지 남은 학점과 학기 계획을 한 번에</small>
-    <h1>학점플래너</h1>
-    <a className="cta" href={start}>졸업요건 확인하기</a>
-  </div></div>;
+  const back = start !== '#/join';
+  return <div className="flex min-h-[calc(100dvh-52px-58px)] items-center bg-page px-4 py-3 md:min-h-[calc(100dvh-var(--nav)-56px)] md:py-12">
+    <div className="mx-auto grid w-full max-w-5xl gap-3 md:grid-cols-[1.1fr_1fr] md:gap-3 md:rounded-[28px] md:border md:border-line md:bg-white md:p-3 md:shadow-[0_24px_60px_rgba(14,32,127,0.10)]">
+      <BrandPanel full />
+      <div className="flex flex-col justify-center rounded-2xl border border-line bg-white p-5 shadow-[0_2px_8px_rgba(0,0,0,0.03)] md:border-0 md:p-10 md:shadow-none">
+        <h2 className="m-0 text-[22px] font-extrabold tracking-[-0.03em] text-gray-900 md:text-[28px]">{back ? '다시 오셨네요' : '시작해 볼까요?'}</h2>
+        <p className="mt-1 mb-4 text-[15px] md:mt-1.5 md:mb-6 text-slate-500">{back ? '저장된 기록으로 바로 이어서 볼 수 있어요.' : '샘물 학번과 비밀번호로 수강 기록을 가져와요.'}</p>
+        <a href={start} className="group flex h-[52px] items-center justify-center gap-2 rounded-xl bg-brand text-base font-bold text-white shadow-[0_8px_20px_rgba(14,32,127,0.22)] transition hover:bg-brand-d active:scale-[.99]">
+          {back ? '내 졸업요건 보기' : '샘물로 시작하기'}<ArrowRight className="size-[18px] transition group-hover:translate-x-0.5" /></a>
+        <div className="my-4 flex items-center gap-3 text-xs md:my-6 font-medium text-slate-400"><span className="h-px flex-1 bg-line" />샘물 계정 없이 체험하기<span className="h-px flex-1 bg-line" /></div>
+        <DemoGrid />
+      </div>
+    </div>
+  </div>;
 }
+
+// 체험 계정 버튼 넷(2×2). onPick이 없으면 샘물 가져오기 화면으로 넘어가 불러온다
+export const DemoGrid = ({ onPick, busy }: { onPick?: (id: string) => void; busy?: string }) =>
+  <div className="grid grid-cols-2 gap-2">{DEMOS.map(([id, y, k]) =>
+    <button key={id} type="button" disabled={!!busy} onClick={() => (onPick ?? demo)(id)}
+      className="flex flex-col items-start gap-0.5 rounded-xl border border-line bg-slate-50 px-3.5 py-2.5 text-left transition hover:border-brand/40 hover:bg-brand-50 disabled:opacity-60">
+      <span className="flex w-full items-center justify-between text-sm font-bold text-brand tabular-nums">{id}{busy === id && <span className="spin !inline-block" />}</span>
+      <span className="w-full truncate text-xs text-slate-500">{y} · {k}</span></button>)}</div>;
 
 // 이용 목적과 처리하는 항목
 export const TERMS = <div className="policy">

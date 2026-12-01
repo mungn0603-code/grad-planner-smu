@@ -1,5 +1,6 @@
 // 여러 화면이 같이 쓰는 작은 부품: 탭 고르기, 스위치, 아이콘, 불러오는 중, 빈 화면, 접기, 화면 틀, 창, 로그인 버튼, 밀어서 담기·빼기
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { ArrowLeftRight, Calculator, CalendarRange, Check, ChevronRight, ListChecks, UserRound, X, type LucideIcon } from 'lucide-react';
 import { login } from './account.ts';
 
 // 과목 줄을 왼쪽으로 밀면 오른쪽에서 버튼 하나(담기·빼기)가 들어온다. 줄은 움직이지 않아 짧은 과목명도 가려지지 않는다. 터치에서만 밀리고,
@@ -34,12 +35,14 @@ export function Seg<T extends string>({ items, value, onChange, label }: { items
 }
 export const Switch = ({ on, set, label }: { on: boolean; set: (v: boolean) => void; label: string }) =>
   <label className="switch"><input type="checkbox" checked={on} onChange={e => set(e.target.checked)} aria-label={label} /><i /></label>;
-export const Icon = ({ id, size }: { id: string; size?: number }) => <svg style={size ? { width: size, height: size } : undefined} aria-hidden="true"><use href={`#i-${id}`} /></svg>;
+// 아이콘은 lucide 하나로(ADR 0038·0039). 탭바·메뉴는 화면 이름(result·plan·record·my)으로 부른다
+const ICONS: Record<string, LucideIcon> = { x: X, check: Check, right: ChevronRight, swap: ArrowLeftRight, result: Calculator, plan: CalendarRange, record: ListChecks, my: UserRound };
+export const Icon = ({ id, size }: { id: string; size?: number }) => { const I = ICONS[id] ?? X; return <I style={size ? { width: size, height: size } : undefined} aria-hidden="true" />; };
 // 기다리는 동안 요약 상자 모양(큰 숫자·막대·줄)을 미리 그려 둔다. 막대 길이는 줄마다 다르게(styles.css .sk)
 export const Loading = () => <div className="sk" role="status" aria-label="불러오는 중"><i /><i /><i /><i /><i /></div>;
 // 수강 기록이 없을 때의 빈 화면(로그인 전 계산기·플래너·이수 현황 공통)
 export const Empty = () => <div className="box empty"><p>아직 수강 기록이 없어요.</p><a className="cta blue" href="#/join">샘물에서 가져오기</a></div>;
-export const Caret = ({ corner }: { corner?: boolean }) => <svg className={'caret' + (corner ? ' corner' : '')} aria-hidden="true"><use href="#i-right" /></svg>;
+export const Caret = ({ corner }: { corner?: boolean }) => <ChevronRight className={'caret' + (corner ? ' corner' : '')} aria-hidden="true" />;
 
 // 닫힌 채로 시작하는 토글. 안의 내용은 열 때 그린다(관련 과목처럼 무거운 목록)
 export function Fold({ title, className, children }: { title: ReactNode; className?: string; children: ReactNode }) {
@@ -76,3 +79,11 @@ const GoogleMark = () => <svg viewBox="0 0 48 48" width="16" height="16" aria-hi
   <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z" />
   <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z" /></svg>;
 const KakaoMark = () => <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="#000" d="M12 3C6.48 3 2 6.52 2 10.86c0 2.8 1.86 5.26 4.66 6.65l-.95 3.48c-.08.3.26.54.52.37l4.15-2.75c.53.07 1.07.11 1.62.11 5.52 0 10-3.52 10-7.86S17.52 3 12 3z" /></svg>;
+
+// 학사모 선 그림: 앱 아이콘(ADR 0032)과 같은 좌표
+export const Cap = () => <svg viewBox="160 140 720 400" aria-hidden="true">
+  <g fill="none" stroke="currentColor" strokeWidth="44" strokeLinejoin="round" strokeLinecap="round">
+    <path d="M512 170 830 300 512 430 194 300Z" /><path d="M320 375v95a192 70 0 0 0 384 0v-95" /><path d="M830 300v170" strokeWidth="30" />
+  </g>
+  <circle cx="830" cy="490" r="30" fill="currentColor" />
+</svg>;
