@@ -7,17 +7,19 @@
    "01_학칙규정/reg-2-1-2.md"
   ],
   "folder": "01_학칙규정",
-  "style": "paraphrase"
+  "style": "paraphrase",
+  "leak": false
  },
  {
   "qid": 2,
   "q": "2023학번 이후 편입생 인정학점은 최대 몇 학점이에요?",
   "exp": [
    "01_학칙규정/cheonan-guidebook-첨부1-학번3.md",
-   "01_학칙규정/cheonan-guidebook-첨부1.md"
+   "15_학과공지/소프트웨어학과-768967.md"
   ],
   "folder": "01_학칙규정",
-  "style": "lexical"
+  "style": "lexical",
+  "leak": false
  },
  {
   "qid": 3,
@@ -26,7 +28,8 @@
    "01_학칙규정/cheonan-guidebook-첨부2.md"
   ],
   "folder": "01_학칙규정",
-  "style": "natural"
+  "style": "natural",
+  "leak": false
  },
  {
   "qid": 4,
@@ -35,7 +38,8 @@
    "01_학칙규정/policyGuide-첨부1.md"
   ],
   "folder": "01_학칙규정",
-  "style": "paraphrase"
+  "style": "paraphrase",
+  "leak": false
  },
  {
   "qid": 5,
@@ -46,7 +50,8 @@
    "01_학칙규정/reg-2-1-2.md"
   ],
   "folder": "01_학칙규정",
-  "style": "natural"
+  "style": "natural",
+  "leak": false
  },
  {
   "qid": 6,
@@ -56,7 +61,8 @@
    "01_학칙규정/policyGuide-첨부1.md"
   ],
   "folder": "01_학칙규정",
-  "style": "lexical"
+  "style": "lexical",
+  "leak": true
  },
  {
   "qid": 7,
@@ -66,7 +72,8 @@
    "05_졸업/credits-첨부10.md"
   ],
   "folder": "01_학칙규정",
-  "style": "natural"
+  "style": "natural",
+  "leak": false
  },
  {
   "qid": 8,
@@ -77,7 +84,8 @@
    "01_학칙규정/reg-2-1-2.md"
   ],
   "folder": "02_수강",
-  "style": "lexical"
+  "style": "lexical",
+  "leak": true
  },
  {
   "qid": 9,
@@ -86,7 +94,8 @@
    "02_수강/attendance_guide.md"
   ],
   "folder": "02_수강",
-  "style": "natural"
+  "style": "natural",
+  "leak": false
  },
  {
   "qid": 10,
@@ -96,7 +105,8 @@
    "01_학칙규정/reg-2-1-2.md"
   ],
   "folder": "02_수강",
-  "style": "paraphrase"
+  "style": "paraphrase",
+  "leak": false
  },
  {
   "qid": 11,
@@ -109,7 +119,8 @@
    "01_학칙규정/reg-2-1-2.md"
   ],
   "folder": "02_수강",
-  "style": "lexical"
+  "style": "lexical",
+  "leak": true
  },
  {
   "qid": 12,
@@ -120,7 +131,8 @@
    "01_학칙규정/reg-2-1-1.md"
   ],
   "folder": "02_수강",
-  "style": "natural"
+  "style": "natural",
+  "leak": false
  },
  {
   "qid": 13,
@@ -129,16 +141,19 @@
    "02_수강/reg-4-2-17.md"
   ],
   "folder": "02_수강",
-  "style": "lexical"
+  "style": "lexical",
+  "leak": false
  },
  {
   "qid": 14,
   "q": "다른 대학교에서 수업 듣고 학점 받아올 수 있어? 한 학기에 몇 학점까지 돼?",
   "exp": [
-   "02_수강/reg-4-3-39.md"
+   "02_수강/reg-4-3-39.md",
+   "01_학칙규정/cheonan-guidebook-첨부1.md"
   ],
   "folder": "02_수강",
-  "style": "paraphrase"
+  "style": "paraphrase",
+  "leak": false
  },
  {
   "qid": 15,
@@ -148,7 +163,8 @@
    "01_학칙규정/cheonan-guidebook-첨부1.md"
   ],
   "folder": "02_수강",
-  "style": "natural"
+  "style": "paraphrase",
+  "leak": false
  },
  {
   "qid": 16,
@@ -160,7 +176,8 @@
    "01_학칙규정/cheonan-guidebook-첨부1.md"
   ],
   "folder": "03_학적",
-  "style": "paraphrase"
+  "style": "paraphrase",
+  "leak": false
  },
  {
   "qid": 17,
@@ -171,7 +188,8 @@
    "01_학칙규정/reg-2-1-1.md"
   ],
   "folder": "03_학적",
-  "style": "lexical"
+  "style": "lexical",
+  "leak": false
  },
  {
   "qid": 18,
@@ -182,7 +200,8 @@
    "03_학적/reinstatement.md"
   ],
   "folder": "03_학적",
-  "style": "natural"
+  "style": "natural",
+  "leak": true
  },
  {
   "qid": 19,
@@ -194,7 +213,8 @@
    "01_학칙규정/reg-2-1-1.md"
   ],
   "folder": "03_학적",
-  "style": "lexical"
+  "style": "lexical",
+  "leak": false
  },
  {
   "qid": 20,
@@ -203,7 +223,8 @@
    "03_학적/dropOff.md"
   ],
   "folder": "03_학적",
-  "style": "paraphrase"
+  "style": "paraphrase",
+  "leak": false
  },
  {
   "qid": 21,
@@ -212,7 +233,8 @@
    "03_학적/readmission.md"
   ],
   "folder": "03_학적",
-  "style": "natural"
+  "style": "natural",
+  "leak": false
  },
  {
   "qid": 22,
@@ -224,17 +246,20 @@
    "01_학칙규정/policyGuide-첨부1.md"
   ],
   "folder": "03_학적",
-  "style": "lexical"
+  "style": "lexical",
+  "leak": false
  },
  {
   "qid": 23,
   "q": "전공 하나 더 해서 학위 두 개 받고 싶은데 언제 어떻게 신청해?",
   "exp": [
    "04_다전공/multiMajor.md",
-   "01_학칙규정/cheonan-guidebook-첨부1.md"
+   "01_학칙규정/cheonan-guidebook-첨부1.md",
+   "01_학칙규정/policyGuide-첨부1.md"
   ],
   "folder": "04_다전공",
-  "style": "paraphrase"
+  "style": "paraphrase",
+  "leak": false
  },
  {
   "qid": 24,
@@ -244,17 +269,20 @@
    "01_학칙규정/cheonan-guidebook-첨부1.md"
   ],
   "folder": "04_다전공",
-  "style": "lexical"
+  "style": "lexical",
+  "leak": false
  },
  {
   "qid": 25,
   "q": "심화전공은 따로 신청해야 되는 거야?",
   "exp": [
    "04_다전공/advancedDegree.md",
-   "01_학칙규정/cheonan-guidebook-첨부1.md"
+   "01_학칙규정/cheonan-guidebook-첨부1.md",
+   "01_학칙규정/policyGuide-첨부1.md"
   ],
   "folder": "04_다전공",
-  "style": "natural"
+  "style": "natural",
+  "leak": false
  },
  {
   "qid": 26,
@@ -264,7 +292,8 @@
    "01_학칙규정/policyGuide-첨부1.md"
   ],
   "folder": "04_다전공",
-  "style": "lexical"
+  "style": "lexical",
+  "leak": false
  },
  {
   "qid": 27,
@@ -275,7 +304,8 @@
    "01_학칙규정/cheonan-guidebook-첨부1.md"
   ],
   "folder": "04_다전공",
-  "style": "paraphrase"
+  "style": "paraphrase",
+  "leak": false
  },
  {
   "qid": 28,
@@ -285,7 +315,8 @@
    "01_학칙규정/cheonan-guidebook-첨부1.md"
   ],
   "folder": "04_다전공",
-  "style": "natural"
+  "style": "natural",
+  "leak": false
  },
  {
   "qid": 29,
@@ -294,7 +325,8 @@
    "04_다전공/reg-2-1-5.md"
   ],
   "folder": "04_다전공",
-  "style": "natural"
+  "style": "natural",
+  "leak": false
  },
  {
   "qid": 30,
@@ -302,10 +334,12 @@
   "exp": [
    "05_졸업/requirements.md",
    "01_학칙규정/cheonan-guidebook-첨부1.md",
-   "01_학칙규정/policyGuide-첨부1.md"
+   "01_학칙규정/policyGuide-첨부1.md",
+   "01_학칙규정/reg-2-1-2.md"
   ],
   "folder": "05_졸업",
-  "style": "natural"
+  "style": "natural",
+  "leak": false
  },
  {
   "qid": 31,
@@ -313,10 +347,12 @@
   "exp": [
    "05_졸업/earlygradu.md",
    "01_학칙규정/cheonan-guidebook-첨부1.md",
-   "01_학칙규정/reg-2-1-2.md"
+   "01_학칙규정/reg-2-1-2.md",
+   "15_학과공지/정보보안공학과-753679.md"
   ],
   "folder": "05_졸업",
-  "style": "lexical"
+  "style": "lexical",
+  "leak": false
  },
  {
   "qid": 32,
@@ -329,7 +365,8 @@
    "15_학과공지/식품공학과-748378.md"
   ],
   "folder": "05_졸업",
-  "style": "paraphrase"
+  "style": "paraphrase",
+  "leak": false
  },
  {
   "qid": 33,
@@ -338,7 +375,8 @@
    "05_졸업/portfolio-소프트웨어학과.md"
   ],
   "folder": "05_졸업",
-  "style": "lexical"
+  "style": "lexical",
+  "leak": true
  },
  {
   "qid": 34,
@@ -347,7 +385,8 @@
    "05_졸업/reg-4-3-29.md"
   ],
   "folder": "05_졸업",
-  "style": "paraphrase"
+  "style": "paraphrase",
+  "leak": false
  },
  {
   "qid": 35,
@@ -356,16 +395,19 @@
    "05_졸업/reg-4-3-33.md"
   ],
   "folder": "05_졸업",
-  "style": "lexical"
+  "style": "lexical",
+  "leak": true
  },
  {
   "qid": 36,
   "q": "25학번 소프트웨어학과 졸업 이수학점 교양 전공 몇 학점이야?",
   "exp": [
-   "05_졸업/credits-첨부4.md"
+   "05_졸업/credits-첨부4.md",
+   "01_학칙규정/cheonan-guidebook-첨부1-학번1.md"
   ],
   "folder": "05_졸업",
-  "style": "natural"
+  "style": "natural",
+  "leak": false
  },
  {
   "qid": 37,
@@ -373,10 +415,12 @@
   "exp": [
    "05_졸업/requirements.md",
    "01_학칙규정/cheonan-guidebook-첨부1.md",
-   "01_학칙규정/policyGuide-첨부1.md"
+   "01_학칙규정/policyGuide-첨부1.md",
+   "01_학칙규정/reg-2-1-1.md"
   ],
   "folder": "05_졸업",
-  "style": "paraphrase"
+  "style": "paraphrase",
+  "leak": false
  },
  {
   "qid": 38,
@@ -388,7 +432,8 @@
    "01_학칙규정/reg-2-1-2.md"
   ],
   "folder": "06_성적",
-  "style": "lexical"
+  "style": "lexical",
+  "leak": false
  },
  {
   "qid": 39,
@@ -401,7 +446,8 @@
    "01_학칙규정/reg-2-1-2.md"
   ],
   "folder": "06_성적",
-  "style": "natural"
+  "style": "natural",
+  "leak": false
  },
  {
   "qid": 40,
@@ -410,10 +456,12 @@
    "06_성적/evaluation.md",
    "02_수강/attendance_guide.md",
    "01_학칙규정/cheonan-guidebook-첨부1.md",
-   "01_학칙규정/policyGuide-첨부1.md"
+   "01_학칙규정/policyGuide-첨부1.md",
+   "01_학칙규정/reg-2-1-2.md"
   ],
   "folder": "06_성적",
-  "style": "paraphrase"
+  "style": "paraphrase",
+  "leak": false
  },
  {
   "qid": 41,
@@ -423,7 +471,8 @@
    "01_학칙규정/reg-2-1-2.md"
   ],
   "folder": "06_성적",
-  "style": "natural"
+  "style": "natural",
+  "leak": false
  },
  {
   "qid": 42,
@@ -432,16 +481,19 @@
    "07_장학/reg-4-2-8.md"
   ],
   "folder": "07_장학",
-  "style": "lexical"
+  "style": "lexical",
+  "leak": false
  },
  {
   "qid": 43,
   "q": "나라에서 주는 장학금 받으려면 성적 몇 점 이상이어야 돼?",
   "exp": [
-   "07_장학/reg-4-2-9.md"
+   "07_장학/reg-4-2-9.md",
+   "01_학칙규정/cheonan-guidebook-첨부1.md"
   ],
   "folder": "07_장학",
-  "style": "paraphrase"
+  "style": "paraphrase",
+  "leak": false
  },
  {
   "qid": 44,
@@ -451,7 +503,8 @@
    "01_학칙규정/cheonan-guidebook-첨부1.md"
   ],
   "folder": "07_장학",
-  "style": "natural"
+  "style": "natural",
+  "leak": false
  },
  {
   "qid": 45,
@@ -460,7 +513,8 @@
    "07_장학/reg-4-2-5.md"
   ],
   "folder": "07_장학",
-  "style": "natural"
+  "style": "natural",
+  "leak": false
  },
  {
   "qid": 46,
@@ -470,7 +524,8 @@
    "01_학칙규정/cheonan-guidebook-첨부1.md"
   ],
   "folder": "07_장학",
-  "style": "paraphrase"
+  "style": "paraphrase",
+  "leak": false
  },
  {
   "qid": 47,
@@ -480,7 +535,8 @@
    "01_학칙규정/cheonan-guidebook-첨부1.md"
   ],
   "folder": "08_학사일정",
-  "style": "natural"
+  "style": "natural",
+  "leak": false
  },
  {
   "qid": 48,
@@ -490,7 +546,8 @@
    "01_학칙규정/cheonan-guidebook-첨부1.md"
   ],
   "folder": "08_학사일정",
-  "style": "lexical"
+  "style": "lexical",
+  "leak": false
  },
  {
   "qid": 49,
@@ -500,7 +557,8 @@
    "01_학칙규정/cheonan-guidebook-첨부1.md"
   ],
   "folder": "08_학사일정",
-  "style": "paraphrase"
+  "style": "paraphrase",
+  "leak": false
  },
  {
   "qid": 50,
@@ -509,7 +567,8 @@
    "09_FAQ/faq-264772.md"
   ],
   "folder": "09_FAQ",
-  "style": "lexical"
+  "style": "lexical",
+  "leak": false
  },
  {
   "qid": 51,
@@ -518,7 +577,8 @@
    "09_FAQ/faq-264774.md"
   ],
   "folder": "09_FAQ",
-  "style": "natural"
+  "style": "natural",
+  "leak": true
  },
  {
   "qid": 52,
@@ -527,7 +587,8 @@
    "09_FAQ/faq-264776.md"
   ],
   "folder": "09_FAQ",
-  "style": "paraphrase"
+  "style": "paraphrase",
+  "leak": false
  },
  {
   "qid": 53,
@@ -536,7 +597,8 @@
    "09_FAQ/faq-754915.md"
   ],
   "folder": "09_FAQ",
-  "style": "natural"
+  "style": "natural",
+  "leak": false
  },
  {
   "qid": 54,
@@ -546,10 +608,12 @@
    "01_학칙규정/policyGuide-첨부1.md",
    "01_학칙규정/cheonan-guidebook-첨부1.md",
    "03_학적/leave.md",
-   "01_학칙규정/reg-2-1-1.md"
+   "01_학칙규정/reg-2-1-1.md",
+   "01_학칙규정/reg-2-1-2.md"
   ],
   "folder": "09_FAQ",
-  "style": "natural"
+  "style": "natural",
+  "leak": false
  },
  {
   "qid": 55,
@@ -558,7 +622,8 @@
    "09_FAQ/faq-734078.md"
   ],
   "folder": "09_FAQ",
-  "style": "paraphrase"
+  "style": "paraphrase",
+  "leak": false
  },
  {
   "qid": 56,
@@ -568,7 +633,8 @@
    "01_학칙규정/policyGuide-첨부1.md"
   ],
   "folder": "09_FAQ",
-  "style": "natural"
+  "style": "natural",
+  "leak": true
  },
  {
   "qid": 57,
@@ -577,7 +643,8 @@
    "10_학생생활/reg-4-2-12.md"
   ],
   "folder": "10_학생생활",
-  "style": "natural"
+  "style": "natural",
+  "leak": false
  },
  {
   "qid": 58,
@@ -586,7 +653,8 @@
    "10_학생생활/reg-4-2-12.md"
   ],
   "folder": "10_학생생활",
-  "style": "natural"
+  "style": "natural",
+  "leak": false
  },
  {
   "qid": 59,
@@ -596,7 +664,8 @@
    "01_학칙규정/reg-2-1-1.md"
   ],
   "folder": "10_학생생활",
-  "style": "lexical"
+  "style": "lexical",
+  "leak": false
  },
  {
   "qid": 60,
@@ -605,7 +674,8 @@
    "10_학생생활/reg-4-2-38.md"
   ],
   "folder": "10_학생생활",
-  "style": "paraphrase"
+  "style": "paraphrase",
+  "leak": false
  },
  {
   "qid": 61,
@@ -614,7 +684,8 @@
    "10_학생생활/reg-4-2-10.md"
   ],
   "folder": "10_학생생활",
-  "style": "natural"
+  "style": "natural",
+  "leak": false
  },
  {
   "qid": 62,
@@ -623,7 +694,8 @@
    "10_학생생활/reg-4-3-25.md"
   ],
   "folder": "10_학생생활",
-  "style": "paraphrase"
+  "style": "paraphrase",
+  "leak": false
  },
  {
   "qid": 63,
@@ -632,7 +704,8 @@
    "11_교육과정/software-2024.md"
   ],
   "folder": "11_교육과정",
-  "style": "natural"
+  "style": "natural",
+  "leak": false
  },
  {
   "qid": 64,
@@ -641,7 +714,8 @@
    "11_교육과정/nursing-2025.md"
   ],
   "folder": "11_교육과정",
-  "style": "natural"
+  "style": "natural",
+  "leak": false
  },
  {
   "qid": 65,
@@ -650,7 +724,8 @@
    "11_교육과정/fu-display-2026.md"
   ],
   "folder": "11_교육과정",
-  "style": "paraphrase"
+  "style": "paraphrase",
+  "leak": false
  },
  {
   "qid": 66,
@@ -659,7 +734,8 @@
    "11_교육과정/lk-storytelling-2025.md"
   ],
   "folder": "11_교육과정",
-  "style": "lexical"
+  "style": "lexical",
+  "leak": true
  },
  {
   "qid": 67,
@@ -668,7 +744,8 @@
    "11_교육과정/md-2026.md"
   ],
   "folder": "11_교육과정",
-  "style": "paraphrase"
+  "style": "paraphrase",
+  "leak": false
  },
  {
   "qid": 68,
@@ -677,7 +754,8 @@
    "11_교육과정/desc-01695.md"
   ],
   "folder": "11_교육과정",
-  "style": "lexical"
+  "style": "lexical",
+  "leak": false
  },
  {
   "qid": 69,
@@ -686,7 +764,8 @@
    "11_교육과정/desc-01689.md"
   ],
   "folder": "11_교육과정",
-  "style": "natural"
+  "style": "natural",
+  "leak": false
  },
  {
   "qid": 70,
@@ -695,7 +774,8 @@
    "11_교육과정/dis-2022.md"
   ],
   "folder": "11_교육과정",
-  "style": "lexical"
+  "style": "lexical",
+  "leak": false
  },
  {
   "qid": 71,
@@ -704,7 +784,8 @@
    "11_교육과정/primeee-2023.md"
   ],
   "folder": "11_교육과정",
-  "style": "natural"
+  "style": "natural",
+  "leak": false
  },
  {
   "qid": 72,
@@ -713,7 +794,8 @@
    "11_교육과정/it-2026.md"
   ],
   "folder": "11_교육과정",
-  "style": "lexical"
+  "style": "lexical",
+  "leak": true
  },
  {
   "qid": 73,
@@ -722,7 +804,8 @@
    "12_SM-CDR/cdr-정보보안공학과.md"
   ],
   "folder": "12_SM-CDR",
-  "style": "lexical"
+  "style": "lexical",
+  "leak": true
  },
  {
   "qid": 74,
@@ -731,7 +814,8 @@
    "12_SM-CDR/cdr-식품공학과.md"
   ],
   "folder": "12_SM-CDR",
-  "style": "natural"
+  "style": "natural",
+  "leak": false
  },
  {
   "qid": 75,
@@ -740,7 +824,8 @@
    "12_SM-CDR/cdr-글로벌금융경영학부.md"
   ],
   "folder": "12_SM-CDR",
-  "style": "natural"
+  "style": "natural",
+  "leak": false
  },
  {
   "qid": 76,
@@ -749,7 +834,8 @@
    "12_SM-CDR/cdr-휴먼지능로봇공학과.md"
   ],
   "folder": "12_SM-CDR",
-  "style": "paraphrase"
+  "style": "paraphrase",
+  "leak": false
  },
  {
   "qid": 77,
@@ -758,7 +844,8 @@
    "12_SM-CDR/cdr-일본어권지역학전공.md"
   ],
   "folder": "12_SM-CDR",
-  "style": "paraphrase"
+  "style": "paraphrase",
+  "leak": false
  },
  {
   "qid": 78,
@@ -767,7 +854,8 @@
    "12_SM-CDR/cdr-건설시스템공학과.md"
   ],
   "folder": "12_SM-CDR",
-  "style": "natural"
+  "style": "natural",
+  "leak": false
  },
  {
   "qid": 79,
@@ -776,7 +864,8 @@
    "12_SM-CDR/cdr-사회체육학과.md"
   ],
   "folder": "12_SM-CDR",
-  "style": "lexical"
+  "style": "lexical",
+  "leak": true
  },
  {
   "qid": 80,
@@ -785,17 +874,20 @@
    "12_SM-CDR/cdr-소프트웨어학과.md"
   ],
   "folder": "12_SM-CDR",
-  "style": "natural"
+  "style": "natural",
+  "leak": false
  },
  {
   "qid": 81,
   "q": "23학번인데 기초영어 토익으로 대체하려면 몇 점 있어야 돼?",
   "exp": [
    "13_교양/천안_2026_교양교육과정_이수기준.md",
-   "01_학칙규정/cheonan-guidebook-첨부1.md"
+   "01_학칙규정/cheonan-guidebook-첨부1.md",
+   "01_학칙규정/policyGuide-첨부1.md"
   ],
   "folder": "13_교양",
-  "style": "natural"
+  "style": "natural",
+  "leak": false
  },
  {
   "qid": 82,
@@ -805,17 +897,18 @@
    "01_학칙규정/cheonan-guidebook-첨부1.md"
   ],
   "folder": "13_교양",
-  "style": "paraphrase"
+  "style": "paraphrase",
+  "leak": false
  },
  {
   "qid": 83,
   "q": "상명핵심역량교양 윤리실천역량 과목 뭐 있어요?",
   "exp": [
-   "13_교양/천안_2026_핵심교양.md",
-   "13_교양/ge-2026.md"
+   "13_교양/천안_2026_핵심교양.md"
   ],
   "folder": "13_교양",
-  "style": "lexical"
+  "style": "lexical",
+  "leak": false
  },
  {
   "qid": 84,
@@ -825,7 +918,8 @@
    "13_교양/ge-2026.md"
   ],
   "folder": "13_교양",
-  "style": "lexical"
+  "style": "lexical",
+  "leak": false
  },
  {
   "qid": 85,
@@ -835,25 +929,30 @@
    "14_학과안내/영화영상전공-학과안내.md"
   ],
   "folder": "14_학과안내",
-  "style": "natural"
+  "style": "natural",
+  "leak": false
  },
  {
   "qid": 86,
   "q": "그린화학공학과 나오면 어디로 취직해?",
   "exp": [
-   "14_학과안내/그린화학공학과-졸업후_진로_학과안내.md"
+   "14_학과안내/그린화학공학과-졸업후_진로_학과안내.md",
+   "12_SM-CDR/cdr-그린화학공학과.md"
   ],
   "folder": "14_학과안내",
-  "style": "paraphrase"
+  "style": "paraphrase",
+  "leak": false
  },
  {
   "qid": 87,
   "q": "간호학과 졸업하면 진로 어떻게 돼?",
   "exp": [
-   "14_학과안내/간호학과-학과안내.md"
+   "14_학과안내/간호학과-학과안내.md",
+   "12_SM-CDR/cdr-간호학과.md"
   ],
   "folder": "14_학과안내",
-  "style": "natural"
+  "style": "natural",
+  "leak": false
  },
  {
   "qid": 88,
@@ -863,7 +962,8 @@
    "14_학과안내/패션디자인전공-학과안내.md"
   ],
   "folder": "14_학과안내",
-  "style": "natural"
+  "style": "natural",
+  "leak": false
  },
  {
   "qid": 89,
@@ -872,25 +972,30 @@
    "14_학과안내/그린화학공학과-학과사무실_연락처.md"
   ],
   "folder": "14_학과안내",
-  "style": "lexical"
+  "style": "lexical",
+  "leak": true
  },
  {
   "qid": 90,
   "q": "정보보안공학과 졸업생들은 주로 어떤 회사 가?",
   "exp": [
-   "14_학과안내/정보보안공학과-학과안내.md"
+   "14_학과안내/정보보안공학과-학과안내.md",
+   "12_SM-CDR/cdr-정보보안공학과.md"
   ],
   "folder": "14_학과안내",
-  "style": "paraphrase"
+  "style": "paraphrase",
+  "leak": false
  },
  {
   "qid": 91,
   "q": "소프트웨어학과 졸업하면 어디 취업해?",
   "exp": [
-   "14_학과안내/소프트웨어학과-학과안내.md"
+   "14_학과안내/소프트웨어학과-학과안내.md",
+   "12_SM-CDR/cdr-소프트웨어학과.md"
   ],
   "folder": "14_학과안내",
-  "style": "natural"
+  "style": "natural",
+  "leak": false
  },
  {
   "qid": 92,
@@ -901,7 +1006,8 @@
    "15_학과공지/식품공학과-748378.md"
   ],
   "folder": "14_학과안내",
-  "style": "lexical"
+  "style": "lexical",
+  "leak": true
  },
  {
   "qid": 93,
@@ -911,7 +1017,8 @@
    "05_졸업/portfolio-간호학과.md"
   ],
   "folder": "15_학과공지",
-  "style": "natural"
+  "style": "natural",
+  "leak": false
  },
  {
   "qid": 94,
@@ -922,7 +1029,8 @@
    "15_학과공지/건설시스템공학과-769128.md"
   ],
   "folder": "15_학과공지",
-  "style": "natural"
+  "style": "natural",
+  "leak": true
  },
  {
   "qid": 95,
@@ -932,17 +1040,20 @@
    "15_학과공지/그린화학공학과-761339.md"
   ],
   "folder": "15_학과공지",
-  "style": "paraphrase"
+  "style": "paraphrase",
+  "leak": false
  },
  {
   "qid": 96,
   "q": "러시아·중앙아시아지역학전공 졸업논문 대신 토르플로 대체 가능해요?",
   "exp": [
    "15_학과공지/러시아·중앙아시아지역학전공-711374.md",
-   "15_학과공지/러시아·중앙아시아지역학전공-768585.md"
+   "15_학과공지/러시아·중앙아시아지역학전공-768585.md",
+   "15_학과공지/러시아·중앙아시아지역학전공-296887.md"
   ],
   "folder": "15_학과공지",
-  "style": "lexical"
+  "style": "lexical",
+  "leak": false
  },
  {
   "qid": 97,
@@ -951,7 +1062,8 @@
    "15_학과공지/소프트웨어학과-733730.md"
   ],
   "folder": "15_학과공지",
-  "style": "natural"
+  "style": "natural",
+  "leak": false
  },
  {
   "qid": 98,
@@ -960,7 +1072,8 @@
    "15_학과공지/소프트웨어학과-768967.md"
   ],
   "folder": "15_학과공지",
-  "style": "paraphrase"
+  "style": "paraphrase",
+  "leak": false
  },
  {
   "qid": 99,
@@ -969,7 +1082,8 @@
    "15_학과공지/스마트정보통신공학과-765039.md"
   ],
   "folder": "15_학과공지",
-  "style": "natural"
+  "style": "natural",
+  "leak": true
  },
  {
   "qid": 100,
@@ -978,7 +1092,8 @@
    "15_학과공지/시스템반도체공학과-750641.md"
   ],
   "folder": "15_학과공지",
-  "style": "lexical"
+  "style": "lexical",
+  "leak": false
  },
  {
   "qid": 101,
@@ -988,7 +1103,8 @@
    "15_학과공지/영어권지역학전공-768551.md"
   ],
   "folder": "15_학과공지",
-  "style": "paraphrase"
+  "style": "paraphrase",
+  "leak": false
  },
  {
   "qid": 102,
@@ -998,7 +1114,8 @@
    "15_학과공지/일본어권지역학전공-759551.md"
   ],
   "folder": "15_학과공지",
-  "style": "natural"
+  "style": "natural",
+  "leak": false
  },
  {
   "qid": 103,
@@ -1007,7 +1124,8 @@
    "15_학과공지/휴먼지능로봇공학과-750927.md"
   ],
   "folder": "15_학과공지",
-  "style": "lexical"
+  "style": "lexical",
+  "leak": false
  },
  {
   "qid": 104,
@@ -1016,7 +1134,8 @@
    "15_학과공지/패션디자인전공-769930.md"
   ],
   "folder": "15_학과공지",
-  "style": "natural"
+  "style": "natural",
+  "leak": true
  },
  {
   "qid": 105,
@@ -1026,7 +1145,8 @@
    "15_학과공지/스마트정보통신공학과-769475.md"
   ],
   "folder": "15_학과공지",
-  "style": "paraphrase"
+  "style": "paraphrase",
+  "leak": false
  },
  {
   "qid": 106,
@@ -1035,7 +1155,8 @@
    "15_학과공지/경영공학과-751543.md"
   ],
   "folder": "15_학과공지",
-  "style": "natural"
+  "style": "natural",
+  "leak": false
  },
  {
   "qid": 107,
@@ -1045,7 +1166,8 @@
    "05_졸업/portfolio-정보보안공학과.md"
   ],
   "folder": "15_학과공지",
-  "style": "lexical"
+  "style": "lexical",
+  "leak": true
  },
  {
   "qid": 108,
@@ -1054,6 +1176,7 @@
    "15_학과공지/영화영상전공-750899.md"
   ],
   "folder": "15_학과공지",
-  "style": "natural"
+  "style": "natural",
+  "leak": false
  }
 ]

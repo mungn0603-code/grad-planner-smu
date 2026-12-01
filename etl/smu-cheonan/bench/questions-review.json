@@ -1,0 +1,1199 @@
+{
+ "items": [
+  {
+   "qid": 1,
+   "verdict": "ok",
+   "issues": [],
+   "add_exp": [],
+   "remove_exp": [],
+   "style_should_be": null,
+   "leak": false,
+   "note": ""
+  },
+  {
+   "qid": 2,
+   "verdict": "fix",
+   "issues": [
+    "incomplete",
+    "partial_exp"
+   ],
+   "add_exp": [
+    "15_학과공지/소프트웨어학과-768967.md"
+   ],
+   "remove_exp": [
+    "01_학칙규정/cheonan-guidebook-첨부1.md"
+   ],
+   "style_should_be": null,
+   "leak": false,
+   "note": "일반 편입 인정학점 65학점(간호 의료인력양성과정 98) 표는 학번3과 소프트웨어학과-768967에 있음. cheonan-guidebook-첨부1 본문에는 외국인특별전형 표(65/98)만 있어 일반 편입 질문에는 부분 답. \"최대\"는 학과마다 달라(간호 의료인력 98) 답이 둘일 수 있음."
+  },
+  {
+   "qid": 3,
+   "verdict": "ok",
+   "issues": [],
+   "add_exp": [],
+   "remove_exp": [],
+   "style_should_be": null,
+   "leak": false,
+   "note": ""
+  },
+  {
+   "qid": 4,
+   "verdict": "ok",
+   "issues": [],
+   "add_exp": [],
+   "remove_exp": [],
+   "style_should_be": null,
+   "leak": false,
+   "note": ""
+  },
+  {
+   "qid": 5,
+   "verdict": "ok",
+   "issues": [],
+   "add_exp": [],
+   "remove_exp": [],
+   "style_should_be": null,
+   "leak": false,
+   "note": "3개 문서 모두 1~3학점=수업료 1/6. 요금 조항은 \"학점등록/학위취득유예자·재수자 수업료\"로 쓰여 있고 \"초과학기\"는 다른 문단에만 나옴(사실상 paraphrase에 가까움)."
+  },
+  {
+   "qid": 6,
+   "verdict": "ok",
+   "issues": [],
+   "add_exp": [],
+   "remove_exp": [],
+   "style_should_be": null,
+   "leak": true,
+   "note": "policyGuide \"학기당 12학점~18학점 이수 시 미래설계학기로 인정\"과 거의 같은 표현(lexical 의도라 허용 범위)."
+  },
+  {
+   "qid": 7,
+   "verdict": "fix",
+   "issues": [
+    "ambiguous"
+   ],
+   "add_exp": [],
+   "remove_exp": [],
+   "style_should_be": null,
+   "leak": false,
+   "note": "교양은 33(15+18)로 같지만 전공학점은 학과와 이수유형(심화/다전공/부전공)마다 다름(예: 전자공학과 59, 글로벌지역학부 45 또는 33). 학과명을 넣어야 답이 하나로 정해짐."
+  },
+  {
+   "qid": 8,
+   "verdict": "ok",
+   "issues": [],
+   "add_exp": [],
+   "remove_exp": [],
+   "style_should_be": null,
+   "leak": true,
+   "note": "abandonment.md 첫 줄 \"학점포기 신청자격\"과 같음(lexical)."
+  },
+  {
+   "qid": 9,
+   "verdict": "ok",
+   "issues": [],
+   "add_exp": [],
+   "remove_exp": [],
+   "style_should_be": null,
+   "leak": false,
+   "note": "attendance_guide \"지각 및 조퇴 횟수가 3회인 경우 1회 결석으로 환산\"."
+  },
+  {
+   "qid": 10,
+   "verdict": "ok",
+   "issues": [],
+   "add_exp": [],
+   "remove_exp": [],
+   "style_should_be": null,
+   "leak": false,
+   "note": ""
+  },
+  {
+   "qid": 11,
+   "verdict": "ok",
+   "issues": [],
+   "add_exp": [],
+   "remove_exp": [],
+   "style_should_be": null,
+   "leak": true,
+   "note": "policyGuide FAQ 질문 \"계절수업은 최대 몇 학점까지 수강신청이 가능한가요?\"를 거의 그대로 복사. 답 6학점(2013 이전 입학 9학점)은 exp 문서 전부에서 확인."
+  },
+  {
+   "qid": 12,
+   "verdict": "ok",
+   "issues": [],
+   "add_exp": [],
+   "remove_exp": [],
+   "style_should_be": null,
+   "leak": false,
+   "note": ""
+  },
+  {
+   "qid": 13,
+   "verdict": "ok",
+   "issues": [],
+   "add_exp": [],
+   "remove_exp": [],
+   "style_should_be": null,
+   "leak": false,
+   "note": ""
+  },
+  {
+   "qid": 14,
+   "verdict": "fix",
+   "issues": [
+    "incomplete"
+   ],
+   "add_exp": [
+    "01_학칙규정/cheonan-guidebook-첨부1.md"
+   ],
+   "remove_exp": [],
+   "style_should_be": null,
+   "leak": false,
+   "note": "[uncertain 판정] 정답 맞음(학점교류 학기당 6학점). cheonan-guidebook-첨부1 \"12.학점교류\" 절에도 \"매학기(계절수업 포함) 6학점 이하, 졸업이수학점 1/2 범위 인정\"이 있어 추가 필요. paraphrase 라벨 적절."
+  },
+  {
+   "qid": 15,
+   "verdict": "fix",
+   "issues": [
+    "style"
+   ],
+   "add_exp": [],
+   "remove_exp": [],
+   "style_should_be": "paraphrase",
+   "leak": false,
+   "note": "[uncertain 판정] exp 2개 모두 \"e-러닝 및 화상수업 매학기 6학점 이내\" 확인, 누락 없음. 질문의 \"온라인 강의\"는 문서 용어(원격수업/e-러닝)와 달라 natural이 아니라 paraphrase."
+  },
+  {
+   "qid": 16,
+   "verdict": "ok",
+   "issues": [],
+   "add_exp": [],
+   "remove_exp": [],
+   "style_should_be": null,
+   "leak": false,
+   "note": ""
+  },
+  {
+   "qid": 17,
+   "verdict": "ok",
+   "issues": [],
+   "add_exp": [],
+   "remove_exp": [],
+   "style_should_be": null,
+   "leak": false,
+   "note": ""
+  },
+  {
+   "qid": 18,
+   "verdict": "fix",
+   "issues": [
+    "leak"
+   ],
+   "add_exp": [],
+   "remove_exp": [],
+   "style_should_be": null,
+   "leak": true,
+   "note": "[uncertain 판정] exp는 정답(복학 신청 필요). 다만 FAQ와 policyGuide 제목 \"휴학 기간이 끝나면 자동으로 복학이 되나요?\"를 거의 그대로 옮김. 예: \"휴학 기간 지나면 그냥 다시 학교 나가면 되는 거야?\"로 바꾸기 권장."
+  },
+  {
+   "qid": 19,
+   "verdict": "ok",
+   "issues": [],
+   "add_exp": [],
+   "remove_exp": [],
+   "style_should_be": null,
+   "leak": false,
+   "note": ""
+  },
+  {
+   "qid": 20,
+   "verdict": "ok",
+   "issues": [],
+   "add_exp": [],
+   "remove_exp": [],
+   "style_should_be": null,
+   "leak": false,
+   "note": "[uncertain 판정] 자퇴 신청 절차는 dropOff.md에만 있음(policyGuide와 guidebook은 자퇴를 언급만 함). \"그만두다\"→자퇴 paraphrase 적절. 휴학으로 오해할 여지는 낮음."
+  },
+  {
+   "qid": 21,
+   "verdict": "ok",
+   "issues": [],
+   "add_exp": [],
+   "remove_exp": [],
+   "style_should_be": null,
+   "leak": false,
+   "note": ""
+  },
+  {
+   "qid": 22,
+   "verdict": "ok",
+   "issues": [],
+   "add_exp": [],
+   "remove_exp": [],
+   "style_should_be": null,
+   "leak": false,
+   "note": ""
+  },
+  {
+   "qid": 23,
+   "verdict": "fix",
+   "issues": [
+    "incomplete"
+   ],
+   "add_exp": [
+    "01_학칙규정/policyGuide-첨부1.md"
+   ],
+   "remove_exp": [],
+   "style_should_be": null,
+   "leak": false,
+   "note": "policyGuide-첨부1 다전공(제2전공) 절에 \"샘물통합정보시스템에서 제2전공 신청, 학과 선발\"과 이수학점이 있음. 신청 시기(5월·11월)는 multiMajor와 guidebook에 있음."
+  },
+  {
+   "qid": 24,
+   "verdict": "ok",
+   "issues": [],
+   "add_exp": [],
+   "remove_exp": [],
+   "style_should_be": null,
+   "leak": false,
+   "note": ""
+  },
+  {
+   "qid": 25,
+   "verdict": "fix",
+   "issues": [
+    "incomplete"
+   ],
+   "add_exp": [
+    "01_학칙규정/policyGuide-첨부1.md"
+   ],
+   "remove_exp": [],
+   "style_should_be": null,
+   "leak": false,
+   "note": "policyGuide \"3학년 진학 시까지 다·부·마이크로전공 2개 이상을 신청하지 않으면 학과에서 자동 신청\"이 같은 답."
+  },
+  {
+   "qid": 26,
+   "verdict": "ok",
+   "issues": [],
+   "add_exp": [],
+   "remove_exp": [],
+   "style_should_be": null,
+   "leak": false,
+   "note": ""
+  },
+  {
+   "qid": 27,
+   "verdict": "ok",
+   "issues": [],
+   "add_exp": [],
+   "remove_exp": [],
+   "style_should_be": null,
+   "leak": false,
+   "note": ""
+  },
+  {
+   "qid": 28,
+   "verdict": "ok",
+   "issues": [],
+   "add_exp": [],
+   "remove_exp": [],
+   "style_should_be": null,
+   "leak": false,
+   "note": ""
+  },
+  {
+   "qid": 29,
+   "verdict": "fix",
+   "issues": [
+    "scope"
+   ],
+   "add_exp": [],
+   "remove_exp": [],
+   "style_should_be": null,
+   "leak": false,
+   "note": "정답 문서는 맞음(4학년 2학기 수강신청 변경기간 마감일까지 신청). 다만 컴퓨터과학전공은 서울캠 전공이라 천안 학생 질문으로는 맞지 않음. 천안 학과 질문으로 바꾸거나, 범위 밖이면 drop."
+  },
+  {
+   "qid": 30,
+   "verdict": "fix",
+   "issues": [
+    "ambiguous",
+    "incomplete"
+   ],
+   "add_exp": [
+    "01_학칙규정/reg-2-1-2.md"
+   ],
+   "remove_exp": [],
+   "style_should_be": null,
+   "leak": false,
+   "note": "[uncertain 판정] 학번과 학과 없이 너무 넓은 질문. reg-2-1-2 제79조(졸업요건)도 같은 수준으로 답함. 유지하려면 추가하고, 아니면 \"25학번 졸업요건\"처럼 범위를 좁힐 것. \"졸업요건이\" 정도의 짧은 일치는 누출로 보지 않음."
+  },
+  {
+   "qid": 31,
+   "verdict": "fix",
+   "issues": [
+    "incomplete"
+   ],
+   "add_exp": [
+    "15_학과공지/정보보안공학과-753679.md"
+   ],
+   "remove_exp": [],
+   "style_should_be": null,
+   "leak": false,
+   "note": "정보보안공학과-753679에도 2021학번 이후 조기졸업 기준(108학점, 총평점·전공평점 4.0) 표가 있음."
+  },
+  {
+   "qid": 32,
+   "verdict": "ok",
+   "issues": [],
+   "add_exp": [],
+   "remove_exp": [],
+   "style_should_be": null,
+   "leak": false,
+   "note": "[uncertain 판정] 정답. 외국어졸업인증 전면 폐지(2027년 2월 졸업대상부터)를 담은 문서는 exp의 5개뿐(코퍼스에서 \"2027년2월\"+\"외국어\"로 검색해 확인). \"토익\"→외국어졸업인증 paraphrase 적절."
+  },
+  {
+   "qid": 33,
+   "verdict": "ok",
+   "issues": [],
+   "add_exp": [],
+   "remove_exp": [],
+   "style_should_be": null,
+   "leak": true,
+   "note": "문서 제목 \"소프트웨어학과 포트폴리오 졸업인증 기준\"과 거의 같은 표현."
+  },
+  {
+   "qid": 34,
+   "verdict": "ok",
+   "issues": [],
+   "add_exp": [],
+   "remove_exp": [],
+   "style_should_be": null,
+   "leak": false,
+   "note": ""
+  },
+  {
+   "qid": 35,
+   "verdict": "ok",
+   "issues": [],
+   "add_exp": [],
+   "remove_exp": [],
+   "style_should_be": null,
+   "leak": true,
+   "note": "문서 제목 \"SM-IN핵심역량인증에 관한 시행세칙\"을 그대로 씀(lexical)."
+  },
+  {
+   "qid": 36,
+   "verdict": "fix",
+   "issues": [
+    "incomplete"
+   ],
+   "add_exp": [
+    "01_학칙규정/cheonan-guidebook-첨부1-학번1.md"
+   ],
+   "remove_exp": [],
+   "style_should_be": null,
+   "leak": false,
+   "note": "학번1(2023학번 이후 졸업이수학점)에도 소프트웨어학과 전공 75학점(전공심화 15 이상)과 교양 33학점이 있음. credits-첨부4의 \"15 60\"은 전공심화 15+전공선택 60=75라서 두 문서가 일치함."
+  },
+  {
+   "qid": 37,
+   "verdict": "fix",
+   "issues": [
+    "incomplete"
+   ],
+   "add_exp": [
+    "01_학칙규정/reg-2-1-1.md"
+   ],
+   "remove_exp": [],
+   "style_should_be": null,
+   "leak": false,
+   "note": "reg-2-1-1 제52조의2(학사학위취득유예)가 직접 답함. requirements.md는 \"졸업유예\"를 언급만 해서 부분 답."
+  },
+  {
+   "qid": 38,
+   "verdict": "ok",
+   "issues": [],
+   "add_exp": [],
+   "remove_exp": [],
+   "style_should_be": null,
+   "leak": false,
+   "note": "academicCalendar에 이의신청 기간은 있으나 방법이 없어 추가하지 않음."
+  },
+  {
+   "qid": 39,
+   "verdict": "ok",
+   "issues": [],
+   "add_exp": [],
+   "remove_exp": [],
+   "style_should_be": null,
+   "leak": false,
+   "note": ""
+  },
+  {
+   "qid": 40,
+   "verdict": "fix",
+   "issues": [
+    "incomplete"
+   ],
+   "add_exp": [
+    "01_학칙규정/reg-2-1-2.md"
+   ],
+   "remove_exp": [],
+   "style_should_be": null,
+   "leak": false,
+   "note": "reg-2-1-2 제31조(수업시간 1/4 이상 결석 시 F)가 근거 조항."
+  },
+  {
+   "qid": 41,
+   "verdict": "ok",
+   "issues": [],
+   "add_exp": [],
+   "remove_exp": [],
+   "style_should_be": null,
+   "leak": false,
+   "note": ""
+  },
+  {
+   "qid": 42,
+   "verdict": "ok",
+   "issues": [],
+   "add_exp": [],
+   "remove_exp": [],
+   "style_should_be": null,
+   "leak": false,
+   "note": ""
+  },
+  {
+   "qid": 43,
+   "verdict": "fix",
+   "issues": [
+    "incomplete"
+   ],
+   "add_exp": [
+    "01_학칙규정/cheonan-guidebook-첨부1.md"
+   ],
+   "remove_exp": [],
+   "style_should_be": null,
+   "leak": false,
+   "note": "cheonan-guidebook-첨부1 장학 절 \"국가장학금 I유형: 80점 이상(기초·차상위 70점)\"이 더 최신이고 구간별 기준까지 있음. reg-4-2-9는 80/100(장애인 등 70)."
+  },
+  {
+   "qid": 44,
+   "verdict": "ok",
+   "issues": [],
+   "add_exp": [],
+   "remove_exp": [],
+   "style_should_be": null,
+   "leak": false,
+   "note": "학과수석은 신입생(정시 최고점)과 재학생(직전학기 학과 수석) 두 종류가 있지만 둘 다 등록금 전액 1학기라 답은 하나."
+  },
+  {
+   "qid": 45,
+   "verdict": "ok",
+   "issues": [],
+   "add_exp": [],
+   "remove_exp": [],
+   "style_should_be": null,
+   "leak": false,
+   "note": "reg-4-2-5 제10조(휴학자는 회수, 등록을 마친 자는 예외). Q56(장학금 이월)과 같은 상황이라 사실상 중복. FAQ-736085는 \"이월\"에 대한 답이라 추가하지 않음."
+  },
+  {
+   "qid": 46,
+   "verdict": "ok",
+   "issues": [],
+   "add_exp": [],
+   "remove_exp": [],
+   "style_should_be": null,
+   "leak": false,
+   "note": "[uncertain 판정] 형제·자매장학금(80만원)을 두 exp 문서에서 모두 확인했고 누락 없음. \"형이랑 같이\"→형제·자매 paraphrase 적절."
+  },
+  {
+   "qid": 47,
+   "verdict": "ok",
+   "issues": [],
+   "add_exp": [],
+   "remove_exp": [],
+   "style_should_be": null,
+   "leak": false,
+   "note": "cheonan-guidebook-첨부1 학사일정은 텍스트 추출 중 날짜와 항목 이름이 한 칸씩 밀려 있음(텍스트상 \"기말고사기간 2026.12.15~12.21\"로 읽히지만 실제는 12.08~12.14). 검색이 맞아도 답 생성이 틀릴 수 있음."
+  },
+  {
+   "qid": 48,
+   "verdict": "ok",
+   "issues": [],
+   "add_exp": [],
+   "remove_exp": [],
+   "style_should_be": null,
+   "leak": false,
+   "note": ""
+  },
+  {
+   "qid": 49,
+   "verdict": "ok",
+   "issues": [],
+   "add_exp": [],
+   "remove_exp": [],
+   "style_should_be": null,
+   "leak": false,
+   "note": ""
+  },
+  {
+   "qid": 50,
+   "verdict": "ok",
+   "issues": [],
+   "add_exp": [],
+   "remove_exp": [],
+   "style_should_be": null,
+   "leak": false,
+   "note": ""
+  },
+  {
+   "qid": 51,
+   "verdict": "ok",
+   "issues": [],
+   "add_exp": [],
+   "remove_exp": [],
+   "style_should_be": null,
+   "leak": true,
+   "note": "FAQ 제목 \"교육비납입증명서는 어디서 발급받나요?\"와 거의 같음."
+  },
+  {
+   "qid": 52,
+   "verdict": "ok",
+   "issues": [],
+   "add_exp": [],
+   "remove_exp": [],
+   "style_should_be": null,
+   "leak": false,
+   "note": ""
+  },
+  {
+   "qid": 53,
+   "verdict": "ok",
+   "issues": [],
+   "add_exp": [],
+   "remove_exp": [],
+   "style_should_be": null,
+   "leak": false,
+   "note": ""
+  },
+  {
+   "qid": 54,
+   "verdict": "fix",
+   "issues": [
+    "incomplete"
+   ],
+   "add_exp": [
+    "01_학칙규정/reg-2-1-2.md"
+   ],
+   "remove_exp": [],
+   "style_should_be": null,
+   "leak": false,
+   "note": "reg-2-1-2 제47조(휴학자 등록금 이월·반환)도 답함. 참고로 FAQ와 guidebook은 \"중간고사 시작일 전\", 규정과 leave.md는 \"수업일수 1/2\"로 기준 표현이 다름."
+  },
+  {
+   "qid": 55,
+   "verdict": "ok",
+   "issues": [],
+   "add_exp": [],
+   "remove_exp": [],
+   "style_should_be": null,
+   "leak": false,
+   "note": "[uncertain 판정] faq-734078 본문에 개명 시 주민등록초본을 첨부하는 절차가 있어 정답. 제목 용어(학적부 기재사항 정정)와 달라 paraphrase를 유지할 수 있지만, 본문에는 \"개명\"이 있어 natural에 가까움."
+  },
+  {
+   "qid": 56,
+   "verdict": "ok",
+   "issues": [],
+   "add_exp": [],
+   "remove_exp": [],
+   "style_should_be": null,
+   "leak": true,
+   "note": "FAQ와 policyGuide 질문 \"장학금 이월 가능한가요\"와 표현이 겹침. Q45와 사실상 같은 상황."
+  },
+  {
+   "qid": 57,
+   "verdict": "ok",
+   "issues": [],
+   "add_exp": [],
+   "remove_exp": [],
+   "style_should_be": null,
+   "leak": false,
+   "note": ""
+  },
+  {
+   "qid": 58,
+   "verdict": "ok",
+   "issues": [],
+   "add_exp": [],
+   "remove_exp": [],
+   "style_should_be": null,
+   "leak": false,
+   "note": ""
+  },
+  {
+   "qid": 59,
+   "verdict": "ok",
+   "issues": [],
+   "add_exp": [],
+   "remove_exp": [],
+   "style_should_be": null,
+   "leak": false,
+   "note": ""
+  },
+  {
+   "qid": 60,
+   "verdict": "ok",
+   "issues": [],
+   "add_exp": [],
+   "remove_exp": [],
+   "style_should_be": null,
+   "leak": false,
+   "note": ""
+  },
+  {
+   "qid": 61,
+   "verdict": "ok",
+   "issues": [],
+   "add_exp": [],
+   "remove_exp": [],
+   "style_should_be": null,
+   "leak": false,
+   "note": ""
+  },
+  {
+   "qid": 62,
+   "verdict": "ok",
+   "issues": [],
+   "add_exp": [],
+   "remove_exp": [],
+   "style_should_be": null,
+   "leak": false,
+   "note": ""
+  },
+  {
+   "qid": 63,
+   "verdict": "ok",
+   "issues": [],
+   "add_exp": [],
+   "remove_exp": [],
+   "style_should_be": null,
+   "leak": false,
+   "note": ""
+  },
+  {
+   "qid": 64,
+   "verdict": "ok",
+   "issues": [],
+   "add_exp": [],
+   "remove_exp": [],
+   "style_should_be": null,
+   "leak": false,
+   "note": ""
+  },
+  {
+   "qid": 65,
+   "verdict": "ok",
+   "issues": [],
+   "add_exp": [],
+   "remove_exp": [],
+   "style_should_be": null,
+   "leak": false,
+   "note": ""
+  },
+  {
+   "qid": 66,
+   "verdict": "ok",
+   "issues": [],
+   "add_exp": [],
+   "remove_exp": [],
+   "style_should_be": null,
+   "leak": true,
+   "note": "문서 제목 \"스토리텔링연계전공 교육과정(2025학년도 입학)\"과 같음."
+  },
+  {
+   "qid": 67,
+   "verdict": "ok",
+   "issues": [],
+   "add_exp": [],
+   "remove_exp": [],
+   "style_should_be": null,
+   "leak": false,
+   "note": ""
+  },
+  {
+   "qid": 68,
+   "verdict": "ok",
+   "issues": [],
+   "add_exp": [],
+   "remove_exp": [],
+   "style_should_be": null,
+   "leak": false,
+   "note": ""
+  },
+  {
+   "qid": 69,
+   "verdict": "ok",
+   "issues": [],
+   "add_exp": [],
+   "remove_exp": [],
+   "style_should_be": null,
+   "leak": false,
+   "note": ""
+  },
+  {
+   "qid": 70,
+   "verdict": "ok",
+   "issues": [],
+   "add_exp": [],
+   "remove_exp": [],
+   "style_should_be": null,
+   "leak": false,
+   "note": ""
+  },
+  {
+   "qid": 71,
+   "verdict": "ok",
+   "issues": [],
+   "add_exp": [],
+   "remove_exp": [],
+   "style_should_be": null,
+   "leak": false,
+   "note": ""
+  },
+  {
+   "qid": 72,
+   "verdict": "ok",
+   "issues": [],
+   "add_exp": [],
+   "remove_exp": [],
+   "style_should_be": null,
+   "leak": true,
+   "note": "문서 제목 \"스마트정보통신공학과 교육과정(2026학년도 입학)\"과 같음."
+  },
+  {
+   "qid": 73,
+   "verdict": "ok",
+   "issues": [],
+   "add_exp": [],
+   "remove_exp": [],
+   "style_should_be": null,
+   "leak": true,
+   "note": "[12_SM-CDR 판정] 정답. 문서 제목 \"<학과> SM-CDR(2026판)\"과 질문이 거의 같아 학과명과 CDR만으로 바로 찾음."
+  },
+  {
+   "qid": 74,
+   "verdict": "ok",
+   "issues": [],
+   "add_exp": [],
+   "remove_exp": [],
+   "style_should_be": null,
+   "leak": false,
+   "note": "[12_SM-CDR 판정] 정답이고 누락 없음. 해당 자격증과 트랙은 이 CDR 문서에만 있음(조경기사는 그린스마트시티 CDR에도 있지만 학과가 다름)."
+  },
+  {
+   "qid": 75,
+   "verdict": "ok",
+   "issues": [],
+   "add_exp": [],
+   "remove_exp": [],
+   "style_should_be": null,
+   "leak": false,
+   "note": "[12_SM-CDR 판정] 정답이고 누락 없음. 해당 자격증과 트랙은 이 CDR 문서에만 있음(조경기사는 그린스마트시티 CDR에도 있지만 학과가 다름)."
+  },
+  {
+   "qid": 76,
+   "verdict": "ok",
+   "issues": [],
+   "add_exp": [],
+   "remove_exp": [],
+   "style_should_be": null,
+   "leak": false,
+   "note": "[12_SM-CDR 판정] 정답. \"진로별 이수 경로\"→트랙 paraphrase는 적절하지만 학과명이 제목과 같아 쉬움."
+  },
+  {
+   "qid": 77,
+   "verdict": "ok",
+   "issues": [],
+   "add_exp": [],
+   "remove_exp": [],
+   "style_should_be": null,
+   "leak": false,
+   "note": "[12_SM-CDR 판정] 정답이고 누락 없음. 해당 자격증과 트랙은 이 CDR 문서에만 있음(조경기사는 그린스마트시티 CDR에도 있지만 학과가 다름)."
+  },
+  {
+   "qid": 78,
+   "verdict": "ok",
+   "issues": [],
+   "add_exp": [],
+   "remove_exp": [],
+   "style_should_be": null,
+   "leak": false,
+   "note": "[12_SM-CDR 판정] 정답이고 누락 없음. 해당 자격증과 트랙은 이 CDR 문서에만 있음(조경기사는 그린스마트시티 CDR에도 있지만 학과가 다름)."
+  },
+  {
+   "qid": 79,
+   "verdict": "ok",
+   "issues": [],
+   "add_exp": [],
+   "remove_exp": [],
+   "style_should_be": null,
+   "leak": true,
+   "note": "[12_SM-CDR 판정] 정답. 문서 제목 \"<학과> SM-CDR(2026판)\"과 질문이 거의 같아 학과명과 CDR만으로 바로 찾음."
+  },
+  {
+   "qid": 80,
+   "verdict": "ok",
+   "issues": [],
+   "add_exp": [],
+   "remove_exp": [],
+   "style_should_be": null,
+   "leak": false,
+   "note": "[12_SM-CDR 판정] 정답이고 누락 없음. 해당 자격증과 트랙은 이 CDR 문서에만 있음(조경기사는 그린스마트시티 CDR에도 있지만 학과가 다름)."
+  },
+  {
+   "qid": 81,
+   "verdict": "fix",
+   "issues": [
+    "incomplete"
+   ],
+   "add_exp": [
+    "01_학칙규정/policyGuide-첨부1.md"
+   ],
+   "remove_exp": [],
+   "style_should_be": null,
+   "leak": false,
+   "note": "policyGuide-첨부1 교양 부록의 \"기초영어 공인어학능력시험 대체인정\" 표에도 TOEIC 700이 있음(표가 깨져 \"70079264...\"처럼 붙어 있음)."
+  },
+  {
+   "qid": 82,
+   "verdict": "ok",
+   "issues": [],
+   "add_exp": [],
+   "remove_exp": [],
+   "style_should_be": null,
+   "leak": false,
+   "note": ""
+  },
+  {
+   "qid": 83,
+   "verdict": "fix",
+   "issues": [
+    "wrong_exp"
+   ],
+   "add_exp": [],
+   "remove_exp": [
+    "13_교양/ge-2026.md"
+   ],
+   "style_should_be": null,
+   "leak": false,
+   "note": "ge-2026은 핵심역량 과목을 영역 구분 없이 \"핵심역량\"으로만 적어 윤리실천역량 과목을 가려낼 수 없음. 천안_2026_핵심교양만 정답."
+  },
+  {
+   "qid": 84,
+   "verdict": "ok",
+   "issues": [],
+   "add_exp": [],
+   "remove_exp": [],
+   "style_should_be": null,
+   "leak": false,
+   "note": ""
+  },
+  {
+   "qid": 85,
+   "verdict": "ok",
+   "issues": [],
+   "add_exp": [],
+   "remove_exp": [],
+   "style_should_be": null,
+   "leak": false,
+   "note": ""
+  },
+  {
+   "qid": 86,
+   "verdict": "fix",
+   "issues": [
+    "incomplete"
+   ],
+   "add_exp": [
+    "12_SM-CDR/cdr-그린화학공학과.md"
+   ],
+   "remove_exp": [],
+   "style_should_be": null,
+   "leak": false,
+   "note": "SM-CDR 문서의 트랙별 \"진출분야\"와 \"세부직업\"도 진로 질문에 답함(학과안내보다 덜 구체적이지만 충분)."
+  },
+  {
+   "qid": 87,
+   "verdict": "fix",
+   "issues": [
+    "incomplete"
+   ],
+   "add_exp": [
+    "12_SM-CDR/cdr-간호학과.md"
+   ],
+   "remove_exp": [],
+   "style_should_be": null,
+   "leak": false,
+   "note": "SM-CDR 문서의 트랙별 \"진출분야\"와 \"세부직업\"도 진로 질문에 답함(학과안내보다 덜 구체적이지만 충분)."
+  },
+  {
+   "qid": 88,
+   "verdict": "ok",
+   "issues": [],
+   "add_exp": [],
+   "remove_exp": [],
+   "style_should_be": null,
+   "leak": false,
+   "note": ""
+  },
+  {
+   "qid": 89,
+   "verdict": "ok",
+   "issues": [],
+   "add_exp": [],
+   "remove_exp": [],
+   "style_should_be": null,
+   "leak": true,
+   "note": "질문이 문서 제목 \"그린화학공학과 학과사무실 연락처\"와 거의 같음."
+  },
+  {
+   "qid": 90,
+   "verdict": "fix",
+   "issues": [
+    "incomplete"
+   ],
+   "add_exp": [
+    "12_SM-CDR/cdr-정보보안공학과.md"
+   ],
+   "remove_exp": [],
+   "style_should_be": null,
+   "leak": false,
+   "note": "[uncertain 판정] 학과안내 \"졸업후진로\"(안랩, SK쉴더스 등 회사명)가 가장 좋은 답. cdr-정보보안공학과 진출분야(보안전문기업, 국방과학연구소, 경찰청 사이버수사대)도 답이 되어 추가. \"정보보안공학과 졸업생\" 10자 일치는 학과명 때문이라 누출로 보지 않음. paraphrase 라벨 유지."
+  },
+  {
+   "qid": 91,
+   "verdict": "fix",
+   "issues": [
+    "incomplete"
+   ],
+   "add_exp": [
+    "12_SM-CDR/cdr-소프트웨어학과.md"
+   ],
+   "remove_exp": [],
+   "style_should_be": null,
+   "leak": false,
+   "note": "SM-CDR 문서의 트랙별 \"진출분야\"와 \"세부직업\"도 진로 질문에 답함(학과안내보다 덜 구체적이지만 충분)."
+  },
+  {
+   "qid": 92,
+   "verdict": "ok",
+   "issues": [],
+   "add_exp": [],
+   "remove_exp": [],
+   "style_should_be": null,
+   "leak": true,
+   "note": "lexical이라 제목 단어와 일치. office-contacts, 학과안내, 학과공지 모두 041-550-5289."
+  },
+  {
+   "qid": 93,
+   "verdict": "ok",
+   "issues": [],
+   "add_exp": [],
+   "remove_exp": [],
+   "style_should_be": null,
+   "leak": false,
+   "note": ""
+  },
+  {
+   "qid": 94,
+   "verdict": "ok",
+   "issues": [],
+   "add_exp": [],
+   "remove_exp": [],
+   "style_should_be": null,
+   "leak": true,
+   "note": "합격기준이 공지마다 다름: 751537(5과목 평균 60), 755835(과목별 40 이상, 평균 60), 769128(평균 60). 최신 공지인 769128 기준으로 정답을 잡는 게 좋음."
+  },
+  {
+   "qid": 95,
+   "verdict": "ok",
+   "issues": [],
+   "add_exp": [],
+   "remove_exp": [],
+   "style_should_be": null,
+   "leak": false,
+   "note": ""
+  },
+  {
+   "qid": 96,
+   "verdict": "fix",
+   "issues": [
+    "incomplete"
+   ],
+   "add_exp": [
+    "15_학과공지/러시아·중앙아시아지역학전공-296887.md"
+   ],
+   "remove_exp": [],
+   "style_should_be": null,
+   "leak": false,
+   "note": "2018년 공지 296887에도 \"A형: 졸업자격인증-토르플\"이라는 같은 내용이 있음(옛 공지지만 답은 같음)."
+  },
+  {
+   "qid": 97,
+   "verdict": "ok",
+   "issues": [],
+   "add_exp": [],
+   "remove_exp": [],
+   "style_should_be": null,
+   "leak": false,
+   "note": ""
+  },
+  {
+   "qid": 98,
+   "verdict": "ok",
+   "issues": [],
+   "add_exp": [],
+   "remove_exp": [],
+   "style_should_be": null,
+   "leak": false,
+   "note": ""
+  },
+  {
+   "qid": 99,
+   "verdict": "ok",
+   "issues": [],
+   "add_exp": [],
+   "remove_exp": [],
+   "style_should_be": null,
+   "leak": true,
+   "note": "공지 제목 \"스마트정보통신공학과 졸업 요건\"과 같음. 답: 교내외활동 4개 항목 중 2개 이상."
+  },
+  {
+   "qid": 100,
+   "verdict": "ok",
+   "issues": [],
+   "add_exp": [],
+   "remove_exp": [],
+   "style_should_be": null,
+   "leak": false,
+   "note": ""
+  },
+  {
+   "qid": 101,
+   "verdict": "ok",
+   "issues": [],
+   "add_exp": [],
+   "remove_exp": [],
+   "style_should_be": null,
+   "leak": false,
+   "note": ""
+  },
+  {
+   "qid": 102,
+   "verdict": "ok",
+   "issues": [],
+   "add_exp": [],
+   "remove_exp": [],
+   "style_should_be": null,
+   "leak": false,
+   "note": ""
+  },
+  {
+   "qid": 103,
+   "verdict": "ok",
+   "issues": [],
+   "add_exp": [],
+   "remove_exp": [],
+   "style_should_be": null,
+   "leak": false,
+   "note": ""
+  },
+  {
+   "qid": 104,
+   "verdict": "ok",
+   "issues": [],
+   "add_exp": [],
+   "remove_exp": [],
+   "style_should_be": null,
+   "leak": true,
+   "note": "공지 제목 \"...졸업작품 패션쇼\"와 거의 같음."
+  },
+  {
+   "qid": 105,
+   "verdict": "ok",
+   "issues": [],
+   "add_exp": [],
+   "remove_exp": [],
+   "style_should_be": null,
+   "leak": false,
+   "note": ""
+  },
+  {
+   "qid": 106,
+   "verdict": "ok",
+   "issues": [],
+   "add_exp": [],
+   "remove_exp": [],
+   "style_should_be": null,
+   "leak": false,
+   "note": ""
+  },
+  {
+   "qid": 107,
+   "verdict": "ok",
+   "issues": [],
+   "add_exp": [],
+   "remove_exp": [],
+   "style_should_be": null,
+   "leak": true,
+   "note": "공지 제목 \"정보보안공학과 포트폴리오 졸업인증 기준 안내\"를 그대로 복사(일치율 1.0)."
+  },
+  {
+   "qid": 108,
+   "verdict": "ok",
+   "issues": [
+    "ambiguous"
+   ],
+   "add_exp": [],
+   "remove_exp": [],
+   "style_should_be": null,
+   "leak": false,
+   "note": "학번에 따라 답이 다름: 140점(22학번 이전), 150점(23학번부터). 학번을 넣으면 답이 하나로 정해짐."
+  }
+ ],
+ "set_notes": [
+  "exp 경로는 모두 존재함. 정답 자체는 대부분 맞고, 주된 문제는 정답 문서 누락(17문항, 문서 17개)임. 틀린 exp는 2건(Q2의 cheonan-guidebook-첨부1, Q83의 ge-2026)뿐.",
+  "통합 안내서 2개(policyGuide-첨부1, cheonan-guidebook-첨부1)가 108문항 중 35문항의 exp에 들어 있음. 두 문서가 거의 모든 학사 주제를 담고 있어, 문서 단위로 채점하면 이것만 찾아도 점수가 나옴. 청크 단위로 채점하거나 이 두 문서를 뺀 recall을 따로 볼 것.",
+  "반대로 이 통합 안내서에 답이 있는데 exp에서 빠진 경우도 많음(Q14, Q23, Q25, Q43, Q81). 두 문서를 언제 정답 후보로 넣을지 규칙을 정해 일관되게 적용해야 함.",
+  "누출(제목이나 FAQ 질문을 거의 그대로 복사): Q6, Q8, Q11, Q18, Q33, Q35, Q51, Q56, Q66, Q72, Q73, Q79, Q89, Q92, Q94, Q99, Q104, Q107(일치율 1.0). 대부분 lexical이거나 11~15 폴더라 키워드 검색 점수가 부풀려짐.",
+  "쉬운 폴더: 11_교육과정, 12_SM-CDR, 14_학과안내, 15_학과공지는 질문에 학과명이 있고 학과당 관련 문서가 1~3개라 학과명만 맞아도 거의 찾음(42문항). 학과명 없이 묻는 질문(예: '보안 쪽 자격증 따려면 어느 트랙?')을 섞어야 변별력이 생김.",
+  "폴더 분포: 15_학과공지 16, 11_교육과정 10에 몰리고 06_성적 4, 13_교양 4, 08_학사일정 3은 적음. 스타일은 natural 46, lexical 32, paraphrase 30. paraphrase 중에도 학과명을 그대로 쓴 문항(Q76, Q86, Q90, Q95, Q98, Q101)이 많아 실제 어휘 차이는 작음.",
+  "모호한 질문(학번이나 학과 필요): Q7(학과), Q30(학번과 학과), Q108(학번), Q2('최대'가 학과마다 다름). Q29는 서울캠 전공이라 범위 밖.",
+  "중복: Q45와 Q56은 둘 다 '장학금 받은 학기에 휴학' 상황. Q16, Q17, Q22, Q54도 같은 휴학 문서 묶음을 공유함.",
+  "데이터 품질(질문 문제는 아니지만 답 생성에 영향): guidebook-첨부1 학사일정의 날짜와 항목 밀림(Q47), 휴학 등록금 기준이 문서마다 다름(중간고사 시작일 vs 수업일수 1/2, Q54), 건설시스템 졸업시험 기준이 공지마다 다름(Q94), cdr-식품공학과 '세부직업'에 시장 규모 문장이 들어감, cdr-사회체육학과 퍼스널트레이너 트랙 자격증이 중등교원자격증으로 적혀 있음.",
+  "시간 의존: Q47~Q49의 '이번 학기', '이번 겨울'은 2026-2학기를 가리킴(문서 fetched 2026-12-01). 학사일정 문서를 갱신하면 정답도 바꿔야 함."
+ ],
+ "missing_topics": [
+  "전과(신청 자격, 시기, 제한 학과): guidebook-첨부1, policyGuide-첨부1, reg-2-1-1에 있으나 질문 없음",
+  "수강신청 정정·취소 기간과 방법: sugang.md, guidebook-첨부1",
+  "서울↔천안 교차수강(학기당 6학점, 재학 중 21학점): guidebook-첨부1",
+  "교환학생·어학연수 학점 인정(학기당 17학점, 어학연수 12학점): reg-2-1-2",
+  "수강신청 학점이월제(2027-1학기 시행, 최대 2학점): guidebook-첨부1",
+  "이수구분 정정, 다전공 승인 전에 들은 과목 인정: policyGuide-첨부1, minor.md",
+  "K-MOOC와 군복무 중 학점 인정(학기당 6학점, 연 12학점): reg-2-1-2, policyGuide-첨부1",
+  "졸업논문 공통 절차(계획서 9월 말/3월 말, 제출 11월/5월): thesis.md. 학과공지 질문만 있고 공통 규정 질문은 없음",
+  "휴학 연장, 복학 서류(전역증 등): leave.md, reinstatement.md",
+  "학점포기와 수강포기의 차이, 수강포기 대상(초과학기자 불가): guidebook-첨부1",
+  "계절수업 등록금, 휴학생의 계절수업 수강 가능 여부: policyGuide-첨부1 FAQ",
+  "전공선택(학부·자유전공 입학생, 3학년 2학기까지 확정): majorChoice.md",
+  "학사경고자 수강신청 학점 제한(1회 -1학점, 연속 2회 -3학점): sugang.md, guidebook-첨부1",
+  "등록금 분납: 코퍼스에 없음('분납'·'분할납부' 0건). 학생이 자주 묻는 주제라 문서 수집이 필요하고, 수집 전에는 '답 없음' 거절 테스트용으로만 쓸 것",
+  "학자금 대출: guidebook-첨부1에 1건뿐이고 질문 없음"
+ ]
+}
