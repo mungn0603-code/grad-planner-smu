@@ -150,6 +150,24 @@
 3. 리랭커 후보 bge-reranker-v2-m3와 -ko판을 이 PC에서 무료로 재고, 실행 위치는 HF Inference로 시작한다. -ko판은 직접 띄울 곳이 필요하다.
 4. 즉답·되묻기·거절은 리랭커 점수와 1·2위 점수 차로 시작하고, 기준값은 질문 세트로 정한다. 운영에서 담당자가 매긴 정답·오답이 쌓이면 다시 맞춘다. automation-portal에서도 점수 하나의 한계로 되묻기를 둔 것과 같은 방향이다.
 
+### 5·6 보충: 다른 학교 챗봇·한국어 RAG의 임베딩·리랭커 조합 (2026-12-01 조사, 사용자 요청)
+
+| 사례 | 임베딩 | 리랭커 | 키워드 | 비고 |
+|---|---|---|---|---|
+| automation-portal(같은 사용자) | dragonkue/multilingual-e5-small-ko-v2 | mmarco-mMiniLMv2-L12 | 없음(측정 뒤 지움) | 문서 4개 규모 |
+| 가톨릭대 규정 챗봇[^moagwa] | dragonkue/multilingual-e5-small-ko | 없음 | BM25(2글자) + RRF k=60 | 질문 31개 MRR: 의미만 0.944, 섞음 0.954, BM25만 0.80. bge-m3는 크기로 제외 |
+| 학사규정 챗봇(wonil1129)[^wonil] | nlpai-lab/KoE5 | bge-reranker-v2-m3 (15→5) | 없음 | Chroma, exaone3.5 |
+| academic-rag(world-con)[^worldcon] | KURE-v1 | BGE Reranker(체크포인트 확인 불가) | 없음 | FAISS, qwen3 |
+| 나사렛대·충남도립대[^ksw] | KURE-v1 | 없음 | 없음 | Chroma |
+| 한성대 CampusRAG[^hansung] | jhgan/ko-sroberta-multitask | 없음 | 없음 | Chroma |
+| 한양대 HF Space[^hanyang-ingest] | text-embedding-3-small | bge-reranker-v2-m3 (상위 5) | BM25 + RRF | 청크 600자 |
+| 고려대 hoBIT(arXiv 2608.26604)[^hobit] | text-embedding-3-small | 없음(bge-reranker-v2-m3는 기준선) | Kiwi BM25 + RRF k=60 | 임베딩 MRR: BGE-M3 0.665, Qwen3-Embedding 0.651, OpenAI 3-small 0.596. 학생 정보를 안 보는 리랭커는 오히려 낮아짐 |
+| 아주대·성균관대[^ajou][^skku] | OpenAI 임베딩 | 없음 | 없음 | — |
+
+리랭커를 같은 조건에서 비교한 한국어 수치(CSLEE 블로그[^cslee], Allganize 한국어 평가 세트, 1차 bge-m3 후보 20개, GPU L4): 리랭커 없음 nDCG@10 0.612, bge-reranker-v2-m3 0.676, dragonkue/bge-reranker-v2-m3-ko 0.689, Qwen3-Reranker-0.6B 0.666.
+
+정리: 공개된 학교 챗봇 중 임베딩+리랭커 조합을 쓴 곳은 둘뿐이고, 대부분은 리랭커 없이 쓴다. 조합을 같은 데이터로 비교한 학교 사례는 찾지 못했다. 그래서 우리 질문 세트로 직접 잰다. 후보는 이 표의 조합과 모델 카드 상위 모델(snowflake-arctic-ko, Qwen3-Embedding-0.6B, Dongjin-kr/ko-reranker)이다. jina-reranker-v2는 비상업 라이선스라, embeddinggemma는 약관 동의가 필요해 뺐다.
+
 ## 7. LLM 생성
 
 **현황**: OpenRouter(OpenAI 호환)로 모델 비교, 개발 예산 $10, 답변에 공지 원문 링크(0035). 지금 키는 무료 등급이고 크레딧이 없어 유료 모델 호출은 402로 막힌다.
@@ -254,3 +272,13 @@
 [^fin]: https://www.intercom.com/help/en/articles/7837535-fin-ai-agent-unresolved-questions
 [^pipa]: https://itwiki.kr/w/개인정보_보호법_제28조의8 (2차 자료, 법령 원문과 직접 대조 못함)
 [^pipc]: https://pipc.go.kr/np/default/page.do?mCode=D060040000
+[^moagwa]: https://github.com/Moa-Gwa/chatbot , https://github.com/Moa-Gwa/chatbot/blob/main/docs/decisions.md
+[^wonil]: https://github.com/wonil1129/chatbot
+[^worldcon]: https://github.com/world-con/academic-rag
+[^ksw]: https://github.com/ksw1295/univ-rag-chatbot
+[^hansung]: https://github.com/jwlee1008/HSChatBot
+[^hanyang-ingest]: https://huggingface.co/spaces/restvatikan/hanyang-chatbot/blob/main/ingest.py
+[^hobit]: https://arxiv.org/html/2608.26604
+[^ajou]: https://softcon.ajou.ac.kr/upload/work/2025-1/자기주도 프로젝트/pdf/sc_20256313229_신수민.pdf
+[^skku]: https://arxiv.org/html/2409.06192v1
+[^cslee]: https://blog.cslee.co.kr/rag-%EC%8B%9C%EC%8A%A4%ED%85%9C%EC%9D%98-%EC%9E%AC%EC%88%9C%EC%9C%84%ED%99%94reranking-%EA%B5%AC%EC%A1%B0%EC%99%80-%EB%B0%9C%EC%A0%84%EB%B6%80%ED%84%B0-%EB%A6%AC%EB%9E%AD%EC%BB%A4-%EC%84%A0/
