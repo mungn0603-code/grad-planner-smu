@@ -9,7 +9,8 @@
     "strict": true,
     "noEmit": true,
     "allowImportingTsExtensions": true,
-    "skipLibCheck": true
+    "skipLibCheck": true,
+    "paths": { "@/*": ["./src/*"] }
   },
   "include": ["engine", "api", "server", "src", "vite.config.ts"],
   "exclude": ["engine/*.test.ts", "engine/load.node.ts", "src/*.test.ts"]

@@ -1,6 +1,6 @@
 # 0039. 이수 현황·마이페이지 리디자인: 학년별 표, 프로필 + 묶은 목록, 아이콘 lucide 통일
 
-- 상태: 채택 (2026-12-01, 사용자 결정)
+- 상태: 일부 대체됨(→ [0040](0040-shadcn-preflight.md): 결정 5 preflight를 켬) (2026-12-01, 사용자 결정)
 - 관련: 이슈 #114, 브랜치 `feat/ui-redesign`, [0038](0038-ui-redesign-tailwind.md), `src/record.tsx`, `src/my.tsx`, `src/years.ts`, `src/ui.tsx`
 
 ## 맥락

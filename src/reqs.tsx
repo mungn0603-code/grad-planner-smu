@@ -7,9 +7,13 @@ import { nameKey } from '../engine/data.ts';
 import { termOrd, termLabel, gpaText, modeOf, progName, roleText, type Me, type PageProps } from './state.ts';
 import { runPlan, applySwaps, type PlanMsg } from './run.ts';
 import { useChecks, CheckInput } from './checks.tsx';
-import { Page, Loading, Empty, Caret, Fold } from './ui.tsx';
+import { Page, Loading, Empty, Caret, Fold, Box, Pill, DataTable, PillToggle, Collapsible, CollapsibleContent, CollapsibleTrigger, cn, type Tone } from './ui.tsx';
+import { Button } from '@/components/ui/button';
+import { Progress } from '@/components/ui/progress';
 import { Count } from './count.tsx';
 
+// 상태 → 알약 색(부족·입력 필요·충족)
+const toneOf = (cls: string): Tone => cls.startsWith('ok') ? 'ok' : cls === 'bad' ? 'bad' : 'warn';
 const unitOf = (r: Result) => (r.kind === 'credits' ? '학점' : r.kind === 'courses' ? '과목' : '개');
 function status(r: Result): [string, string] {
   if (r.ok === null) return ['null', r.note ?? '입력 필요'];
@@ -31,17 +35,21 @@ export function reportHref(x: { univ: string; program: string; year: number; rul
 
 // 요건 트리 한 칸. 전부 닫힌 채로 시작한다. 과목으로 채우는 칸은 펼치면 관련 과목, 입력 항목은 확인 방법이 나온다
 function Node({ r, title, x }: { r: Result; title?: string; x: Look }) {
-  const [open, setOpen] = useState(false), [cls, txt] = status(r), pct = r.need > 0 ? Math.min(100, (r.have / r.need) * 100) : 100;
-  const name = <span className="nm">{title ?? r.label ?? r.id} <span className="n">{numText(r)}</span></span>;
-  const tail = <><div className="bar"><i style={{ width: pct + '%' }} /></div><span className={'chip ' + cls}>{txt}</span></>;
+  const [cls, txt] = status(r), pct = r.need > 0 ? Math.min(100, (r.have / r.need) * 100) : 100;
+  const name = <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5 text-left"><span className="font-medium">{title ?? r.label ?? r.id}</span> <span className="text-[13px] text-muted-foreground tabular-nums">{numText(r)}</span></span>;
+  const tail = <><Progress value={pct} className="max-md:hidden" /><Pill tone={toneOf(cls)}>{txt}</Pill></>;
   const rule = x.rules.get(r), f = rule && ofOf(rule, x.univ);
   const body = r.children?.length
     ? kidsOf(r).map(c => <Node key={c.id} r={c} x={x} />)
     : f && Object.keys(f).length ? <Related r={r} f={f} x={x} />
     : r.kind === 'check' && rule && (rule.hint || 'list' in rule) ? <CheckHelp rule={rule} /> : null;
-  if (!body) return <div className="leaf">{name}{tail}</div>;
-  return <details className="node" onToggle={e => setOpen(e.currentTarget.open)}><summary><Caret />{name}{tail}</summary>{open && <div className="kids">{body}</div>}</details>;
+  const row = 'grid w-full items-center gap-2.5 rounded-lg px-1 py-2.5 text-[15px] md:gap-3';
+  if (!body) return <div className={cn(row, 'grid-cols-[minmax(0,1fr)_auto] md:grid-cols-[minmax(120px,1fr)_130px_auto] md:pl-7')}>{name}{tail}</div>;
+  return <Collapsible className="group/node border-t border-line-2 first:border-t-0">
+    <CollapsibleTrigger className={cn(row, 'grid-cols-[18px_minmax(0,1fr)_auto] hover:bg-brand-50/50 md:grid-cols-[18px_minmax(120px,1fr)_130px_auto]')}><Caret className="group-data-[state=open]/node:rotate-90" />{name}{tail}</CollapsibleTrigger>
+    <CollapsibleContent className="pb-2 pl-6">{body}</CollapsibleContent></Collapsible>;
 }
+
 
 // 라벨 없는 '전부 충족' 묶음(데이터 구조용)은 한 단계 풀어서 보여 준다
 const kidsOf = (r: Result) => (r.children ?? []).flatMap(c => (!c.label && c.kind === 'all' && c.children && c.need >= c.children.length ? c.children : [c]));
@@ -82,16 +90,15 @@ function lookOf(a: Audit, profile: Profile, ctx: Ctx, es: Enrollment[]): Look {
   };
   return { rules, items: a.items, es, univ: u, todo };
 }
-
 // 요건 칸 하나에서 아직 안 들은 과목. 들은 과목은 '들어간 과목'에만 보인다(같은 표를 두 번 보이지 않는다)
 function Related({ r, f, x }: { r: Result; f: Filter; x: Look }) {
   const todo = useMemo(() => x.todo(f), [x, f]), gap = +(r.need - r.have).toFixed(2);
-  return <div className="rel">
-    {r.ok === false && <p className="small">이 중에서 <b>{gap}{unitOf(r)}</b> 더 들어야 해요.</p>}
-    {!todo.length ? <p className="muted small">더 들을 수 있는 과목이 없어요.</p> :
-      <div className="scroll-x tbl-box"><table className="tbl"><thead><tr><th>과목명</th><th>학점</th><th>이수구분</th><th>학수번호</th></tr></thead><tbody>
-        {todo.map(it => <tr key={it.code}><td className="l">{it.name}</td><td>{it.cr}</td><td>{it.cat || '—'}</td><td className="muted">{it.code}</td></tr>)}
-      </tbody></table></div>}
+  return <div className="flex flex-col gap-2 px-1 pb-2.5 text-sm">
+    {r.ok === false && <p>이 중에서 <b>{gap}{unitOf(r)}</b> 더 들어야 해요.</p>}
+    {!todo.length ? <p className="text-muted-foreground">더 들을 수 있는 과목이 없어요.</p> :
+      <DataTable head={['과목명', '학점', '이수구분', '학수번호']} className="max-h-[340px]">
+        {todo.map(it => <tr key={it.code}><td className="min-w-[9em] !text-left !whitespace-normal">{it.name}</td><td>{it.cr}</td><td>{it.cat || '—'}</td><td className="text-muted-foreground">{it.code}</td></tr>)}
+      </DataTable>}
   </div>;
 }
 
@@ -99,10 +106,10 @@ function Related({ r, f, x }: { r: Result; f: Filter; x: Look }) {
 const isGpa = (rule: Rule | undefined, u: Univ) => !!rule && 'check' in rule && rule.check === u.policy.gpa?.check;
 function CheckHelp({ rule, gpa }: { rule?: Rule; gpa?: Gpa }) {
   const list = rule && 'list' in rule ? rule.list : undefined;
-  return <div className="rel small">
-    {gpa && <p>평점평균 <b className="gpa">{gpaText(gpa.gpa)}</b> / 4.5 ({gpa.cr}학점). 공식 평점은 샘물에서 확인해 주세요.</p>}
+  return <div className="flex flex-col gap-2 px-1 pb-2.5 text-sm">
+    {gpa && <p>평점평균 <b className="font-bold text-brand tabular-nums">{gpaText(gpa.gpa)}</b> / 4.5 ({gpa.cr}학점). 공식 평점은 샘물에서 확인해 주세요.</p>}
     {rule?.hint && <p>{rule.hint}</p>}
-    {!!list?.length && <><p>인정되는 비교과 프로그램 {list.length}개</p><ul>{list.map(n => <li key={n}>{n}</li>)}</ul></>}
+    {!!list?.length && <><p>인정되는 비교과 프로그램 {list.length}개</p><ul className="list-disc pl-5">{list.map(n => <li key={n}>{n}</li>)}</ul></>}
   </div>;
 }
 
@@ -132,12 +139,15 @@ function breakdown(r: Result, items: Item[], es: Enrollment[], cats: string[] = 
   return { rows: [...m].map(([c, n]) => ({ c, n: +n.toFixed(1), ...(cats.length > 1 && need[c] > 0 ? { need: need[c] } : {}) })).sort((x, y) => rank(x.c) - rank(y.c) || y.n - x.n),
     have: +r.have.toFixed(1), need: r.need, left: +Math.max(0, r.need - r.have).toFixed(1) };
 }
-// 한 줄에 이수구분 하나(교필 4 / 14학점), 아래에 합계. 학기는 샘물 약칭이라 학부기초로 쓴다
+// 이수구분 하나에 타일 하나(교필 4 / 14학점), 끝에 합계 두 타일. 학기는 샘물 약칭이라 학부기초로 쓴다
 const catName = (c: string) => (c === '학기' ? '학부기초' : c);
-const GotLine = ({ g }: { g: Got }) => <dl className="got">
-  {g.rows.map(x => <div key={x.c}><dt>{catName(x.c)}</dt><dd><span><b>{x.n}</b>{x.need ? ` / ${x.need}` : ''}학점</span></dd></div>)}
-  <div className="left"><dt>들은 학점</dt><dd><span><b>{g.have}</b> / {g.need}학점</span></dd></div>
-  <div className="left2"><dt>남은 학점</dt><dd>{g.left > 0 ? <span><b>{g.left}</b>학점</span> : '다 채웠어요'}</dd></div></dl>;
+const Tile = ({ k, v, brand }: { k: string; v: ReactNode; brand?: boolean }) => <div className={cn('flex flex-col gap-0.5 rounded-xl px-3.5 py-3', brand ? 'bg-brand-50' : 'bg-slate-50')}>
+  <dt className={cn('text-[13px]', brand ? 'font-semibold text-brand' : 'text-muted-foreground')}>{k}</dt><dd className="text-[15px] tabular-nums [&_b]:text-lg [&_b]:font-extrabold">{v}</dd></div>;
+const GotLine = ({ g }: { g: Got }) => <dl className="mb-4 grid grid-cols-[repeat(auto-fill,minmax(128px,1fr))] gap-2">
+  {g.rows.map(x => <Tile key={x.c} k={catName(x.c)} v={<><b>{x.n}</b>{x.need ? ` / ${x.need}` : ''}학점</>} />)}
+  <Tile k="들은 학점" v={<><b>{g.have}</b> / {g.need}학점</>} />
+  <Tile k="남은 학점" brand v={g.left > 0 ? <><b>{g.left}</b>학점</> : '다 채웠어요'} /></dl>;
+
 const subIds = (program: string, r: Result, out = new Set<string>()) => { out.add(`${program}.${r.id}`); r.children?.forEach(c => subIds(program, c, out)); return out; };
 
 export function ResultPage(props: PageProps) {
@@ -155,6 +165,10 @@ export function ResultPage(props: PageProps) {
   if (!univ || !profile || !a || !ready) return <Page title="학점 계산기" sub={sub}><Loading /></Page>;
   return <Page title="학점 계산기" sub={sub}><Reqs props={props} a={a} profile={profile} ctx={ctx!} es={s.es} plan={plan} calc /></Page>;
 }
+
+// 상태별 묶음 제목(부족 4)
+const GroupHead = ({ children, n }: { children: ReactNode; n: ReactNode }) =>
+  <h2 className="mb-3 flex items-center gap-2 px-1 text-base font-bold">{children}<span className="inline-flex h-[22px] items-center rounded-full bg-[#E8ECF4] px-2 text-xs font-bold text-ink">{n}</span></h2>;
 
 // 졸업요건 요약과 상태별 카드. 학점 계산기(샘물 기준, calc)와 학점 플래너(가정 반영)가 같이 쓴다
 export function Reqs({ props, a, profile, ctx, es, plan, calc }: { props: PageProps; a: Audit; profile: Profile; ctx: Ctx; es: Enrollment[]; plan: PlanMsg | null; calc?: boolean }) {
@@ -185,42 +199,44 @@ export function Reqs({ props, a, profile, ctx, es, plan, calc }: { props: PagePr
   if (a.warnings.length) console.warn('audit', a.warnings);
   // 상태별로 나눈다: 부족 → 입력 필요 → 충족. 부족은 학점 요건을 남은 학점이 많은 순으로 먼저(docs/decisions/0015)
   const gap = (c: Card) => { const r = c.rs[0].r; return r.kind === 'credits' ? r.need - r.have : -1; };
-  const groups: [string, Card[]][] = [['부족', cards.filter(c => c.rs[0].r.ok === false).sort((p, q) => gap(q) - gap(p))],
-    ['입력 필요', cards.filter(c => c.rs[0].r.ok === null)], ['충족', cards.filter(c => c.rs[0].r.ok === true)]];
+  const groups: [string, Card[], Tone][] = [['부족', cards.filter(c => c.rs[0].r.ok === false).sort((p, q) => gap(q) - gap(p)), 'bad'],
+    ['입력 필요', cards.filter(c => c.rs[0].r.ok === null), 'warn'], ['충족', cards.filter(c => c.rs[0].r.ok === true), 'ok']];
   const row = (c: Card) => { const r = c.rs[0].r, ck = r.kind === 'check' ? checkOf(r) : undefined;
     return <ResultCard key={c.key} c={c} input={ck && <CheckInput c={ck} me={s.me} set={setMe} bare />}
       body={r.kind === 'check' ? <CheckHelp rule={look.rules.get(r)} gpa={isGpa(look.rules.get(r), univ) ? a.gpa : undefined} /> : <Detail c={c} x={look} report={report} recs={recsFor(c, plan, s.swaps ?? {})} />} />; };
-  return <>
-    <section className="box summary">
+  return <div className="flex flex-col gap-8">
+    <Box className="p-7 max-sm:p-5">
       {total ? <>
-        <div className="sum-top">
-          <div><span className="lbl">졸업까지</span><div className="big"><Count value={+Math.max(0, total.need - total.have).toFixed(1)} /><small>학점 남음</small></div></div>
-          <span className="sum">{+total.have.toFixed(1)} / {total.need}학점</span>
+        <div className="flex flex-wrap items-end justify-between gap-2">
+          <div><span className="block text-sm font-semibold text-muted-foreground">졸업까지</span>
+            <div className="text-[32px] leading-tight font-extrabold tracking-[-0.035em] text-brand"><Count value={+Math.max(0, total.need - total.have).toFixed(1)} /><small className="ml-1 text-[17px] font-semibold tracking-normal text-foreground">학점 남음</small></div></div>
+          <span className="text-[15px] font-semibold text-muted-foreground tabular-nums">{+total.have.toFixed(1)} / {total.need}학점</span>
         </div>
-        <div className="bar"><i style={{ width: pct + '%' }} /></div>
-        <div className="sum-foot"><span className="counts">{groups.map(([l, cs]) => <span key={l}>{l} <b>{cs.length}</b></span>)}</span>
-          {calc && groups[0][1].length > 0 && <a className="btn p" href="#/plan">학점 플래너에서 채우기</a>}</div>
-      </>: <p className="muted">이 학번·학과는 아직 지원하지 않아요.</p>}
-      {warns.length > 0 && <Fold title={`샘물과 다른 학점 ${warns.length}개`}><ul className="warn">{warns.map(w => <li key={w}>{w}</li>)}</ul></Fold>}
-    </section>
-    {groups.map(([l, cs]) => cs.length > 0 && <section className="req" key={l}><h2>{l} <span className="n">{cs.length}</span></h2><div className="rows">{cs.map(row)}</div></section>)}
-    {!!tracks.length && <section className="req"><h2>진로 트랙 인증 <span className="n">SM-CDR · 선택</span></h2><div className="rows">
+        <Progress value={pct} className="mt-3 h-3" />
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+          <span className="flex flex-wrap gap-2">{groups.map(([l, cs, t]) => <Pill key={l} tone={t} className="h-[30px] px-3 text-sm">{l} <b className="font-extrabold">{cs.length}</b></Pill>)}</span>
+          {calc && groups[0][1].length > 0 && <Button asChild size="lg" className="shadow-cta max-sm:w-full"><a href="#/plan">학점 플래너에서 채우기</a></Button>}</div>
+      </> : <p className="text-muted-foreground">이 학번·학과는 아직 지원하지 않아요.</p>}
+      {warns.length > 0 && <Fold className="mt-4" title={`샘물과 다른 학점 ${warns.length}개`}><ul className="list-disc pl-5 text-sm text-warn">{warns.map(w => <li key={w}>{w}</li>)}</ul></Fold>}
+    </Box>
+    {groups.map(([l, cs]) => cs.length > 0 && <section key={l}><GroupHead n={cs.length}>{l}</GroupHead><div className="grid gap-2.5">{cs.map(row)}</div></section>)}
+    {!!tracks.length && <section><GroupHead n="SM-CDR · 선택">진로 트랙 인증</GroupHead>
       {(() => { const mine = tracks.filter(g => s.me.tracks.includes(g.id)), list = mine.length ? mine : tracks;
         const tc: Card = { key: 'tracks', title: '진로 트랙 인증(SM-CDR)', rs: list.map(g => ({ r: g.result, program: g.id, title: univ.programs[g.id]?.name })) };
         const gs = checks.groups.filter(g => tc.rs.some(x => x.program === g.id));
-        return <details className="rc fold-card"><summary aria-label="진로 트랙 인증(SM-CDR) 펼치기"><b>트랙 고르기·인증 항목</b>
-          <span className="v" /><span className="st">{mine.length ? `고른 트랙 ${mine.length}개` : '고른 트랙 없음'}</span><Caret corner /></summary>
-          <div className="rc-body">
-            <p className="small muted">인증받을 트랙을 골라 주세요.</p>
-            <div className="row pills">{tracks.map(g => { const on = s.me.tracks.includes(g.id);
-              return <button key={g.id} className={'pill' + (on ? ' on' : '')} aria-pressed={on} onClick={() => setMe({ tracks: on ? s.me.tracks.filter(x => x !== g.id) : [...s.me.tracks, g.id] })}>{univ.programs[g.id]?.name ?? g.id}</button>; })}</div>
-            <h3>{mine.length ? '고른 트랙' : '전체 트랙'}</h3>
-            <Detail c={tc} x={look} report={report} recs={recsFor(tc, plan, s.swaps ?? {})}
-              extra={gs.length > 0 && <Fold title="인증 항목 입력"><div className="form">{gs.map(g => <div key={g.id} className="track-checks"><b>{g.name}</b><div className="fgrid checks">{g.checks.map(checks.input)}</div></div>)}</div></Fold>} />
-          </div></details>; })()}
-    </div></section>}
-  </>;
+        return <FoldCard head={<><b className="[grid-area:t] text-base font-bold">트랙 고르기·인증 항목</b>
+          <span className="[grid-area:s] justify-self-end"><Pill>{mine.length ? `고른 트랙 ${mine.length}개` : '고른 트랙 없음'}</Pill></span></>} label="진로 트랙 인증(SM-CDR) 펼치기">
+          <p className="mb-3 text-sm text-muted-foreground">인증받을 트랙을 골라 주세요.</p>
+          <div className="mb-4 flex flex-wrap gap-1.5">{tracks.map(g => { const on = s.me.tracks.includes(g.id);
+            return <PillToggle key={g.id} on={on} set={() => setMe({ tracks: on ? s.me.tracks.filter(x => x !== g.id) : [...s.me.tracks, g.id] })}>{univ.programs[g.id]?.name ?? g.id}</PillToggle>; })}</div>
+          <h3 className="mb-2 text-[15px] font-bold">{mine.length ? '고른 트랙' : '전체 트랙'}</h3>
+          <Detail c={tc} x={look} report={report} recs={recsFor(tc, plan, s.swaps ?? {})}
+            extra={gs.length > 0 && <Fold title="인증 항목 입력"><div className="flex flex-col gap-4">{gs.map(g => <div key={g.id}><b className="mb-2 block text-sm">{g.name}</b><div className="grid gap-4">{g.checks.map(checks.input)}</div></div>)}</div></Fold>} />
+        </FoldCard>; })()}
+    </section>}
+  </div>;
 }
+
 const top = (r: Result): Result => !r.label && r.children?.length === 1 ? top(r.children[0]) : r; // 이름 없는 세트 껍데기는 벗긴다
 
 // 이 카드 요건을 채우는 학점 플래너 추천(바꾸기 반영). null = 아직 계산 중
@@ -230,17 +246,29 @@ function recsFor(c: Card, plan: PlanMsg | null, swaps: Record<string, string>) {
   return applySwaps(plan.plan, swaps).filter(r => (r.orig.keys ?? []).some(k => ids.has(k)));
 }
 
-// 요건 한 줄. 닫힌 채로 시작하고, 펼치면 인정 기준과 입력 칸(평점·인증)이나 요건 트리·들어간 과목·채울 추천 과목이 나온다
+// 접는 카드: 머리(제목·값·막대·상태) + 펼친 본문. 열면 테두리와 그림자가 진해진다. 휴대폰은 제목·상태 한 줄, 값·막대 아래 줄
+function FoldCard({ head, label, tone, children }: { head: ReactNode; label: string; tone?: Tone; children: ReactNode }) {
+  return <Collapsible className={cn('group/rc rounded-2xl border border-line bg-white shadow-card transition-[border-color,box-shadow] hover:border-slate-300 data-[state=open]:border-brand/30 data-[state=open]:shadow-lift',
+    tone === 'bad' && 'border-l-4 border-l-bad', tone === 'ok' && 'border-l-4 border-l-ok')}>
+    <CollapsibleTrigger aria-label={label} className="grid w-full grid-cols-[minmax(0,1fr)_auto_16px] items-center gap-x-3 gap-y-2.5 p-5 text-left [grid-template-areas:'t_s_c'_'v_b_b'] lg:grid-cols-[minmax(0,1fr)_132px_110px_112px_16px] lg:gap-x-4 lg:[grid-template-areas:'t_v_b_s_c'] max-sm:px-4.5 max-sm:py-4">
+      {head}<Caret className="[grid-area:c] group-data-[state=open]/rc:rotate-90" /></CollapsibleTrigger>
+    <CollapsibleContent className="mx-5 border-t border-line-2 pt-4 pb-5 max-sm:mx-4.5">{children}</CollapsibleContent>
+  </Collapsible>;
+}
+
+// 요건 한 장. 닫힌 채로 시작하고, 펼치면 인정 기준과 입력 칸(평점·인증)이나 요건 트리·들어간 과목·채울 추천 과목이 나온다
 function ResultCard({ c, input, body }: { c: Card; input?: ReactNode; body?: ReactNode }) {
   const r = c.rs[0].r, [cls, txt] = status(r), pct = r.need > 0 ? Math.min(100, (r.have / r.need) * 100) : 100;
   const v = r.kind === 'check' ? (r.ok === null ? '미입력' : r.need === 1 ? (r.ok ? '인증 완료' : '미인증') : Number.isInteger(r.have) ? String(r.have) : r.have.toFixed(2))
-    : <>{+r.have.toFixed(1)}<small> / {r.need}{r.kind === 'all' ? '' : unitOf(r)}</small></>;
-  const tone = r.ok === true ? 'ok' : r.ok === false ? 'bad' : '', [open, setOpen] = useState(false);
-  return <details className={'rc fold-card ' + tone} onToggle={e => setOpen(e.currentTarget.open)}><summary aria-label={`${c.title} 펼치기`}><b>{c.title}</b><span className="v">{v}</span>
-    {r.kind !== 'check' ? <div className="bar"><i style={{ width: pct + '%' }} /></div> : <span />}
-    {r.kind === 'check' && r.ok === null ? <span className="st null">펼쳐서 입력</span> : <span className={'st ' + cls.split(' ')[0]}>{txt}</span>}<Caret corner /></summary>
-    {open && <div className="rc-body">{c.basis && <p className="basis">{c.basis}</p>}{c.now && <GotLine g={c.now} />}
-      {input && <div className="rc-input">{input}</div>}{body}</div>}</details>;
+    : <>{+r.have.toFixed(1)}<small className="text-[13px] font-medium text-muted-foreground"> / {r.need}{r.kind === 'all' ? '' : unitOf(r)}</small></>;
+  return <FoldCard label={`${c.title} 펼치기`} head={<>
+    <b className="[grid-area:t] text-base font-bold tracking-tight">{c.title}</b>
+    <span className="[grid-area:v] text-[17px] font-extrabold tabular-nums">{v}</span>
+    {r.kind !== 'check' ? <Progress value={pct} className="[grid-area:b] h-1.5 self-center" /> : <span className="[grid-area:b]" />}
+    <span className="[grid-area:s] justify-self-end">{r.kind === 'check' && r.ok === null ? <Pill tone="warn">펼쳐서 입력</Pill> : <Pill tone={toneOf(cls)}>{txt}</Pill>}</span></>}>
+    {c.basis && <p className="mb-3 text-sm text-muted-foreground">{c.basis}</p>}{c.now && <GotLine g={c.now} />}
+    {input && <div className="mb-4">{input}</div>}{body}
+  </FoldCard>;
 }
 
 function Detail({ c, x, report, extra, recs }: { c: Card; x: Look; report: (program: string) => (rule: string) => void; extra?: ReactNode; recs?: { term: string; code: string; name: string; cr: number }[] | null }) {
@@ -248,24 +276,25 @@ function Detail({ c, x, report, extra, recs }: { c: Card; x: Look; report: (prog
   const lacking = c.rs.filter(y => y.r.ok === false);
   // 행에 이미 이름·값·상태가 있으니 요건 자신은 다시 그리지 않는다. 트랙처럼 여럿이면 트랙마다 한 줄
   const one = c.rs.length === 1 ? c.rs[0] : null, f = one && !one.r.children?.length ? (() => { const rule = x.rules.get(one.r); return rule && ofOf(rule, x.univ); })() : undefined;
+  const tree = 'mb-3 rounded-xl border border-line px-3 py-1';
   return <>
-    {!one ? <div className="tree">{c.rs.map(y => <Node key={y.program + y.r.id} r={y.r} title={y.title} x={x} />)}</div>
-      : one.r.children?.length ? <div className="tree">{kidsOf(one.r).map(k => <Node key={k.id} r={k} x={x} />)}</div> : null}
+    {!one ? <div className={tree}>{c.rs.map(y => <Node key={y.program + y.r.id} r={y.r} title={y.title} x={x} />)}</div>
+      : one.r.children?.length ? <div className={tree}>{kidsOf(one.r).map(k => <Node key={k.id} r={k} x={x} />)}</div> : null}
     <Fold title={`들어간 과목 ${used.length}개`}>
-      {!used.length ? <p className="muted small">아직 이 요건에 들어간 과목이 없어요.</p> :
-        <div className="scroll-x tbl-box"><table className="tbl"><thead><tr><th>학기</th><th>학수번호</th><th>과목명</th><th>이수구분</th><th>학점</th><th>성적</th><th>상태</th></tr></thead><tbody>
-          {used.map(it => <tr key={it.i}><td>{termLabel(it.term)}</td><td>{it.code ?? '—'}</td><td className="l">{it.name}</td><td>{x.es[it.i]?.category ?? it.cat ?? '—'}</td><td>{it.cr}</td><td>{x.es[it.i]?.grade ?? '—'}</td>
-            <td>{it.planned ? <span className="chip null">수강 중·이수 예정</span> : <span className="chip ok">이수</span>}</td></tr>)}
-        </tbody></table></div>}
+      {!used.length ? <p className="text-sm text-muted-foreground">아직 이 요건에 들어간 과목이 없어요.</p> :
+        <DataTable head={['학기', '학수번호', '과목명', '이수구분', '학점', '성적', '상태']}>
+          {used.map(it => <tr key={it.i}><td>{termLabel(it.term)}</td><td>{it.code ?? '—'}</td><td className="!text-left">{it.name}</td><td>{x.es[it.i]?.category ?? it.cat ?? '—'}</td><td>{it.cr}</td><td>{x.es[it.i]?.grade ?? '—'}</td>
+            <td>{it.planned ? <Pill tone="warn">수강 중·이수 예정</Pill> : <Pill tone="ok">이수</Pill>}</td></tr>)}
+        </DataTable>}
     </Fold>
     {f && Object.keys(f).length > 0 && <Fold title="아직 안 들은 과목"><Related r={one!.r} f={f} x={x} /></Fold>}
     {extra}
     {lacking.length > 0 && <Fold title={`추천 과목${recs ? ` ${recs.length}개` : ''}`}>
-      {recs == null ? <p className="muted small">추천을 계산하는 중…</p>
-        : !recs.length ? <p className="muted small">남은 학기에 이 요건을 채울 과목이 없어요.</p>
-        : <><div className="recs">{recs.map(r => <span key={r.term + r.code} className="rec"><b>{termLabel(r.term)}</b>{r.name} · {r.cr}</span>)}</div>
-          <p className="small"><a className="lnk" href="#/plan">학점 플래너에서 담기·바꾸기</a></p></>}
+      {recs == null ? <p className="text-sm text-muted-foreground">추천을 계산하는 중…</p>
+        : !recs.length ? <p className="text-sm text-muted-foreground">남은 학기에 이 요건을 채울 과목이 없어요.</p>
+        : <><div className="flex flex-wrap gap-1.5">{recs.map(r => <span key={r.term + r.code} className="inline-flex items-baseline gap-1.5 rounded-lg border border-line bg-slate-50 px-2.5 py-1.5 text-sm"><b className="text-[13px] font-semibold text-brand">{termLabel(r.term)}</b>{r.name} · {r.cr}</span>)}</div>
+          <Button asChild variant="link" className="mt-2 h-auto px-0"><a href="#/plan">학점 플래너에서 담기·바꾸기</a></Button></>}
     </Fold>}
-    {one && <p className="small"><button className="lnk muted" onClick={() => report(one.program)(one.r.id)}>학교 안내와 다르면 알려 주세요</button></p>}
+    {one && <Button variant="link" className="mt-1 h-auto px-0 text-[13px] font-medium text-muted-foreground" onClick={() => report(one.program)(one.r.id)}>학교 안내와 다르면 알려 주세요</Button>}
   </>;
 }
