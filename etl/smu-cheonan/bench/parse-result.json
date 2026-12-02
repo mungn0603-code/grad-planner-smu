@@ -1,0 +1,72 @@
+{
+ "cheonan-guidebook-1": {
+  "pypdf_s": 6.4,
+  "docling_s": 303.8,
+  "pypdf_chars": 51621,
+  "docling_chars": 114931,
+  "docling_tables": 44
+ },
+ "cheonan-guidebook-2": {
+  "pypdf_s": 3.3,
+  "docling_s": 222.1,
+  "pypdf_chars": 19048,
+  "docling_chars": 46050,
+  "docling_tables": 35
+ },
+ "policyGuide-1": {
+  "pypdf_s": 10.2,
+  "docling_s": 283.9,
+  "pypdf_chars": 36708,
+  "docling_chars": 68725,
+  "docling_tables": 18
+ },
+ "credits-1": {
+  "pypdf_s": 0.1,
+  "docling_s": 30.6,
+  "pypdf_chars": 1275,
+  "docling_chars": 8993,
+  "docling_tables": 1
+ },
+ "credits-4": {
+  "pypdf_s": 0.6,
+  "docling_s": 51.6,
+  "pypdf_chars": 1759,
+  "docling_chars": 13301,
+  "docling_tables": 1
+ },
+ "credits-9": {
+  "pypdf_s": 0.3,
+  "docling_s": 75.3,
+  "pypdf_chars": 1868,
+  "docling_chars": 19080,
+  "docling_tables": 1
+ },
+ "정보보안공학과-753679-1": {
+  "pypdf_s": 0.2,
+  "docling_s": 18.0,
+  "pypdf_chars": 1838,
+  "docling_chars": 3961,
+  "docling_tables": 3
+ },
+ "정보보안공학과-766586-1": {
+  "pypdf_s": 0.8,
+  "docling_s": 25.0,
+  "pypdf_chars": 665,
+  "docling_chars": 1928,
+  "docling_tables": 7
+ },
+ "그린화학공학과-761339-1": {
+  "pypdf_s": 0.7,
+  "docling_s": 16.7,
+  "pypdf_chars": 5194,
+  "docling_chars": 5420,
+  "docling_tables": 0
+ },
+ "스마트정보통신공학과-765039-1": {
+  "pypdf_s": 0.1,
+  "docling_s": 3.6,
+  "pypdf_chars": 609,
+  "docling_chars": 604,
+  "docling_tables": 0
+ }
+}
