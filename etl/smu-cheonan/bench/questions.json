@@ -1,0 +1,1182 @@
+[
+ {
+  "qid": 1,
+  "q": "직장 다니면서 학위 과정 말고 과목만 등록해서 듣는 거 있잖아, 그거 한 학기에 몇 학점까지 들을 수 있어?",
+  "exp": [
+   "01_학칙규정/reg-2-1-8.md",
+   "01_학칙규정/reg-2-1-2.md"
+  ],
+  "folder": "01_학칙규정",
+  "style": "paraphrase",
+  "leak": false
+ },
+ {
+  "qid": 2,
+  "q": "2023학번 이후 편입생 인정학점은 최대 몇 학점이에요?",
+  "exp": [
+   "01_학칙규정/cheonan-guidebook-첨부1-학번3.md",
+   "15_학과공지/소프트웨어학과-768967.md"
+  ],
+  "folder": "01_학칙규정",
+  "style": "lexical",
+  "leak": false
+ },
+ {
+  "qid": 3,
+  "q": "한국언어문화전공인데 이번 2학기에 다른 과 과목 중에 우리 전공선택으로 인정되는 거 뭐 있어?",
+  "exp": [
+   "01_학칙규정/cheonan-guidebook-첨부2.md"
+  ],
+  "folder": "01_학칙규정",
+  "style": "natural",
+  "leak": false
+ },
+ {
+  "qid": 4,
+  "q": "서울캠 학과를 두 번째 전공으로 이수할 수 있는 제도 있어? 신청은 언제 해?",
+  "exp": [
+   "01_학칙규정/policyGuide-첨부1.md"
+  ],
+  "folder": "01_학칙규정",
+  "style": "paraphrase",
+  "leak": false
+ },
+ {
+  "qid": 5,
+  "q": "초과학기 다니면 등록금 얼마 내야 돼? 3학점만 들을 건데",
+  "exp": [
+   "01_학칙규정/policyGuide-첨부1.md",
+   "01_학칙규정/cheonan-guidebook-첨부1.md",
+   "01_학칙규정/reg-2-1-2.md"
+  ],
+  "folder": "01_학칙규정",
+  "style": "natural",
+  "leak": false
+ },
+ {
+  "qid": 6,
+  "q": "미래설계학기제는 몇 학점 이수하면 미래설계학기로 인정돼요?",
+  "exp": [
+   "01_학칙규정/cheonan-guidebook-첨부1.md",
+   "01_학칙규정/policyGuide-첨부1.md"
+  ],
+  "folder": "01_학칙규정",
+  "style": "lexical",
+  "leak": true
+ },
+ {
+  "qid": 7,
+  "q": "22학번 졸업하려면 교양이랑 전공 몇 학점씩 들어야 돼?",
+  "exp": [
+   "01_학칙규정/cheonan-guidebook-첨부1-학번2.md",
+   "05_졸업/credits-첨부10.md"
+  ],
+  "folder": "01_학칙규정",
+  "style": "natural",
+  "leak": false
+ },
+ {
+  "qid": 8,
+  "q": "학점포기 신청 자격이 어떻게 되나요?",
+  "exp": [
+   "02_수강/abandonment.md",
+   "01_학칙규정/policyGuide-첨부1.md",
+   "01_학칙규정/reg-2-1-2.md"
+  ],
+  "folder": "02_수강",
+  "style": "lexical",
+  "leak": true
+ },
+ {
+  "qid": 9,
+  "q": "지각 몇 번 하면 결석 1번으로 쳐?",
+  "exp": [
+   "02_수강/attendance_guide.md"
+  ],
+  "folder": "02_수강",
+  "style": "natural",
+  "leak": false
+ },
+ {
+  "qid": 10,
+  "q": "부모님 상 당해서 학교 못 나가는데 출석 인정 며칠까지 받을 수 있어?",
+  "exp": [
+   "02_수강/attendance_guide.md",
+   "01_학칙규정/reg-2-1-2.md"
+  ],
+  "folder": "02_수강",
+  "style": "paraphrase",
+  "leak": false
+ },
+ {
+  "qid": 11,
+  "q": "계절수업 최대 몇 학점까지 수강신청 가능해요?",
+  "exp": [
+   "02_수강/seasonal.md",
+   "01_학칙규정/policyGuide-첨부1.md",
+   "01_학칙규정/cheonan-guidebook-첨부1.md",
+   "01_학칙규정/reg-2-1-1.md",
+   "01_학칙규정/reg-2-1-2.md"
+  ],
+  "folder": "02_수강",
+  "style": "lexical",
+  "leak": true
+ },
+ {
+  "qid": 12,
+  "q": "24학번인데 한 학기 수강신청 최대 몇 학점까지 돼?",
+  "exp": [
+   "02_수강/sugang.md",
+   "01_학칙규정/cheonan-guidebook-첨부1.md",
+   "01_학칙규정/reg-2-1-1.md"
+  ],
+  "folder": "02_수강",
+  "style": "natural",
+  "leak": false
+ },
+ {
+  "qid": 13,
+  "q": "현장실습학기제 신청 자격이랑 학점 인정 기준 알려줘",
+  "exp": [
+   "02_수강/reg-4-2-17.md"
+  ],
+  "folder": "02_수강",
+  "style": "lexical",
+  "leak": false
+ },
+ {
+  "qid": 14,
+  "q": "다른 대학교에서 수업 듣고 학점 받아올 수 있어? 한 학기에 몇 학점까지 돼?",
+  "exp": [
+   "02_수강/reg-4-3-39.md",
+   "01_학칙규정/cheonan-guidebook-첨부1.md"
+  ],
+  "folder": "02_수강",
+  "style": "paraphrase",
+  "leak": false
+ },
+ {
+  "qid": 15,
+  "q": "온라인 강의는 한학기에 몇학점까지 들을수있어",
+  "exp": [
+   "02_수강/sugang.md",
+   "01_학칙규정/cheonan-guidebook-첨부1.md"
+  ],
+  "folder": "02_수강",
+  "style": "paraphrase",
+  "leak": false
+ },
+ {
+  "qid": 16,
+  "q": "학교 한 학기 쉬고 싶은데 어디서 신청해?",
+  "exp": [
+   "03_학적/leave.md",
+   "09_FAQ/faq-736078.md",
+   "01_학칙규정/policyGuide-첨부1.md",
+   "01_학칙규정/cheonan-guidebook-첨부1.md"
+  ],
+  "folder": "03_학적",
+  "style": "paraphrase",
+  "leak": false
+ },
+ {
+  "qid": 17,
+  "q": "일반휴학은 최대 몇 년까지 할 수 있어요?",
+  "exp": [
+   "03_학적/leave.md",
+   "01_학칙규정/cheonan-guidebook-첨부1.md",
+   "01_학칙규정/reg-2-1-1.md"
+  ],
+  "folder": "03_학적",
+  "style": "lexical",
+  "leak": false
+ },
+ {
+  "qid": 18,
+  "q": "휴학 끝나면 자동으로 복학 처리돼?",
+  "exp": [
+   "09_FAQ/faq-736083.md",
+   "01_학칙규정/policyGuide-첨부1.md",
+   "03_학적/reinstatement.md"
+  ],
+  "folder": "03_학적",
+  "style": "natural",
+  "leak": true
+ },
+ {
+  "qid": 19,
+  "q": "학사경고 기준이 뭐예요?",
+  "exp": [
+   "03_학적/warning.md",
+   "01_학칙규정/cheonan-guidebook-첨부1.md",
+   "01_학칙규정/policyGuide-첨부1.md",
+   "01_학칙규정/reg-2-1-1.md"
+  ],
+  "folder": "03_학적",
+  "style": "lexical",
+  "leak": false
+ },
+ {
+  "qid": 20,
+  "q": "학교 그만두려면 어떻게 해야 돼? 절차 알려줘",
+  "exp": [
+   "03_학적/dropOff.md"
+  ],
+  "folder": "03_학적",
+  "style": "paraphrase",
+  "leak": false
+ },
+ {
+  "qid": 21,
+  "q": "자퇴했었는데 다시 학교 다닐 수 있어? 언제 신청해?",
+  "exp": [
+   "03_학적/readmission.md"
+  ],
+  "folder": "03_학적",
+  "style": "natural",
+  "leak": false
+ },
+ {
+  "qid": 22,
+  "q": "군휴학 신청할 때 필요한 서류가 뭐예요?",
+  "exp": [
+   "03_학적/leave.md",
+   "09_FAQ/faq-736081.md",
+   "01_학칙규정/cheonan-guidebook-첨부1.md",
+   "01_학칙규정/policyGuide-첨부1.md"
+  ],
+  "folder": "03_학적",
+  "style": "lexical",
+  "leak": false
+ },
+ {
+  "qid": 23,
+  "q": "전공 하나 더 해서 학위 두 개 받고 싶은데 언제 어떻게 신청해?",
+  "exp": [
+   "04_다전공/multiMajor.md",
+   "01_학칙규정/cheonan-guidebook-첨부1.md",
+   "01_학칙규정/policyGuide-첨부1.md"
+  ],
+  "folder": "04_다전공",
+  "style": "paraphrase",
+  "leak": false
+ },
+ {
+  "qid": 24,
+  "q": "부전공 신청은 언제 하고 몇 학점 들어야 돼요?",
+  "exp": [
+   "04_다전공/minor.md",
+   "01_학칙규정/cheonan-guidebook-첨부1.md"
+  ],
+  "folder": "04_다전공",
+  "style": "lexical",
+  "leak": false
+ },
+ {
+  "qid": 25,
+  "q": "심화전공은 따로 신청해야 되는 거야?",
+  "exp": [
+   "04_다전공/advancedDegree.md",
+   "01_학칙규정/cheonan-guidebook-첨부1.md",
+   "01_학칙규정/policyGuide-첨부1.md"
+  ],
+  "folder": "04_다전공",
+  "style": "natural",
+  "leak": false
+ },
+ {
+  "qid": 26,
+  "q": "마이크로전공 2개로 졸업요건 채우려면 주전공 몇 학점 들어야 돼요? 23학번이에요",
+  "exp": [
+   "04_다전공/microMajor.md",
+   "01_학칙규정/policyGuide-첨부1.md"
+  ],
+  "folder": "04_다전공",
+  "style": "lexical",
+  "leak": false
+ },
+ {
+  "qid": 27,
+  "q": "내가 원하는 과목들 묶어서 나만의 전공 만들 수 있는 제도가 있어?",
+  "exp": [
+   "04_다전공/multiMajor3.md",
+   "01_학칙규정/policyGuide-첨부1.md",
+   "01_학칙규정/cheonan-guidebook-첨부1.md"
+  ],
+  "folder": "04_다전공",
+  "style": "paraphrase",
+  "leak": false
+ },
+ {
+  "qid": 28,
+  "q": "천안캠에 있는 융합전공 종류 뭐뭐 있어?",
+  "exp": [
+   "04_다전공/multiMajor2.md",
+   "01_학칙규정/cheonan-guidebook-첨부1.md"
+  ],
+  "folder": "04_다전공",
+  "style": "natural",
+  "leak": false
+ },
+ {
+  "qid": 29,
+  "q": "컴퓨터과학전공 공학인증 심화프로그램 포기하려면 언제까지 신청해야 해?",
+  "exp": [
+   "04_다전공/reg-2-1-5.md"
+  ],
+  "folder": "04_다전공",
+  "style": "natural",
+  "leak": false
+ },
+ {
+  "qid": 30,
+  "q": "졸업 요건이 뭐야",
+  "exp": [
+   "05_졸업/requirements.md",
+   "01_학칙규정/cheonan-guidebook-첨부1.md",
+   "01_학칙규정/policyGuide-첨부1.md",
+   "01_학칙규정/reg-2-1-2.md"
+  ],
+  "folder": "05_졸업",
+  "style": "natural",
+  "leak": false
+ },
+ {
+  "qid": 31,
+  "q": "조기졸업 신청 자격 알려주세요 (2021학번 이후)",
+  "exp": [
+   "05_졸업/earlygradu.md",
+   "01_학칙규정/cheonan-guidebook-첨부1.md",
+   "01_학칙규정/reg-2-1-2.md",
+   "15_학과공지/정보보안공학과-753679.md"
+  ],
+  "folder": "05_졸업",
+  "style": "lexical",
+  "leak": false
+ },
+ {
+  "qid": 32,
+  "q": "토익 점수 없어도 졸업할 수 있어?",
+  "exp": [
+   "05_졸업/graduatecertificate.md",
+   "01_학칙규정/cheonan-guidebook-첨부1.md",
+   "15_학과공지/경영공학과-769471.md",
+   "15_학과공지/스마트정보통신공학과-769475.md",
+   "15_학과공지/식품공학과-748378.md"
+  ],
+  "folder": "05_졸업",
+  "style": "paraphrase",
+  "leak": false
+ },
+ {
+  "qid": 33,
+  "q": "소프트웨어학과 포트폴리오 졸업인증 항목별 배점 알려줘",
+  "exp": [
+   "05_졸업/portfolio-소프트웨어학과.md"
+  ],
+  "folder": "05_졸업",
+  "style": "lexical",
+  "leak": true
+ },
+ {
+  "qid": 34,
+  "q": "비교과 프로그램 참여하면 점수 어떻게 쌓여?",
+  "exp": [
+   "05_졸업/reg-4-3-29.md"
+  ],
+  "folder": "05_졸업",
+  "style": "paraphrase",
+  "leak": false
+ },
+ {
+  "qid": 35,
+  "q": "SM-IN 핵심역량 인증 받으려면 조건이 뭐야?",
+  "exp": [
+   "05_졸업/reg-4-3-33.md"
+  ],
+  "folder": "05_졸업",
+  "style": "lexical",
+  "leak": true
+ },
+ {
+  "qid": 36,
+  "q": "25학번 소프트웨어학과 졸업 이수학점 교양 전공 몇 학점이야?",
+  "exp": [
+   "05_졸업/credits-첨부4.md",
+   "01_학칙규정/cheonan-guidebook-첨부1-학번1.md"
+  ],
+  "folder": "05_졸업",
+  "style": "natural",
+  "leak": false
+ },
+ {
+  "qid": 37,
+  "q": "학점 다 채웠는데 졸업 안 하고 학교에 더 남아 있을 수 있어?",
+  "exp": [
+   "05_졸업/requirements.md",
+   "01_학칙규정/cheonan-guidebook-첨부1.md",
+   "01_학칙규정/policyGuide-첨부1.md",
+   "01_학칙규정/reg-2-1-1.md"
+  ],
+  "folder": "05_졸업",
+  "style": "paraphrase",
+  "leak": false
+ },
+ {
+  "qid": 38,
+  "q": "성적 이의신청 어떻게 해요?",
+  "exp": [
+   "06_성적/evaluation.md",
+   "01_학칙규정/policyGuide-첨부1.md",
+   "01_학칙규정/cheonan-guidebook-첨부1.md",
+   "01_학칙규정/reg-2-1-2.md"
+  ],
+  "folder": "06_성적",
+  "style": "lexical",
+  "leak": false
+ },
+ {
+  "qid": 39,
+  "q": "재수강하면 성적 최대 뭐까지 받을 수 있어?",
+  "exp": [
+   "06_성적/evaluation.md",
+   "02_수강/sugang.md",
+   "01_학칙규정/policyGuide-첨부1.md",
+   "01_학칙규정/cheonan-guidebook-첨부1.md",
+   "01_학칙규정/reg-2-1-2.md"
+  ],
+  "folder": "06_성적",
+  "style": "natural",
+  "leak": false
+ },
+ {
+  "qid": 40,
+  "q": "수업 너무 많이 빠지면 바로 F야? 기준이 몇 번이야?",
+  "exp": [
+   "06_성적/evaluation.md",
+   "02_수강/attendance_guide.md",
+   "01_학칙규정/cheonan-guidebook-첨부1.md",
+   "01_학칙규정/policyGuide-첨부1.md",
+   "01_학칙규정/reg-2-1-2.md"
+  ],
+  "folder": "06_성적",
+  "style": "paraphrase",
+  "leak": false
+ },
+ {
+  "qid": 41,
+  "q": "평점평균 소수점 몇째 자리까지 계산해? 반올림해?",
+  "exp": [
+   "06_성적/evaluation.md",
+   "01_학칙규정/reg-2-1-2.md"
+  ],
+  "folder": "06_성적",
+  "style": "natural",
+  "leak": false
+ },
+ {
+  "qid": 42,
+  "q": "근로장학생은 일주일에 몇 시간까지 일할 수 있나요?",
+  "exp": [
+   "07_장학/reg-4-2-8.md"
+  ],
+  "folder": "07_장학",
+  "style": "lexical",
+  "leak": false
+ },
+ {
+  "qid": 43,
+  "q": "나라에서 주는 장학금 받으려면 성적 몇 점 이상이어야 돼?",
+  "exp": [
+   "07_장학/reg-4-2-9.md",
+   "01_학칙규정/cheonan-guidebook-첨부1.md"
+  ],
+  "folder": "07_장학",
+  "style": "paraphrase",
+  "leak": false
+ },
+ {
+  "qid": 44,
+  "q": "학과 수석하면 장학금 얼마 나와?",
+  "exp": [
+   "07_장학/scholarships.md",
+   "01_학칙규정/cheonan-guidebook-첨부1.md"
+  ],
+  "folder": "07_장학",
+  "style": "natural",
+  "leak": false
+ },
+ {
+  "qid": 45,
+  "q": "장학금 받은 학기에 휴학하면 장학금 토해내야 돼?",
+  "exp": [
+   "07_장학/reg-4-2-5.md"
+  ],
+  "folder": "07_장학",
+  "style": "natural",
+  "leak": false
+ },
+ {
+  "qid": 46,
+  "q": "형이랑 같이 상명대 다니는데 이런 경우 받을 수 있는 장학금 있어?",
+  "exp": [
+   "07_장학/scholarships.md",
+   "01_학칙규정/cheonan-guidebook-첨부1.md"
+  ],
+  "folder": "07_장학",
+  "style": "paraphrase",
+  "leak": false
+ },
+ {
+  "qid": 47,
+  "q": "이번 2학기 기말고사 언제부터야?",
+  "exp": [
+   "08_학사일정/academicCalendar.md",
+   "01_학칙규정/cheonan-guidebook-첨부1.md"
+  ],
+  "folder": "08_학사일정",
+  "style": "natural",
+  "leak": false
+ },
+ {
+  "qid": 48,
+  "q": "2026학년도 2학기 수강포기 기간 언제예요?",
+  "exp": [
+   "08_학사일정/academicCalendar.md",
+   "01_학칙규정/cheonan-guidebook-첨부1.md"
+  ],
+  "folder": "08_학사일정",
+  "style": "lexical",
+  "leak": false
+ },
+ {
+  "qid": 49,
+  "q": "이번 겨울방학 계절학기 수업 언제 시작해?",
+  "exp": [
+   "08_학사일정/academicCalendar.md",
+   "01_학칙규정/cheonan-guidebook-첨부1.md"
+  ],
+  "folder": "08_학사일정",
+  "style": "paraphrase",
+  "leak": false
+ },
+ {
+  "qid": 50,
+  "q": "샘물 비밀번호 찾기 어떻게 해요?",
+  "exp": [
+   "09_FAQ/faq-264772.md"
+  ],
+  "folder": "09_FAQ",
+  "style": "lexical",
+  "leak": false
+ },
+ {
+  "qid": 51,
+  "q": "교육비납입증명서 어디서 뽑아?",
+  "exp": [
+   "09_FAQ/faq-264774.md"
+  ],
+  "folder": "09_FAQ",
+  "style": "natural",
+  "leak": true
+ },
+ {
+  "qid": 52,
+  "q": "천안캠 와이파이 아이디 비번 뭐 넣어야 돼?",
+  "exp": [
+   "09_FAQ/faq-264776.md"
+  ],
+  "folder": "09_FAQ",
+  "style": "paraphrase",
+  "leak": false
+ },
+ {
+  "qid": 53,
+  "q": "졸업하고 나서도 학교 메일 계속 쓸 수 있어?",
+  "exp": [
+   "09_FAQ/faq-754915.md"
+  ],
+  "folder": "09_FAQ",
+  "style": "natural",
+  "leak": false
+ },
+ {
+  "qid": 54,
+  "q": "등록금 냈는데 휴학하면 환불돼?",
+  "exp": [
+   "09_FAQ/faq-736084.md",
+   "01_학칙규정/policyGuide-첨부1.md",
+   "01_학칙규정/cheonan-guidebook-첨부1.md",
+   "03_학적/leave.md",
+   "01_학칙규정/reg-2-1-1.md",
+   "01_학칙규정/reg-2-1-2.md"
+  ],
+  "folder": "09_FAQ",
+  "style": "natural",
+  "leak": false
+ },
+ {
+  "qid": 55,
+  "q": "개명했는데 학교에 등록된 이름 어떻게 바꿔?",
+  "exp": [
+   "09_FAQ/faq-734078.md"
+  ],
+  "folder": "09_FAQ",
+  "style": "paraphrase",
+  "leak": false
+ },
+ {
+  "qid": 56,
+  "q": "장학금 받았는데 휴학하면 다음 학기로 이월돼?",
+  "exp": [
+   "09_FAQ/faq-736085.md",
+   "01_학칙규정/policyGuide-첨부1.md"
+  ],
+  "folder": "09_FAQ",
+  "style": "natural",
+  "leak": true
+ },
+ {
+  "qid": 57,
+  "q": "기숙사 중간에 나가면 생활관비 환불 얼마나 돼?",
+  "exp": [
+   "10_학생생활/reg-4-2-12.md"
+  ],
+  "folder": "10_학생생활",
+  "style": "natural",
+  "leak": false
+ },
+ {
+  "qid": 58,
+  "q": "기숙사 벌점 몇 점 넘으면 퇴사당해?",
+  "exp": [
+   "10_학생생활/reg-4-2-12.md"
+  ],
+  "folder": "10_학생생활",
+  "style": "natural",
+  "leak": false
+ },
+ {
+  "qid": 59,
+  "q": "학생 징계 종류에는 어떤 게 있어요?",
+  "exp": [
+   "10_학생생활/reg-4-2-16.md",
+   "01_학칙규정/reg-2-1-1.md"
+  ],
+  "folder": "10_학생생활",
+  "style": "lexical",
+  "leak": false
+ },
+ {
+  "qid": 60,
+  "q": "몸이 불편한 학생은 학교에서 어떤 지원 받을 수 있어?",
+  "exp": [
+   "10_학생생활/reg-4-2-38.md"
+  ],
+  "folder": "10_학생생활",
+  "style": "paraphrase",
+  "leak": false
+ },
+ {
+  "qid": 61,
+  "q": "유학생인데 알바해도 돼?",
+  "exp": [
+   "10_학생생활/reg-4-2-10.md"
+  ],
+  "folder": "10_학생생활",
+  "style": "natural",
+  "leak": false
+ },
+ {
+  "qid": 62,
+  "q": "친구가 내 성적증명서 대신 떼줄 수 있어?",
+  "exp": [
+   "10_학생생활/reg-4-3-25.md"
+  ],
+  "folder": "10_학생생활",
+  "style": "paraphrase",
+  "leak": false
+ },
+ {
+  "qid": 63,
+  "q": "소프트웨어학과 2024학번 3학년 2학기 전공심화 과목 뭐 있어?",
+  "exp": [
+   "11_교육과정/software-2024.md"
+  ],
+  "folder": "11_교육과정",
+  "style": "natural",
+  "leak": false
+ },
+ {
+  "qid": 64,
+  "q": "간호학과 25학번 2학년 1학기에 뭐 들어?",
+  "exp": [
+   "11_교육과정/nursing-2025.md"
+  ],
+  "folder": "11_교육과정",
+  "style": "natural",
+  "leak": false
+ },
+ {
+  "qid": 65,
+  "q": "디스플레이랑 반도체 묶은 융합전공 하면 어떤 과목 배워? 26학번이야",
+  "exp": [
+   "11_교육과정/fu-display-2026.md"
+  ],
+  "folder": "11_교육과정",
+  "style": "paraphrase",
+  "leak": false
+ },
+ {
+  "qid": 66,
+  "q": "스토리텔링연계전공 2025학년도 입학 교육과정 알려줘",
+  "exp": [
+   "11_교육과정/lk-storytelling-2025.md"
+  ],
+  "folder": "11_교육과정",
+  "style": "lexical",
+  "leak": true
+ },
+ {
+  "qid": 67,
+  "q": "짧게 이수하는 소단위 전공 중에 자동차 관련 과목 뭐 있어? 26학번",
+  "exp": [
+   "11_교육과정/md-2026.md"
+  ],
+  "folder": "11_교육과정",
+  "style": "paraphrase",
+  "leak": false
+ },
+ {
+  "qid": 68,
+  "q": "정보보안공학과 정보보안론 교과목 해설 보여줘",
+  "exp": [
+   "11_교육과정/desc-01695.md"
+  ],
+  "folder": "11_교육과정",
+  "style": "lexical",
+  "leak": false
+ },
+ {
+  "qid": 69,
+  "q": "소프트웨어학과 심층학습 수업은 뭐 배우는 거야?",
+  "exp": [
+   "11_교육과정/desc-01689.md"
+  ],
+  "folder": "11_교육과정",
+  "style": "natural",
+  "leak": false
+ },
+ {
+  "qid": 70,
+  "q": "정보보안공학과 2022학번 전공심화 과목 목록",
+  "exp": [
+   "11_교육과정/dis-2022.md"
+  ],
+  "folder": "11_교육과정",
+  "style": "lexical",
+  "leak": false
+ },
+ {
+  "qid": 71,
+  "q": "전자공학과 23학번 1학년 1학기 전공 뭐 들어야 돼?",
+  "exp": [
+   "11_교육과정/primeee-2023.md"
+  ],
+  "folder": "11_교육과정",
+  "style": "natural",
+  "leak": false
+ },
+ {
+  "qid": 72,
+  "q": "스마트정보통신공학과 2026학년도 입학 교육과정",
+  "exp": [
+   "11_교육과정/it-2026.md"
+  ],
+  "folder": "11_교육과정",
+  "style": "lexical",
+  "leak": true
+ },
+ {
+  "qid": 73,
+  "q": "정보보안공학과 SM-CDR 트랙 종류 알려줘",
+  "exp": [
+   "12_SM-CDR/cdr-정보보안공학과.md"
+  ],
+  "folder": "12_SM-CDR",
+  "style": "lexical",
+  "leak": true
+ },
+ {
+  "qid": 74,
+  "q": "식품공학과 진로 로드맵에 나온 관련 자격증 뭐야?",
+  "exp": [
+   "12_SM-CDR/cdr-식품공학과.md"
+  ],
+  "folder": "12_SM-CDR",
+  "style": "natural",
+  "leak": false
+ },
+ {
+  "qid": 75,
+  "q": "글로벌금융경영학부 마케팅전문가 트랙 가려면 어떤 자격증 따면 좋아?",
+  "exp": [
+   "12_SM-CDR/cdr-글로벌금융경영학부.md"
+  ],
+  "folder": "12_SM-CDR",
+  "style": "natural",
+  "leak": false
+ },
+ {
+  "qid": 76,
+  "q": "휴먼지능로봇공학과는 진로별로 어떤 이수 경로가 있어?",
+  "exp": [
+   "12_SM-CDR/cdr-휴먼지능로봇공학과.md"
+  ],
+  "folder": "12_SM-CDR",
+  "style": "paraphrase",
+  "leak": false
+ },
+ {
+  "qid": 77,
+  "q": "일본어권지역학전공에서 번역 쪽으로 진로 잡으려면 어떤 과목 들어야 돼?",
+  "exp": [
+   "12_SM-CDR/cdr-일본어권지역학전공.md"
+  ],
+  "folder": "12_SM-CDR",
+  "style": "paraphrase",
+  "leak": false
+ },
+ {
+  "qid": 78,
+  "q": "건설시스템공학과에서 조경기사 준비하려면 어떤 CDR 트랙이야?",
+  "exp": [
+   "12_SM-CDR/cdr-건설시스템공학과.md"
+  ],
+  "folder": "12_SM-CDR",
+  "style": "natural",
+  "leak": false
+ },
+ {
+  "qid": 79,
+  "q": "사회체육학과 SM-CDR 트랙이랑 관련 자격증",
+  "exp": [
+   "12_SM-CDR/cdr-사회체육학과.md"
+  ],
+  "folder": "12_SM-CDR",
+  "style": "lexical",
+  "leak": true
+ },
+ {
+  "qid": 80,
+  "q": "소프트웨어학과 데이터베이스 전문가 트랙 관련 자격증 뭐 있어?",
+  "exp": [
+   "12_SM-CDR/cdr-소프트웨어학과.md"
+  ],
+  "folder": "12_SM-CDR",
+  "style": "natural",
+  "leak": false
+ },
+ {
+  "qid": 81,
+  "q": "23학번인데 기초영어 토익으로 대체하려면 몇 점 있어야 돼?",
+  "exp": [
+   "13_교양/천안_2026_교양교육과정_이수기준.md",
+   "01_학칙규정/cheonan-guidebook-첨부1.md",
+   "01_학칙규정/policyGuide-첨부1.md"
+  ],
+  "folder": "13_교양",
+  "style": "natural",
+  "leak": false
+ },
+ {
+  "qid": 82,
+  "q": "24학번 공대생인데 균형교양 어느 영역에서 들어야 인정돼?",
+  "exp": [
+   "13_교양/천안_2026_교양교육과정_이수기준.md",
+   "01_학칙규정/cheonan-guidebook-첨부1.md"
+  ],
+  "folder": "13_교양",
+  "style": "paraphrase",
+  "leak": false
+ },
+ {
+  "qid": 83,
+  "q": "상명핵심역량교양 윤리실천역량 과목 뭐 있어요?",
+  "exp": [
+   "13_교양/천안_2026_핵심교양.md"
+  ],
+  "folder": "13_교양",
+  "style": "lexical",
+  "leak": false
+ },
+ {
+  "qid": 84,
+  "q": "균형교양 브리지 영역 과목 목록 알려줘",
+  "exp": [
+   "13_교양/천안_2026_균형교양.md",
+   "13_교양/ge-2026.md"
+  ],
+  "folder": "13_교양",
+  "style": "lexical",
+  "leak": false
+ },
+ {
+  "qid": 85,
+  "q": "영화영상전공 과사무실 어디 있어?",
+  "exp": [
+   "14_학과안내/office-contacts.md",
+   "14_학과안내/영화영상전공-학과안내.md"
+  ],
+  "folder": "14_학과안내",
+  "style": "natural",
+  "leak": false
+ },
+ {
+  "qid": 86,
+  "q": "그린화학공학과 나오면 어디로 취직해?",
+  "exp": [
+   "14_학과안내/그린화학공학과-졸업후_진로_학과안내.md",
+   "12_SM-CDR/cdr-그린화학공학과.md"
+  ],
+  "folder": "14_학과안내",
+  "style": "paraphrase",
+  "leak": false
+ },
+ {
+  "qid": 87,
+  "q": "간호학과 졸업하면 진로 어떻게 돼?",
+  "exp": [
+   "14_학과안내/간호학과-학과안내.md",
+   "12_SM-CDR/cdr-간호학과.md"
+  ],
+  "folder": "14_학과안내",
+  "style": "natural",
+  "leak": false
+ },
+ {
+  "qid": 88,
+  "q": "패션디자인전공 학과 사무실 위치 알려줘",
+  "exp": [
+   "14_학과안내/office-contacts.md",
+   "14_학과안내/패션디자인전공-학과안내.md"
+  ],
+  "folder": "14_학과안내",
+  "style": "natural",
+  "leak": false
+ },
+ {
+  "qid": 89,
+  "q": "그린화학공학과 학과사무실 운영시간",
+  "exp": [
+   "14_학과안내/그린화학공학과-학과사무실_연락처.md"
+  ],
+  "folder": "14_학과안내",
+  "style": "lexical",
+  "leak": true
+ },
+ {
+  "qid": 90,
+  "q": "정보보안공학과 졸업생들은 주로 어떤 회사 가?",
+  "exp": [
+   "14_학과안내/정보보안공학과-학과안내.md",
+   "12_SM-CDR/cdr-정보보안공학과.md"
+  ],
+  "folder": "14_학과안내",
+  "style": "paraphrase",
+  "leak": false
+ },
+ {
+  "qid": 91,
+  "q": "소프트웨어학과 졸업하면 어디 취업해?",
+  "exp": [
+   "14_학과안내/소프트웨어학과-학과안내.md",
+   "12_SM-CDR/cdr-소프트웨어학과.md"
+  ],
+  "folder": "14_학과안내",
+  "style": "natural",
+  "leak": false
+ },
+ {
+  "qid": 92,
+  "q": "식품공학과 학과사무실 전화번호",
+  "exp": [
+   "14_학과안내/office-contacts.md",
+   "14_학과안내/식품공학과-학과안내.md",
+   "15_학과공지/식품공학과-748378.md"
+  ],
+  "folder": "14_학과안내",
+  "style": "lexical",
+  "leak": true
+ },
+ {
+  "qid": 93,
+  "q": "간호학과 25학번인데 포트폴리오 졸업인증 항목 배점 어떻게 돼?",
+  "exp": [
+   "15_학과공지/간호학과-765477.md",
+   "05_졸업/portfolio-간호학과.md"
+  ],
+  "folder": "15_학과공지",
+  "style": "natural",
+  "leak": false
+ },
+ {
+  "qid": 94,
+  "q": "건설시스템공학과 졸업시험 몇 점 넘어야 붙어?",
+  "exp": [
+   "15_학과공지/건설시스템공학과-751537.md",
+   "15_학과공지/건설시스템공학과-755835.md",
+   "15_학과공지/건설시스템공학과-769128.md"
+  ],
+  "folder": "15_학과공지",
+  "style": "natural",
+  "leak": true
+ },
+ {
+  "qid": 95,
+  "q": "그린화학공학과 면학장학금 대상자 여러 명이면 누구부터 뽑아?",
+  "exp": [
+   "15_학과공지/그린화학공학과-761335.md",
+   "15_학과공지/그린화학공학과-761339.md"
+  ],
+  "folder": "15_학과공지",
+  "style": "paraphrase",
+  "leak": false
+ },
+ {
+  "qid": 96,
+  "q": "러시아·중앙아시아지역학전공 졸업논문 대신 토르플로 대체 가능해요?",
+  "exp": [
+   "15_학과공지/러시아·중앙아시아지역학전공-711374.md",
+   "15_학과공지/러시아·중앙아시아지역학전공-768585.md",
+   "15_학과공지/러시아·중앙아시아지역학전공-296887.md"
+  ],
+  "folder": "15_학과공지",
+  "style": "lexical",
+  "leak": false
+ },
+ {
+  "qid": 97,
+  "q": "소프트웨어학과 2023년에 교육과정 바뀐 거 뭐뭐야?",
+  "exp": [
+   "15_학과공지/소프트웨어학과-733730.md"
+  ],
+  "folder": "15_학과공지",
+  "style": "natural",
+  "leak": false
+ },
+ {
+  "qid": 98,
+  "q": "소프트웨어학과로 편입했는데 전 학교 학점 인정받으려면 뭐 내야 돼?",
+  "exp": [
+   "15_학과공지/소프트웨어학과-768967.md"
+  ],
+  "folder": "15_학과공지",
+  "style": "paraphrase",
+  "leak": false
+ },
+ {
+  "qid": 99,
+  "q": "스마트정보통신공학과 졸업요건 교내외활동 몇 개 채워야 돼?",
+  "exp": [
+   "15_학과공지/스마트정보통신공학과-765039.md"
+  ],
+  "folder": "15_학과공지",
+  "style": "natural",
+  "leak": true
+ },
+ {
+  "qid": 100,
+  "q": "시스템반도체공학과 심화전공자 졸업 선택요건 알려주세요",
+  "exp": [
+   "15_학과공지/시스템반도체공학과-750641.md"
+  ],
+  "folder": "15_학과공지",
+  "style": "lexical",
+  "leak": false
+ },
+ {
+  "qid": 101,
+  "q": "영어권지역학전공 논문 안 쓰고 어학점수로 대신하려면 토익 몇 점?",
+  "exp": [
+   "15_학과공지/영어권지역학전공-728474.md",
+   "15_학과공지/영어권지역학전공-768551.md"
+  ],
+  "folder": "15_학과공지",
+  "style": "paraphrase",
+  "leak": false
+ },
+ {
+  "qid": 102,
+  "q": "일본어권지역학전공 졸업논문 대신 JLPT 몇 급 있으면 돼?",
+  "exp": [
+   "15_학과공지/일본어권지역학전공-768602.md",
+   "15_학과공지/일본어권지역학전공-759551.md"
+  ],
+  "folder": "15_학과공지",
+  "style": "natural",
+  "leak": false
+ },
+ {
+  "qid": 103,
+  "q": "휴먼지능로봇공학과 졸업논문 본심사 합격 기준",
+  "exp": [
+   "15_학과공지/휴먼지능로봇공학과-750927.md"
+  ],
+  "folder": "15_학과공지",
+  "style": "lexical",
+  "leak": false
+ },
+ {
+  "qid": 104,
+  "q": "패션디자인전공 졸업작품 패션쇼 언제 어디서 해?",
+  "exp": [
+   "15_학과공지/패션디자인전공-769930.md"
+  ],
+  "folder": "15_학과공지",
+  "style": "natural",
+  "leak": true
+ },
+ {
+  "qid": 105,
+  "q": "외국어 인증 못 채워서 수료 처리됐는데 이제 졸업 신청 어떻게 해?",
+  "exp": [
+   "15_학과공지/경영공학과-769471.md",
+   "15_학과공지/스마트정보통신공학과-769475.md"
+  ],
+  "folder": "15_학과공지",
+  "style": "paraphrase",
+  "leak": false
+ },
+ {
+  "qid": 106,
+  "q": "경영공학과 졸업논문 지도교수는 어떻게 정해져?",
+  "exp": [
+   "15_학과공지/경영공학과-751543.md"
+  ],
+  "folder": "15_학과공지",
+  "style": "natural",
+  "leak": false
+ },
+ {
+  "qid": 107,
+  "q": "정보보안공학과 포트폴리오 졸업인증 구성 기준",
+  "exp": [
+   "15_학과공지/정보보안공학과-766586.md",
+   "05_졸업/portfolio-정보보안공학과.md"
+  ],
+  "folder": "15_학과공지",
+  "style": "lexical",
+  "leak": true
+ },
+ {
+  "qid": 108,
+  "q": "영화영상전공 졸업점수 몇 점 넘어야 졸업심사 받을 수 있어?",
+  "exp": [
+   "15_학과공지/영화영상전공-750899.md"
+  ],
+  "folder": "15_학과공지",
+  "style": "natural",
+  "leak": false
+ }
+]

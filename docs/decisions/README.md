@@ -53,6 +53,8 @@
 | [0033](0033-security-check-2026-11.md) | 보안 기본 5항목 점검: SQL 인젝션·무차별 대입·의존성은 이미 대비, 비밀번호 저장·파일 업로드는 해당 없음 | 채택 |
 | [0034](0034-survey-feedback-fixes.md) | 사용조사 반영: 샘물 이수구분 코드표 48개, 교양필수는 샘물 영역 이름으로도 판정, 밀어서 담기·빼기와 학기 바꾸기, 설명 문구 정리 | 채택 |
 | [0035](0035-chatbot-plan.md) | 학사 챗봇 계획: 규정 + 내 졸업현황, 즉답·되묻기·거절, 공지 링크, 학적 정보 공유 동의, 문서 수집·DB 후보 | 제안 |
+| [0036](0036-chatbot-db-and-admin.md) | 학사 챗봇 DB·문서 관리: Supabase + pgvector, 관리자 3단계(RLS), 학번별 판, 미리보기 후 공개, GitHub Actions 처리 | 채택 |
+| [0037](0037-chatbot-pipeline.md) | 학사 챗봇 파이프라인 8단계(크롤링→파싱→청킹→태깅·예상 질문→임베딩·적재→검색→LLM 생성→사용자): 단계별 현황·레퍼런스·제안 | 일부 채택 |
 | [0038](0038-ui-redesign-tailwind.md) | 화면 리디자인: Tailwind v4·lucide-react, 쿨톤 바탕 + 흰 카드 + 파스텔 상태 뱃지, 시작 화면 2단·체험 계정 바로 보기 | 채택 |
 | [0039](0039-record-my-redesign.md) | 이수 현황 학년별 표, 마이페이지 프로필 + 묶은 목록, 아이콘 lucide 통일, preflight 안 켬 | 일부 대체됨(→0040) |
 | [0040](0040-shadcn-preflight.md) | 화면 전체 Tailwind 전환: preflight 켜기, shadcn/ui(Radix) 도입, 옛 CSS 걷어내기 | 채택 |
