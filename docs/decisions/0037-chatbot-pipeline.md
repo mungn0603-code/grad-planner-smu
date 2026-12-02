@@ -222,7 +222,22 @@
 | 5 | 국외 이전 고지 확인 | 남음(학교 도입 전) |
 | 6 | 검색 성능 기준 | R@5 0.95 이상, R@20 거의 1.0, 엉뚱한 즉답 0에 가깝게, 응답 3초 안 (2026-12-01 채택) |
 | 7 | 임베딩·리랭커 | **bge-m3 + 글자 2개 BM25 RRF** 채택(R@5 0.972). bge-reranker-v2-m3는 다음 단계(GPU 비용), mMiniLM 기각, e5-small 기각(R@5 0.944). 근거: [보고서](../reports/model-and-hosting.md) |
-| 8 | 운영 위치 | **Cloudflare(화면·Workers·Workers AI bge-m3·Vectorize) + Supabase Pro(DB·로그인·RLS)**. 학교 도입 때 월 약 $51(LLM 포함, 하루 1,000 질문 가정). 실제 이전은 별도 이슈. 운영 전에 Cloudflare bge-m3로 질문 세트 재측정 필요 |
+| 8 | 운영 위치 | **Cloudflare(화면·Workers·Workers AI bge-m3) + Supabase Pro(DB·벡터·로그인·RLS)**. 학교 도입 때 월 약 $51(LLM 포함, 하루 1,000 질문 가정). 실제 이전은 별도 이슈. 벡터 저장 위치는 9에서 Vectorize → pgvector로 바꿈 |
+| 9 | 벡터 저장 위치 (2026-12-03) | **Supabase pgvector** (`chunks.embedding vector(1024)`). Cloudflare는 질문·문서를 벡터로 바꾸는 데만 쓴다(Workers AI bge-m3). Vectorize는 쓰지 않는다. 근거는 아래 |
+| 10 | Cloudflare bge-m3 재측정 (2026-12-03) | 생략(사용자 결정). 호출 확인만 함: 1024차원, pooling `cls`로 원본 bge-m3 dense와 같은 방식. 원본과 벡터 값이 같은지는 확인 안 함 |
+
+### 9의 근거: pgvector vs Vectorize
+
+| 기준 | Supabase pgvector | Cloudflare Vectorize |
+|---|---|---|
+| 혼합 검색(결정 7) | 글자 검색 + 벡터 검색을 RRF로 합치는 SQL 함수 하나가 공식 예시로 있다[^supa-hybrid] | 공식 문서에 키워드·혼합 검색 언급 없음[^cf-vectorize]. BM25는 다른 곳에 두고 두 결과를 앱 코드에서 합쳐야 한다 |
+| 정확도 | 인덱스 없으면 정확 검색, "perfect recall"[^pgvector]. 청크 2,108개라 정확 검색으로 충분(추론, 응답 시간은 미측정). R@5 0.972도 전체 비교(`E @ Q`)로 잰 값이라 조건이 같다 | 문서에 정확·근사 여부 표기 없음[^cf-vectorize] |
+| 거르기·권한 | 학번별 판·학과·공개 상태가 같은 DB 행이라 SQL `where`와 0036의 RLS가 그대로 적용된다 | 메타데이터로 복제해야 한다. 메타데이터 인덱스 10개, 값당 64바이트 제한[^cf-vectorize-limits] |
+| 동기화 | 청크 본문과 벡터가 한 행. 문서 수정·삭제가 한 번에 반영된다 | 청크(Supabase)와 벡터(Vectorize)를 따로 고쳐야 하고 어긋날 수 있다 |
+| 비용 | Supabase Pro 안 | 무료 플랜에 포함, 저장 500만 차원[^cf-vectorize-price]. 2,108 × 1024 ≈ 216만 차원이라 무료 안. **비용은 고른 이유가 아니다** |
+
+- 놓는 것: Vectorize는 Workers 안에서 바로 부를 수 있다. pgvector는 Workers → Supabase 왕복이 한 번 생긴다. 3초 기준 안인지는 연결 뒤 잰다.
+- 다시 볼 때: 청크가 수십만 개로 늘어 정확 검색이 3초를 넘으면 HNSW 인덱스를 먼저 넣는다(근사 검색이라 recall이 조금 준다[^pgvector]).
 
 [^lc-index]: https://github.com/langchain-ai/langchain/blob/master/libs/core/langchain_core/indexing/api.py
 [^etag]: https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/ETag
@@ -251,6 +266,10 @@
 [^hf-pricing]: https://huggingface.co/docs/inference-providers/pricing
 [^upstage-embed]: https://console.upstage.ai/docs/capabilities/embed
 [^or-embed]: https://openrouter.ai/docs/api/reference/embeddings
+[^supa-hybrid]: https://supabase.com/docs/guides/ai/hybrid-search (2026-12-03 확인)
+[^cf-vectorize]: https://developers.cloudflare.com/vectorize/ (2026-12-03 확인)
+[^cf-vectorize-limits]: https://developers.cloudflare.com/vectorize/platform/limits/ (2026-12-03 확인)
+[^cf-vectorize-price]: https://developers.cloudflare.com/vectorize/platform/pricing/ (2026-12-03 확인)
 [^pgvector]: https://github.com/pgvector/pgvector , https://supabase.com/docs/guides/ai/vector-indexes/hnsw-indexes
 [^sbert]: https://www.sbert.net/examples/sentence_transformer/applications/retrieve_rerank/README.html
 [^hanyang]: https://huggingface.co/spaces/restvatikan/hanyang-chatbot/blob/main/server.py
