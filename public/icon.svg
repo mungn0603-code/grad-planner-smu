@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- 학점플래너 앱 아이콘 원본(ADR 0041): 남색 그라데이션 + 진행 링(75%) + 학사모. PNG는 tools/icons.py가 같은 좌표로 그린다 -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2A4BD7"/><stop offset=".45" stop-color="#13288F"/><stop offset="1" stop-color="#08144F"/></linearGradient>
+    <radialGradient id="glow" cx=".72" cy=".1" r=".75"><stop offset="0" stop-color="#4C6BFF" stop-opacity=".55"/><stop offset="1" stop-color="#4C6BFF" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="1024" height="1024" rx="230" fill="url(#bg)"/>
+  <rect width="1024" height="1024" rx="230" fill="url(#glow)"/>
+  <circle cx="512" cy="512" r="330" fill="none" stroke="#fff" stroke-opacity=".16" stroke-width="54"/>
+  <circle cx="512" cy="512" r="330" fill="none" stroke="#9FC2FF" stroke-width="54" stroke-linecap="round" stroke-dasharray="1555 2074" transform="rotate(-90 512 512)"/>
+  <g transform="translate(512 500) scale(.56) translate(-512 -440)">
+    <path d="M318 444v132c0 52 87 92 194 92s194-40 194-92V444l-194 82Z" fill="#fff" opacity=".82"/>
+    <path d="M512 214 862 362 512 510 162 362Z" fill="#fff"/>
+    <path d="M862 362v178" stroke="#9FC2FF" stroke-width="30" stroke-linecap="round"/>
+    <circle cx="862" cy="570" r="34" fill="#9FC2FF"/>
+  </g>
+</svg>
