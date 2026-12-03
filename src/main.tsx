@@ -109,7 +109,7 @@ function App() {
   // 위 알림 줄(오류·계정 기록·로그인 권유): 본문 폭에 맞춘 흰 카드
   const notice = 'relative mx-auto mt-4 flex w-[calc(100%-2rem)] max-w-5xl flex-wrap items-center gap-3 rounded-2xl border border-line bg-white px-4 py-3 text-[15px] shadow-card';
   return <>
-    <nav className="sticky top-0 z-30 border-b border-line bg-white/95 backdrop-blur">
+    <nav className="sticky top-0 z-30 border-b border-line bg-white/95">
       <div className="mx-auto flex h-[52px] max-w-5xl items-center gap-6 px-4 md:h-(--nav) md:px-5">
         <a className="flex items-center gap-2 text-brand" href="#/"><AppMark className="size-7 md:size-8" /><b className="text-base font-bold tracking-tight md:text-lg">학점플래너</b></a>
         <ul className="ml-auto flex items-center gap-1 text-[15px]">
@@ -136,7 +136,7 @@ function App() {
         : page === 'my' ? <MyPage {...props} acct={acct} setAcct={setAcct} /> : <TermsPage />}
     </main>
     {/* 휴대폰: 주 메뉴를 아래 탭바로(Material 내비게이션 바·iOS 탭바, 3~5개 목적지) */}
-    <nav className="fixed inset-x-0 bottom-0 z-30 flex h-[calc(var(--tab)+env(safe-area-inset-bottom))] border-t border-line bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden" aria-label="주 메뉴">
+    <nav className="fixed inset-x-0 bottom-0 z-30 flex h-[calc(var(--tab)+env(safe-area-inset-bottom))] border-t border-line bg-white/95 pb-[env(safe-area-inset-bottom)] md:hidden" aria-label="주 메뉴">
       {MENU.map(k => <a key={k} href={`#/${k}`} aria-current={k === page ? 'page' : undefined}
         className="flex flex-1 flex-col items-center justify-center gap-0.5 text-[11px] font-medium text-[#8b95a1] aria-[current=page]:font-bold aria-[current=page]:text-brand"><Icon id={k} className="size-6" />{TAB[k]}</a>)}</nav>
     <footer className="bg-[#2b2f33] px-4 pt-5 pb-5 text-center text-[13px] leading-relaxed text-[#aab0b8] max-md:pb-[calc(1.25rem+var(--tab)+env(safe-area-inset-bottom))]">
