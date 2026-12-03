@@ -25,7 +25,7 @@ export function TermSelect({ s, i, dispatch, terms }: { s: State; i: number; dis
 // 요약 카드의 숫자 하나(이름 + 큰 숫자)
 const Num = ({ k, v, unit, brand }: { k: string; v: string | number; unit: string; brand?: boolean }) =>
   <div><dt className="text-sm font-semibold text-muted-foreground">{k}</dt>
-    <dd className={cn('mt-0.5 text-[30px] leading-tight font-extrabold tracking-[-0.035em] tabular-nums', brand ? 'text-brand' : 'text-foreground')}>{v}<small className="ml-1 text-base font-semibold tracking-normal text-foreground">{unit}</small></dd></div>;
+    <dd className={cn('mt-0.5 text-[30px] leading-tight font-bold tracking-[-0.035em] tabular-nums', brand ? 'text-brand' : 'text-foreground')}>{v}<small className="ml-1 text-base font-semibold tracking-normal text-foreground">{unit}</small></dd></div>;
 
 export function RecordPage(p: PageProps) {
   const { s, dispatch, a, toast, univ } = p;
@@ -51,7 +51,7 @@ export function RecordPage(p: PageProps) {
     const row = <div className={cn(CR.row, 'px-4', open && CR.open)}>
       <button className={cn(CR.btn, 'items-start')} aria-expanded={open} onClick={() => setOpenI(open ? -1 : it.i)}>
         <span className={cn(CR.name, it.out && 'font-normal text-muted-foreground line-through decoration-slate-300')}>{it.name}</span>
-        {e?.grade ? <b className="inline-flex h-[22px] min-w-8 items-center justify-center rounded-md bg-brand-50 px-1.5 text-xs font-extrabold text-brand">{e.grade}</b> : <span />}
+        {e?.grade ? <b className="inline-flex h-[22px] min-w-8 items-center justify-center rounded-md bg-brand-50 px-1.5 text-xs font-bold text-brand">{e.grade}</b> : <span />}
         <small className={CR.meta}>{it.cat && univ && <Cat u={univ} c={it.cat} />}<span>{it.cr}학점</span>{tone !== 'ok' && <Pill tone={tone} className="h-[22px] px-2">{txt}</Pill>}</small></button>
       {open && <div className={cn(CR.alts, 'flex-col items-start text-[13px] md:flex-col')}>
         <span className="text-muted-foreground">학수번호 {it.code ?? '—'}{e?.src ? ` · ${e.src === 'transfer' ? '편입 인정' : '학점교류'}` : ''}{e?.lump ? ' · 일괄' : ''}</span>
@@ -80,13 +80,13 @@ export function RecordPage(p: PageProps) {
           <small className="text-xs whitespace-nowrap text-muted-foreground">{termLabel(t).slice(2)}</small></li>)}</ol>}
     </Box>
     <div className="mt-6 grid gap-5 md:grid-cols-[repeat(auto-fill,minmax(232px,1fr))] md:items-start md:gap-x-4 md:gap-y-6">{cols.map(c => <section className="flex min-w-0 flex-col gap-3" key={c.label + c.terms[0]} aria-label={c.label}>
-      <h2 className="flex items-baseline gap-2 px-1 text-base font-extrabold tracking-tight">{c.label}<small className="text-[13px] font-medium text-muted-foreground">{[...new Set(c.terms.filter(Boolean).map(t => t.slice(0, 4)))].join('–')}</small></h2>
+      <h2 className="flex items-baseline gap-2 px-1 text-base font-bold tracking-tight">{c.label}<small className="text-[13px] font-medium text-muted-foreground">{[...new Set(c.terms.filter(Boolean).map(t => t.slice(0, 4)))].join('–')}</small></h2>
       {c.terms.map(t => { const its = a.items.filter(it => (it.term ?? '') === t), tg = a.gpa?.terms[t], cur = t === s.me.now;
         return <TermCard key={t || 'none'} className={cn(cur && 'border-brand/35 shadow-lift')}>
           <Collapsible defaultOpen={wide || cur || its.some(it => it.planned)} className="group/term">
           <CollapsibleTrigger className="flex w-full items-center justify-between gap-2 px-4 py-3.5 whitespace-nowrap hover:bg-slate-50">
-            <span className="inline-flex items-center gap-1.5"><b className="text-[15px] font-extrabold">{termLabel(t || undefined)}</b>{cur && <Pill tone="warn" className="h-[22px] px-2">수강 중</Pill>}</span>
-            <span className="inline-flex items-center gap-2 text-[13px] text-muted-foreground tabular-nums">{tg && <b className="text-sm font-extrabold text-brand">{gpaText(tg.gpa)}</b>}<span>{sum(its)}학점</span><Caret className="group-data-[state=open]/term:rotate-90" /></span></CollapsibleTrigger>
+            <span className="inline-flex items-center gap-1.5"><b className="text-[15px] font-bold">{termLabel(t || undefined)}</b>{cur && <Pill tone="warn" className="h-[22px] px-2">수강 중</Pill>}</span>
+            <span className="inline-flex items-center gap-2 text-[13px] text-muted-foreground tabular-nums">{tg && <b className="text-sm font-bold text-brand">{gpaText(tg.gpa)}</b>}<span>{sum(its)}학점</span><Caret className="group-data-[state=open]/term:rotate-90" /></span></CollapsibleTrigger>
           <CollapsibleContent className="border-t border-line-2">{its.map(course)}</CollapsibleContent>
           </Collapsible>
         </TermCard>; })}

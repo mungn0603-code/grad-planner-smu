@@ -111,7 +111,7 @@ function App() {
   return <>
     <nav className="sticky top-0 z-30 border-b border-line bg-white/95 backdrop-blur">
       <div className="mx-auto flex h-[52px] max-w-5xl items-center gap-6 px-4 md:h-(--nav) md:px-5">
-        <a className="flex items-center gap-2 text-brand" href="#/"><AppMark className="size-7 md:size-8" /><b className="text-base font-extrabold tracking-tight md:text-lg">학점플래너</b></a>
+        <a className="flex items-center gap-2 text-brand" href="#/"><AppMark className="size-7 md:size-8" /><b className="text-base font-bold tracking-tight md:text-lg">학점플래너</b></a>
         <ul className="ml-auto flex items-center gap-1 text-[15px]">
           {MENU.map(k => <li key={k} className="max-md:hidden"><a href={`#/${k}`} aria-current={k === page ? 'page' : undefined}
             className="rounded-lg px-3 py-2 text-foreground/80 transition hover:bg-brand-50 hover:text-brand aria-[current=page]:font-bold aria-[current=page]:text-brand">{PAGES[k]}</a></li>)}

@@ -89,12 +89,12 @@ export function PlanPage(props: PageProps) {
       <Box className={cn('grid gap-4 p-5 transition-opacity max-sm:p-4', stale)}>
         <div className="grid gap-0.5 rounded-xl bg-[linear-gradient(135deg,#0E207F_0%,#2A3FA8_100%)] px-6 py-5 text-white">
           <span className="text-sm font-semibold text-white/80">졸업까지</span>
-          <b className="text-[44px] leading-[1.1] font-extrabold tracking-[-0.04em] tabular-nums">{P.lb}<small className="ml-1 text-lg font-bold tracking-tight">학점</small></b>
+          <b className="text-[44px] leading-[1.1] font-bold tracking-[-0.04em] tabular-nums">{P.lb}<small className="ml-1 text-lg font-bold tracking-tight">학점</small></b>
           <span className="text-sm text-white/80">{terms.length}학기 동안 최대 {P.capacity}학점</span>
         </div>
         {P.unmet.length ? <ul className="grid gap-3">{P.unmet.map(u => { const r = after(u.program, u.id), need = r?.need ?? 0, pct = need ? Math.max(0, Math.min(100, (need - u.gap) / need * 100)) : 0;
           return <li key={u.program + u.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-3 gap-y-1.5 text-[15px]"><span className="font-semibold">{u.label ?? labels.get(u.id) ?? u.id}</span>
-            <span className="text-sm text-bad"><b className="font-extrabold tabular-nums">{+u.gap.toFixed(2)}</b>{r?.kind === 'credits' ? '학점' : r?.kind === 'courses' ? '과목' : ''} 부족</span>
+            <span className="text-sm text-bad"><b className="font-bold tabular-nums">{+u.gap.toFixed(2)}</b>{r?.kind === 'credits' ? '학점' : r?.kind === 'courses' ? '과목' : ''} 부족</span>
             {need > 0 && <Progress value={pct} aria-hidden="true" className="col-span-2 h-2" />}</li>; })}</ul>
           : <p className="flex items-center gap-2 font-semibold text-ok"><Check className="size-4" />추천대로 들으면 졸업 요건을 모두 채울 수 있어요.</p>}
       </Box>
@@ -103,7 +103,7 @@ export function PlanPage(props: PageProps) {
         <div className={cn('grid gap-4 transition-opacity md:grid-cols-2 md:gap-6', stale)}>{terms.map(t => { const rows = shown.filter(r => r.term === t), fx = fixed(t);
           const load = P.load[t] + rows.reduce((x, r) => x + r.cr - r.orig.cr, 0), lim = P.lim[t];
           return <TermCard key={t}>
-            <header className="grid grid-cols-[1fr_auto] items-baseline gap-x-3 gap-y-2.5 px-5 pt-[18px] pb-3.5 max-sm:px-4"><b className="text-[17px] font-extrabold">{termLabel(t)}</b>
+            <header className="grid grid-cols-[1fr_auto] items-baseline gap-x-3 gap-y-2.5 px-5 pt-[18px] pb-3.5 max-sm:px-4"><b className="text-[17px] font-bold">{termLabel(t)}</b>
               <span className="text-[13px] text-muted-foreground tabular-nums"><b className="text-[15px] font-bold text-brand">{load}</b> / {lim}학점</span>
               <Progress value={Math.min(100, lim ? load / lim * 100 : 0)} aria-hidden="true" className="col-span-2" /></header>
             {/* 담은 과목: 밀거나 눌러서 빼기·학기 바꾸기(같은 화면에서). 이번 학기 수강 중 과목은 샘물 기록이라 고치지 않는다 */}

@@ -39,8 +39,8 @@ export function MyPage(p: PageProps & AcctProps) {
   const tags = [profile && modeOf(profile, me), me.year && `${me.year}학번`, me.base?.GRDT_CMP_CDT != null && `졸업 ${me.base.GRDT_CMP_CDT}학점`, me.now ? `${me.now} 재학` : '졸업'].filter(Boolean);
   return <Page title="마이페이지" narrow>
     <Box>
-      <div className="flex items-center gap-4"><span className="grid size-14 shrink-0 place-items-center rounded-[18px] bg-[linear-gradient(135deg,#0E207F_0%,#2A3FA8_100%)] text-[17px] font-extrabold text-white" aria-hidden="true">{me.name ? me.name.slice(-2) : <UserRound className="size-6" />}</span>
-        <div className="flex min-w-0 flex-col"><b className="text-xl font-extrabold tracking-[-0.03em]">{me.name ?? '내 정보'}</b><span className="text-sm text-muted-foreground [overflow-wrap:anywhere]">{empty ? '아직 가져온 정보가 없어요.' : [me.sno, prog?.name].filter(Boolean).join(' · ')}</span></div></div>
+      <div className="flex items-center gap-4"><span className="grid size-14 shrink-0 place-items-center rounded-[18px] bg-[linear-gradient(135deg,#0E207F_0%,#2A3FA8_100%)] text-[17px] font-bold text-white" aria-hidden="true">{me.name ? me.name.slice(-2) : <UserRound className="size-6" />}</span>
+        <div className="flex min-w-0 flex-col"><b className="text-xl font-bold tracking-[-0.03em]">{me.name ?? '내 정보'}</b><span className="text-sm text-muted-foreground [overflow-wrap:anywhere]">{empty ? '아직 가져온 정보가 없어요.' : [me.sno, prog?.name].filter(Boolean).join(' · ')}</span></div></div>
       {empty ? <Button asChild size="lg" className="mt-5 w-full"><a href="#/join">샘물에서 가져오기</a></Button>
         : <ul className="mt-5 flex flex-wrap gap-1.5">{tags.map(t => <li key={String(t)} className="inline-flex h-7 items-center rounded-full bg-brand-50 px-3 text-[13px] font-semibold text-brand">{t}</li>)}</ul>}
     </Box>

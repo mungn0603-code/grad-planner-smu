@@ -58,7 +58,7 @@ export function JoinPage({ s, dispatch, univ, ctx, acct }: PageProps & { acct: A
   return <div className="px-4 py-5 md:py-10"><div className="mx-auto grid max-w-5xl items-start gap-6 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
     <div className="hidden md:sticky md:top-[calc(var(--nav)+24px)] md:block"><BrandPanel /></div>
     <div className="flex min-w-0 flex-col gap-4">
-    <header><h1 className="text-2xl font-extrabold tracking-[-0.03em] md:text-[28px]">샘물 가져오기</h1>
+    <header><h1 className="text-2xl font-bold tracking-[-0.03em] md:text-[28px]">샘물 가져오기</h1>
       <p className="mt-1 text-[15px] text-muted-foreground">샘물 학번과 비밀번호로 수강 기록을 한 번에 가져와요.</p></header>
     {/* 새 기기: 전에 로그인해서 저장했으면 샘물 비밀번호 없이 불러온다(ADR 0029) */}
     {acct === null && !got && <Box className="flex flex-wrap items-center gap-3 py-4 max-sm:py-4"><span className="min-w-[180px] flex-1 font-semibold">전에 저장한 적이 있다면<small className="block text-[13px] font-normal text-muted-foreground">로그인하면 바로 불러와요.</small></span><LoginButtons className="max-sm:w-full" /></Box>}

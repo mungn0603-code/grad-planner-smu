@@ -156,7 +156,7 @@ function breakdown(r: Result, items: Item[], es: Enrollment[], cats: string[] = 
 // 이수구분 하나에 타일 하나(교필 4 / 14학점), 끝에 합계 두 타일. 학기는 샘물 약칭이라 학부기초로 쓴다
 const catName = (c: string) => (c === '학기' ? '학부기초' : c);
 const Tile = ({ k, v, brand }: { k: string; v: ReactNode; brand?: boolean }) => <div className={cn('flex flex-col gap-0.5 rounded-xl px-3.5 py-3', brand ? 'bg-brand-50' : 'bg-slate-50')}>
-  <dt className={cn('text-[13px]', brand ? 'font-semibold text-brand' : 'text-muted-foreground')}>{k}</dt><dd className="text-[15px] tabular-nums [&_b]:text-lg [&_b]:font-extrabold">{v}</dd></div>;
+  <dt className={cn('text-[13px]', brand ? 'font-semibold text-brand' : 'text-muted-foreground')}>{k}</dt><dd className="text-[15px] tabular-nums [&_b]:text-lg [&_b]:font-bold">{v}</dd></div>;
 const GotLine = ({ g }: { g: Got }) => <dl className="mb-4 grid grid-cols-[repeat(auto-fill,minmax(128px,1fr))] gap-2">
   {g.rows.map(x => <Tile key={x.c} k={catName(x.c)} v={<><b>{x.n}</b>{x.need ? ` / ${x.need}` : ''}학점</>} />)}
   <Tile k="들은 학점" v={<><b>{g.have}</b> / {g.need}학점</>} />
@@ -229,12 +229,12 @@ export function Reqs({ props, a, profile, ctx, es, plan, calc }: { props: PagePr
       {total ? <>
         <div className="flex flex-wrap items-end justify-between gap-2">
           <div><span className="block text-sm font-semibold text-muted-foreground">졸업까지</span>
-            <div className="text-[32px] leading-tight font-extrabold tracking-[-0.035em] text-brand"><Count value={+Math.max(0, total.need - total.have).toFixed(1)} /><small className="ml-1 text-[17px] font-semibold tracking-normal text-foreground">학점 남음</small></div></div>
+            <div className="text-[32px] leading-tight font-bold tracking-[-0.035em] text-brand"><Count value={+Math.max(0, total.need - total.have).toFixed(1)} /><small className="ml-1 text-[17px] font-semibold tracking-normal text-foreground">학점 남음</small></div></div>
           <span className="text-[15px] font-semibold text-muted-foreground tabular-nums">{+total.have.toFixed(1)} / {total.need}학점</span>
         </div>
         <Progress value={pct} className="mt-3 h-3" />
         <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
-          <span className="flex flex-wrap gap-2">{groups.map(([l, cs, t]) => <Pill key={l} tone={t} className="h-[30px] px-3 text-sm">{l} <b className="font-extrabold">{cs.length}</b></Pill>)}</span>
+          <span className="flex flex-wrap gap-2">{groups.map(([l, cs, t]) => <Pill key={l} tone={t} className="h-[30px] px-3 text-sm">{l} <b className="font-bold">{cs.length}</b></Pill>)}</span>
           {calc && groups[0][1].length > 0 && <Button asChild size="lg" className="shadow-cta max-sm:w-full"><a href="#/plan">학점 플래너에서 채우기</a></Button>}</div>
       </> : <p className="text-muted-foreground">이 학번·학과는 아직 지원하지 않아요.</p>}
       {warns.length > 0 && <Fold className="mt-4" title={`샘물과 다른 학점 ${warns.length}개`}><ul className="list-disc pl-5 text-sm text-warn">{warns.map(w => <li key={w}>{w}</li>)}</ul></Fold>}
@@ -286,7 +286,7 @@ function ResultCard({ c, input, body }: { c: Card; input?: ReactNode; body?: Rea
     : <>{+r.have.toFixed(1)}<small className="text-[13px] font-medium text-muted-foreground"> / {r.need}{r.kind === 'all' ? '' : unitOf(r)}</small></>;
   return <FoldCard label={`${c.title} 펼치기`} head={<>
     <b className="[grid-area:t] text-base font-bold tracking-tight">{c.title}</b>
-    <span className="[grid-area:v] text-[17px] font-extrabold tabular-nums">{v}</span>
+    <span className="[grid-area:v] text-[17px] font-bold tabular-nums">{v}</span>
     {r.kind !== 'check' ? <Progress value={pct} className="[grid-area:b] h-1.5 self-center" /> : <span className="[grid-area:b]" />}
     <span className="[grid-area:s] justify-self-end">{r.kind === 'check' && r.ok === null ? <Pill tone="warn">펼쳐서 입력</Pill> : <Pill tone={toneOf(cls)}>{txt}</Pill>}</span></>}>
     {c.basis && <p className="mb-3 text-sm text-muted-foreground">{c.basis}</p>}{c.now && <GotLine g={c.now} />}

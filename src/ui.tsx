@@ -132,7 +132,7 @@ export function Fold({ title, className, children }: { title: ReactNode; classNa
 // 화면 틀: 큰 제목 + 한 줄 설명 + 본문
 export function Page({ title, sub, narrow, children }: { title: string; sub?: ReactNode; narrow?: boolean; children: ReactNode }) {
   return <div className={cn('mx-auto w-full px-4 pt-6 pb-16 md:px-5 md:pt-8', narrow ? 'max-w-2xl' : 'max-w-5xl')}>
-    <header className="mb-5 md:mb-6"><h1 className="text-2xl font-extrabold tracking-[-0.03em] md:text-[28px]">{title}</h1>
+    <header className="mb-5 md:mb-6"><h1 className="text-2xl font-bold tracking-[-0.03em] md:text-[28px]">{title}</h1>
       {sub && <p className="mt-1 text-[15px] text-muted-foreground">{sub}</p>}</header>
     {children}
   </div>;
