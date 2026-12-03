@@ -19,7 +19,7 @@ export { cn };
 
 // 흰 카드(16~20px 모서리, 옅은 그림자)
 export const Box = ({ className, ...p }: ComponentProps<'section'>) =>
-  <section className={cn('rounded-2xl border border-line bg-white p-6 shadow-card max-sm:p-5', className)} {...p} />;
+  <section className={cn('rounded-xl border border-line bg-white p-6 shadow-card max-sm:p-5', className)} {...p} />;
 // 카드 안 작은 제목
 export const BoxTitle = ({ className, ...p }: ComponentProps<'h2'>) =>
   <h2 className={cn('mb-4 flex flex-wrap items-baseline gap-2 text-[17px] font-bold tracking-tight', className)} {...p} />;
@@ -56,7 +56,7 @@ export const CR = {
 };
 // 학기 카드(머리 + 과목 줄)
 export const TermCard = ({ className, ...p }: ComponentProps<'section'>) =>
-  <section className={cn('overflow-hidden rounded-2xl border border-line bg-white shadow-card', className)} {...p} />;
+  <section className={cn('overflow-hidden rounded-xl border border-line bg-white shadow-card', className)} {...p} />;
 
 // 이름·값 두 칸 표(가져온 정보 확인·마이페이지 학적)
 export const InfoTable = ({ children, className }: { children: ReactNode; className?: string }) =>

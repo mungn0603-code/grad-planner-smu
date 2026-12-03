@@ -107,7 +107,7 @@ function App() {
 
   const props = { s, dispatch, univ, ctx, profile, a: auditOk, toast };
   // 위 알림 줄(오류·계정 기록·로그인 권유): 본문 폭에 맞춘 흰 카드
-  const notice = 'relative mx-auto mt-4 flex w-[calc(100%-2rem)] max-w-5xl flex-wrap items-center gap-3 rounded-2xl border border-line bg-white px-4 py-3 text-[15px] shadow-card';
+  const notice = 'relative mx-auto mt-4 flex w-[calc(100%-2rem)] max-w-5xl flex-wrap items-center gap-3 rounded-xl border border-line bg-white px-4 py-3 text-[15px] shadow-card';
   return <>
     <nav className="sticky top-0 z-30 border-b border-line bg-white/95">
       <div className="mx-auto flex h-[52px] max-w-5xl items-center gap-6 px-4 md:h-(--nav) md:px-5">

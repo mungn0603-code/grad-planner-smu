@@ -155,7 +155,7 @@ export function CompareBox({ s, univ }: PageProps & { univ: Univ }) {
       const r = audit(p, s.es.map((e, i) => moved[i] ? { ...e, category: moved[i] } : e), cx).programs[0].result, t = find(r, 'total'), m = find(r, 'major');
       return { id, left: t ? +Math.max(0, t.need - t.have).toFixed(1) : null, major: m ? `${+m.have.toFixed(1)} / ${m.need}` : '—', ok: r.ok };
     } catch { return { id, left: null, major: '—', ok: null }; } }), [cx, ids, s.es, s.me]); // eslint-disable-line
-  return <Collapsible className="group/cmp rounded-2xl border border-line bg-white shadow-card">
+  return <Collapsible className="group/cmp rounded-xl border border-line bg-white shadow-card">
     <CollapsibleTrigger className="flex w-full items-center gap-3 p-5 text-left max-sm:p-4"><span className="flex-1"><b className="block text-base font-bold">후보 전공 비교</b><small className="text-[13px] text-muted-foreground">세부전공을 아직 정하지 않았다면</small></span><Caret className="group-data-[state=open]/cmp:rotate-90" /></CollapsibleTrigger>
     <CollapsibleContent className="mx-5 border-t border-line-2 pb-5 max-sm:mx-4">
       <Opt label="후보 전공">

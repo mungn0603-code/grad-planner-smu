@@ -271,7 +271,7 @@ function recsFor(c: Card, plan: PlanMsg | null, swaps: Record<string, string>) {
 
 // 접는 카드: 머리(제목·값·막대·상태) + 펼친 본문. 열면 테두리와 그림자가 진해진다. 휴대폰은 제목·상태 한 줄, 값·막대 아래 줄
 function FoldCard({ head, label, tone, children }: { head: ReactNode; label: string; tone?: Tone; children: ReactNode }) {
-  return <Collapsible className={cn('group/rc rounded-2xl border border-line bg-white shadow-card transition-colors hover:border-slate-300 data-[state=open]:border-brand/30',
+  return <Collapsible className={cn('group/rc rounded-xl border border-line bg-white shadow-card transition-colors hover:border-slate-300 data-[state=open]:border-brand/30',
     tone === 'bad' && 'border-l-4 border-l-bad', tone === 'ok' && 'border-l-4 border-l-ok')}>
     <CollapsibleTrigger aria-label={label} className="grid w-full grid-cols-[minmax(0,1fr)_auto_16px] items-center gap-x-3 gap-y-2.5 p-5 text-left [grid-template-areas:'t_s_c'_'v_b_b'] lg:grid-cols-[minmax(0,1fr)_132px_110px_112px_16px] lg:gap-x-4 lg:[grid-template-areas:'t_v_b_s_c'] max-sm:px-4.5 max-sm:py-4">
       {head}<Caret className="[grid-area:c] group-data-[state=open]/rc:rotate-90" /></CollapsibleTrigger>

@@ -11,7 +11,7 @@ export const demo = (id: string) => { try { sessionStorage.setItem('demo', id); 
 export function BrandPanel({ full }: { full?: boolean }) {
   const feats: [ReactNode, string][] = [[<Calculator className="size-5" />, '졸업까지 남은 학점을 한눈에'], [<CalendarRange className="size-5" />, '남은 학기마다 들을 과목 추천']];
   // 바탕: 천안캠퍼스 사진 위에 남색 막(예전 시작 화면과 같은 농도, 아래 안내 글이 읽히게 아래로 갈수록 진하게). 사진은 public/campus.jpg(0032에서 유지 결정)
-  return <div className="relative flex flex-col overflow-hidden rounded-2xl bg-cover bg-[center_40%] p-5 text-white md:p-10"
+  return <div className="relative flex flex-col overflow-hidden rounded-xl bg-cover bg-[center_40%] p-5 text-white md:p-10"
     style={{ backgroundImage: 'linear-gradient(180deg, rgba(10,24,96,.42) 0%, rgba(10,24,96,.55) 50%, rgba(8,20,79,.88) 100%), url(campus.jpg)' }}>
     <a href="#/" className="hidden items-center gap-2 text-white md:flex"><AppMark className="size-8 rounded-[9px] ring-1 ring-white/25" /><b className="text-lg tracking-tight">학점플래너</b></a>
     <span className="inline-flex w-fit items-center rounded-full bg-white/12 px-3 py-1 text-xs font-semibold text-white/90 ring-1 ring-white/20 md:mt-12">
@@ -31,7 +31,7 @@ export function HomePage({ start }: { start: string }) {
   return <div className="flex min-h-[calc(100dvh-52px-58px)] items-center bg-page px-4 py-3 md:min-h-[calc(100dvh-var(--nav)-56px)] md:py-12">
     <div className="mx-auto grid w-full max-w-5xl gap-3 md:grid-cols-[1.1fr_1fr] md:gap-3 md:rounded-[28px] md:border md:border-line md:bg-white md:p-3 md:shadow-[0_24px_60px_rgba(14,32,127,0.10)]">
       <BrandPanel full />
-      <div className="flex flex-col justify-center rounded-2xl border border-line bg-white p-5 shadow-[0_2px_8px_rgba(0,0,0,0.03)] md:border-0 md:p-10 md:shadow-none">
+      <div className="flex flex-col justify-center rounded-xl border border-line bg-white p-5 shadow-[0_2px_8px_rgba(0,0,0,0.03)] md:border-0 md:p-10 md:shadow-none">
         <h2 className="text-[22px] font-bold tracking-[-0.03em] text-gray-900 md:text-[28px]">{back ? '다시 오셨네요' : '시작해 볼까요?'}</h2>
         <p className="mt-1 mb-4 text-[15px] md:mt-1.5 md:mb-6 text-slate-500">{back ? '저장된 기록으로 바로 이어서 볼 수 있어요.' : '샘물 학번과 비밀번호로 수강 기록을 가져와요.'}</p>
         <a href={start} className="group flex h-[52px] items-center justify-center gap-2 rounded-xl bg-brand text-base font-bold text-white shadow-[0_8px_20px_rgba(14,32,127,0.22)] transition hover:bg-brand-d active:scale-[.99]">
