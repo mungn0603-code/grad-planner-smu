@@ -226,6 +226,8 @@
 | 9 | 벡터 저장 위치 (2026-12-03) | **Supabase pgvector** (`chunks.embedding vector(1024)`). Cloudflare는 질문·문서를 벡터로 바꾸는 데만 쓴다(Workers AI bge-m3). Vectorize는 쓰지 않는다. 근거는 아래 |
 | 10 | Cloudflare bge-m3 재측정 (2026-12-03) | 생략(사용자 결정). 호출 확인만 함: 1024차원, pooling `cls`로 원본 bge-m3 dense와 같은 방식. 원본과 벡터 값이 같은지는 확인 안 함 |
 
+| 11 | 파서 (2026-12-03) | **현행 유지(pypdf + Tesseract), Docling 안 씀**. 검색 차이 없음(R@20 0.991 vs 1.000), 병합 칸 많은 졸업이수학점표에서 숫자를 틀리게 붙임(2026학번 31행 모두 한 칸 빠짐), 10개 문서에 23초 vs 17분. 근거: [파서 비교 보고서](../reports/parser-benchmark.md) |
+
 ### 9의 근거: pgvector vs Vectorize
 
 | 기준 | Supabase pgvector | Cloudflare Vectorize |

@@ -1,0 +1,1116 @@
+{
+ "pypdf": {
+  "chunks": 2107,
+  "all": {
+   "R@5": 0.944,
+   "R@20": 0.991,
+   "MRR@10": 0.851,
+   "n": 108
+  },
+  "touches_6pdf": {
+   "R@5": 0.925,
+   "R@20": 1.0,
+   "MRR@10": 0.852,
+   "n": 40
+  },
+  "per_query": [
+   {
+    "qid": 1,
+    "touches": false,
+    "rank": 2
+   },
+   {
+    "qid": 2,
+    "touches": true,
+    "rank": 1
+   },
+   {
+    "qid": 3,
+    "touches": true,
+    "rank": 1
+   },
+   {
+    "qid": 4,
+    "touches": true,
+    "rank": 1
+   },
+   {
+    "qid": 5,
+    "touches": true,
+    "rank": 1
+   },
+   {
+    "qid": 6,
+    "touches": true,
+    "rank": 1
+   },
+   {
+    "qid": 7,
+    "touches": true,
+    "rank": 7
+   },
+   {
+    "qid": 8,
+    "touches": true,
+    "rank": 1
+   },
+   {
+    "qid": 9,
+    "touches": false,
+    "rank": 1
+   },
+   {
+    "qid": 10,
+    "touches": false,
+    "rank": 1
+   },
+   {
+    "qid": 11,
+    "touches": true,
+    "rank": 1
+   },
+   {
+    "qid": 12,
+    "touches": true,
+    "rank": 1
+   },
+   {
+    "qid": 13,
+    "touches": false,
+    "rank": 1
+   },
+   {
+    "qid": 14,
+    "touches": true,
+    "rank": 5
+   },
+   {
+    "qid": 15,
+    "touches": true,
+    "rank": 1
+   },
+   {
+    "qid": 16,
+    "touches": true,
+    "rank": 1
+   },
+   {
+    "qid": 17,
+    "touches": true,
+    "rank": 1
+   },
+   {
+    "qid": 18,
+    "touches": true,
+    "rank": 1
+   },
+   {
+    "qid": 19,
+    "touches": true,
+    "rank": 1
+   },
+   {
+    "qid": 20,
+    "touches": false,
+    "rank": 21
+   },
+   {
+    "qid": 21,
+    "touches": false,
+    "rank": 2
+   },
+   {
+    "qid": 22,
+    "touches": true,
+    "rank": 2
+   },
+   {
+    "qid": 23,
+    "touches": true,
+    "rank": 1
+   },
+   {
+    "qid": 24,
+    "touches": true,
+    "rank": 2
+   },
+   {
+    "qid": 25,
+    "touches": true,
+    "rank": 1
+   },
+   {
+    "qid": 26,
+    "touches": true,
+    "rank": 1
+   },
+   {
+    "qid": 27,
+    "touches": true,
+    "rank": 1
+   },
+   {
+    "qid": 28,
+    "touches": true,
+    "rank": 2
+   },
+   {
+    "qid": 29,
+    "touches": false,
+    "rank": 1
+   },
+   {
+    "qid": 30,
+    "touches": true,
+    "rank": 1
+   },
+   {
+    "qid": 31,
+    "touches": true,
+    "rank": 1
+   },
+   {
+    "qid": 32,
+    "touches": true,
+    "rank": 9
+   },
+   {
+    "qid": 33,
+    "touches": false,
+    "rank": 1
+   },
+   {
+    "qid": 34,
+    "touches": false,
+    "rank": 1
+   },
+   {
+    "qid": 35,
+    "touches": false,
+    "rank": 1
+   },
+   {
+    "qid": 36,
+    "touches": true,
+    "rank": 9
+   },
+   {
+    "qid": 37,
+    "touches": true,
+    "rank": 1
+   },
+   {
+    "qid": 38,
+    "touches": true,
+    "rank": 1
+   },
+   {
+    "qid": 39,
+    "touches": true,
+    "rank": 1
+   },
+   {
+    "qid": 40,
+    "touches": true,
+    "rank": 1
+   },
+   {
+    "qid": 41,
+    "touches": false,
+    "rank": 1
+   },
+   {
+    "qid": 42,
+    "touches": false,
+    "rank": 1
+   },
+   {
+    "qid": 43,
+    "touches": true,
+    "rank": 2
+   },
+   {
+    "qid": 44,
+    "touches": true,
+    "rank": 1
+   },
+   {
+    "qid": 45,
+    "touches": false,
+    "rank": 2
+   },
+   {
+    "qid": 46,
+    "touches": true,
+    "rank": 2
+   },
+   {
+    "qid": 47,
+    "touches": true,
+    "rank": 1
+   },
+   {
+    "qid": 48,
+    "touches": true,
+    "rank": 1
+   },
+   {
+    "qid": 49,
+    "touches": true,
+    "rank": 1
+   },
+   {
+    "qid": 50,
+    "touches": false,
+    "rank": 1
+   },
+   {
+    "qid": 51,
+    "touches": false,
+    "rank": 1
+   },
+   {
+    "qid": 52,
+    "touches": false,
+    "rank": 13
+   },
+   {
+    "qid": 53,
+    "touches": false,
+    "rank": 4
+   },
+   {
+    "qid": 54,
+    "touches": true,
+    "rank": 1
+   },
+   {
+    "qid": 55,
+    "touches": false,
+    "rank": 1
+   },
+   {
+    "qid": 56,
+    "touches": true,
+    "rank": 1
+   },
+   {
+    "qid": 57,
+    "touches": false,
+    "rank": 1
+   },
+   {
+    "qid": 58,
+    "touches": false,
+    "rank": 1
+   },
+   {
+    "qid": 59,
+    "touches": false,
+    "rank": 1
+   },
+   {
+    "qid": 60,
+    "touches": false,
+    "rank": 1
+   },
+   {
+    "qid": 61,
+    "touches": false,
+    "rank": 1
+   },
+   {
+    "qid": 62,
+    "touches": false,
+    "rank": 2
+   },
+   {
+    "qid": 63,
+    "touches": false,
+    "rank": 4
+   },
+   {
+    "qid": 64,
+    "touches": false,
+    "rank": 1
+   },
+   {
+    "qid": 65,
+    "touches": false,
+    "rank": 1
+   },
+   {
+    "qid": 66,
+    "touches": false,
+    "rank": 1
+   },
+   {
+    "qid": 67,
+    "touches": false,
+    "rank": 2
+   },
+   {
+    "qid": 68,
+    "touches": false,
+    "rank": 1
+   },
+   {
+    "qid": 69,
+    "touches": false,
+    "rank": 1
+   },
+   {
+    "qid": 70,
+    "touches": false,
+    "rank": 4
+   },
+   {
+    "qid": 71,
+    "touches": false,
+    "rank": 1
+   },
+   {
+    "qid": 72,
+    "touches": false,
+    "rank": 1
+   },
+   {
+    "qid": 73,
+    "touches": false,
+    "rank": 1
+   },
+   {
+    "qid": 74,
+    "touches": false,
+    "rank": 1
+   },
+   {
+    "qid": 75,
+    "touches": false,
+    "rank": 1
+   },
+   {
+    "qid": 76,
+    "touches": false,
+    "rank": 7
+   },
+   {
+    "qid": 77,
+    "touches": false,
+    "rank": 1
+   },
+   {
+    "qid": 78,
+    "touches": false,
+    "rank": 1
+   },
+   {
+    "qid": 79,
+    "touches": false,
+    "rank": 1
+   },
+   {
+    "qid": 80,
+    "touches": false,
+    "rank": 1
+   },
+   {
+    "qid": 81,
+    "touches": true,
+    "rank": 1
+   },
+   {
+    "qid": 82,
+    "touches": true,
+    "rank": 1
+   },
+   {
+    "qid": 83,
+    "touches": false,
+    "rank": 3
+   },
+   {
+    "qid": 84,
+    "touches": false,
+    "rank": 2
+   },
+   {
+    "qid": 85,
+    "touches": false,
+    "rank": 1
+   },
+   {
+    "qid": 86,
+    "touches": false,
+    "rank": 4
+   },
+   {
+    "qid": 87,
+    "touches": false,
+    "rank": 1
+   },
+   {
+    "qid": 88,
+    "touches": false,
+    "rank": 1
+   },
+   {
+    "qid": 89,
+    "touches": false,
+    "rank": 1
+   },
+   {
+    "qid": 90,
+    "touches": false,
+    "rank": 1
+   },
+   {
+    "qid": 91,
+    "touches": false,
+    "rank": 3
+   },
+   {
+    "qid": 92,
+    "touches": false,
+    "rank": 1
+   },
+   {
+    "qid": 93,
+    "touches": false,
+    "rank": 1
+   },
+   {
+    "qid": 94,
+    "touches": false,
+    "rank": 1
+   },
+   {
+    "qid": 95,
+    "touches": false,
+    "rank": 1
+   },
+   {
+    "qid": 96,
+    "touches": false,
+    "rank": 1
+   },
+   {
+    "qid": 97,
+    "touches": false,
+    "rank": 1
+   },
+   {
+    "qid": 98,
+    "touches": false,
+    "rank": 1
+   },
+   {
+    "qid": 99,
+    "touches": false,
+    "rank": 1
+   },
+   {
+    "qid": 100,
+    "touches": false,
+    "rank": 1
+   },
+   {
+    "qid": 101,
+    "touches": false,
+    "rank": 1
+   },
+   {
+    "qid": 102,
+    "touches": false,
+    "rank": 1
+   },
+   {
+    "qid": 103,
+    "touches": false,
+    "rank": 1
+   },
+   {
+    "qid": 104,
+    "touches": false,
+    "rank": 1
+   },
+   {
+    "qid": 105,
+    "touches": false,
+    "rank": 1
+   },
+   {
+    "qid": 106,
+    "touches": false,
+    "rank": 1
+   },
+   {
+    "qid": 107,
+    "touches": false,
+    "rank": 1
+   },
+   {
+    "qid": 108,
+    "touches": false,
+    "rank": 1
+   }
+  ]
+ },
+ "docling": {
+  "chunks": 2138,
+  "all": {
+   "R@5": 0.944,
+   "R@20": 1.0,
+   "MRR@10": 0.849,
+   "n": 108
+  },
+  "touches_6pdf": {
+   "R@5": 0.925,
+   "R@20": 1.0,
+   "MRR@10": 0.85,
+   "n": 40
+  },
+  "per_query": [
+   {
+    "qid": 1,
+    "touches": false,
+    "rank": 2
+   },
+   {
+    "qid": 2,
+    "touches": true,
+    "rank": 1
+   },
+   {
+    "qid": 3,
+    "touches": true,
+    "rank": 1
+   },
+   {
+    "qid": 4,
+    "touches": true,
+    "rank": 2
+   },
+   {
+    "qid": 5,
+    "touches": true,
+    "rank": 1
+   },
+   {
+    "qid": 6,
+    "touches": true,
+    "rank": 1
+   },
+   {
+    "qid": 7,
+    "touches": true,
+    "rank": 6
+   },
+   {
+    "qid": 8,
+    "touches": true,
+    "rank": 1
+   },
+   {
+    "qid": 9,
+    "touches": false,
+    "rank": 1
+   },
+   {
+    "qid": 10,
+    "touches": false,
+    "rank": 1
+   },
+   {
+    "qid": 11,
+    "touches": true,
+    "rank": 1
+   },
+   {
+    "qid": 12,
+    "touches": true,
+    "rank": 1
+   },
+   {
+    "qid": 13,
+    "touches": false,
+    "rank": 1
+   },
+   {
+    "qid": 14,
+    "touches": true,
+    "rank": 5
+   },
+   {
+    "qid": 15,
+    "touches": true,
+    "rank": 1
+   },
+   {
+    "qid": 16,
+    "touches": true,
+    "rank": 1
+   },
+   {
+    "qid": 17,
+    "touches": true,
+    "rank": 1
+   },
+   {
+    "qid": 18,
+    "touches": true,
+    "rank": 1
+   },
+   {
+    "qid": 19,
+    "touches": true,
+    "rank": 1
+   },
+   {
+    "qid": 20,
+    "touches": false,
+    "rank": 20
+   },
+   {
+    "qid": 21,
+    "touches": false,
+    "rank": 1
+   },
+   {
+    "qid": 22,
+    "touches": true,
+    "rank": 1
+   },
+   {
+    "qid": 23,
+    "touches": true,
+    "rank": 1
+   },
+   {
+    "qid": 24,
+    "touches": true,
+    "rank": 2
+   },
+   {
+    "qid": 25,
+    "touches": true,
+    "rank": 1
+   },
+   {
+    "qid": 26,
+    "touches": true,
+    "rank": 1
+   },
+   {
+    "qid": 27,
+    "touches": true,
+    "rank": 1
+   },
+   {
+    "qid": 28,
+    "touches": true,
+    "rank": 1
+   },
+   {
+    "qid": 29,
+    "touches": false,
+    "rank": 1
+   },
+   {
+    "qid": 30,
+    "touches": true,
+    "rank": 1
+   },
+   {
+    "qid": 31,
+    "touches": true,
+    "rank": 1
+   },
+   {
+    "qid": 32,
+    "touches": true,
+    "rank": 8
+   },
+   {
+    "qid": 33,
+    "touches": false,
+    "rank": 1
+   },
+   {
+    "qid": 34,
+    "touches": false,
+    "rank": 1
+   },
+   {
+    "qid": 35,
+    "touches": false,
+    "rank": 1
+   },
+   {
+    "qid": 36,
+    "touches": true,
+    "rank": 18
+   },
+   {
+    "qid": 37,
+    "touches": true,
+    "rank": 1
+   },
+   {
+    "qid": 38,
+    "touches": true,
+    "rank": 1
+   },
+   {
+    "qid": 39,
+    "touches": true,
+    "rank": 1
+   },
+   {
+    "qid": 40,
+    "touches": true,
+    "rank": 1
+   },
+   {
+    "qid": 41,
+    "touches": false,
+    "rank": 1
+   },
+   {
+    "qid": 42,
+    "touches": false,
+    "rank": 1
+   },
+   {
+    "qid": 43,
+    "touches": true,
+    "rank": 1
+   },
+   {
+    "qid": 44,
+    "touches": true,
+    "rank": 1
+   },
+   {
+    "qid": 45,
+    "touches": false,
+    "rank": 2
+   },
+   {
+    "qid": 46,
+    "touches": true,
+    "rank": 2
+   },
+   {
+    "qid": 47,
+    "touches": true,
+    "rank": 1
+   },
+   {
+    "qid": 48,
+    "touches": true,
+    "rank": 1
+   },
+   {
+    "qid": 49,
+    "touches": true,
+    "rank": 2
+   },
+   {
+    "qid": 50,
+    "touches": false,
+    "rank": 1
+   },
+   {
+    "qid": 51,
+    "touches": false,
+    "rank": 1
+   },
+   {
+    "qid": 52,
+    "touches": false,
+    "rank": 13
+   },
+   {
+    "qid": 53,
+    "touches": false,
+    "rank": 3
+   },
+   {
+    "qid": 54,
+    "touches": true,
+    "rank": 1
+   },
+   {
+    "qid": 55,
+    "touches": false,
+    "rank": 1
+   },
+   {
+    "qid": 56,
+    "touches": true,
+    "rank": 1
+   },
+   {
+    "qid": 57,
+    "touches": false,
+    "rank": 1
+   },
+   {
+    "qid": 58,
+    "touches": false,
+    "rank": 1
+   },
+   {
+    "qid": 59,
+    "touches": false,
+    "rank": 1
+   },
+   {
+    "qid": 60,
+    "touches": false,
+    "rank": 1
+   },
+   {
+    "qid": 61,
+    "touches": false,
+    "rank": 1
+   },
+   {
+    "qid": 62,
+    "touches": false,
+    "rank": 2
+   },
+   {
+    "qid": 63,
+    "touches": false,
+    "rank": 4
+   },
+   {
+    "qid": 64,
+    "touches": false,
+    "rank": 1
+   },
+   {
+    "qid": 65,
+    "touches": false,
+    "rank": 1
+   },
+   {
+    "qid": 66,
+    "touches": false,
+    "rank": 1
+   },
+   {
+    "qid": 67,
+    "touches": false,
+    "rank": 2
+   },
+   {
+    "qid": 68,
+    "touches": false,
+    "rank": 1
+   },
+   {
+    "qid": 69,
+    "touches": false,
+    "rank": 1
+   },
+   {
+    "qid": 70,
+    "touches": false,
+    "rank": 4
+   },
+   {
+    "qid": 71,
+    "touches": false,
+    "rank": 2
+   },
+   {
+    "qid": 72,
+    "touches": false,
+    "rank": 1
+   },
+   {
+    "qid": 73,
+    "touches": false,
+    "rank": 1
+   },
+   {
+    "qid": 74,
+    "touches": false,
+    "rank": 1
+   },
+   {
+    "qid": 75,
+    "touches": false,
+    "rank": 1
+   },
+   {
+    "qid": 76,
+    "touches": false,
+    "rank": 7
+   },
+   {
+    "qid": 77,
+    "touches": false,
+    "rank": 1
+   },
+   {
+    "qid": 78,
+    "touches": false,
+    "rank": 1
+   },
+   {
+    "qid": 79,
+    "touches": false,
+    "rank": 1
+   },
+   {
+    "qid": 80,
+    "touches": false,
+    "rank": 1
+   },
+   {
+    "qid": 81,
+    "touches": true,
+    "rank": 2
+   },
+   {
+    "qid": 82,
+    "touches": true,
+    "rank": 1
+   },
+   {
+    "qid": 83,
+    "touches": false,
+    "rank": 3
+   },
+   {
+    "qid": 84,
+    "touches": false,
+    "rank": 3
+   },
+   {
+    "qid": 85,
+    "touches": false,
+    "rank": 1
+   },
+   {
+    "qid": 86,
+    "touches": false,
+    "rank": 4
+   },
+   {
+    "qid": 87,
+    "touches": false,
+    "rank": 1
+   },
+   {
+    "qid": 88,
+    "touches": false,
+    "rank": 1
+   },
+   {
+    "qid": 89,
+    "touches": false,
+    "rank": 1
+   },
+   {
+    "qid": 90,
+    "touches": false,
+    "rank": 1
+   },
+   {
+    "qid": 91,
+    "touches": false,
+    "rank": 3
+   },
+   {
+    "qid": 92,
+    "touches": false,
+    "rank": 1
+   },
+   {
+    "qid": 93,
+    "touches": false,
+    "rank": 1
+   },
+   {
+    "qid": 94,
+    "touches": false,
+    "rank": 1
+   },
+   {
+    "qid": 95,
+    "touches": false,
+    "rank": 1
+   },
+   {
+    "qid": 96,
+    "touches": false,
+    "rank": 1
+   },
+   {
+    "qid": 97,
+    "touches": false,
+    "rank": 1
+   },
+   {
+    "qid": 98,
+    "touches": false,
+    "rank": 1
+   },
+   {
+    "qid": 99,
+    "touches": false,
+    "rank": 1
+   },
+   {
+    "qid": 100,
+    "touches": false,
+    "rank": 1
+   },
+   {
+    "qid": 101,
+    "touches": false,
+    "rank": 1
+   },
+   {
+    "qid": 102,
+    "touches": false,
+    "rank": 1
+   },
+   {
+    "qid": 103,
+    "touches": false,
+    "rank": 1
+   },
+   {
+    "qid": 104,
+    "touches": false,
+    "rank": 1
+   },
+   {
+    "qid": 105,
+    "touches": false,
+    "rank": 1
+   },
+   {
+    "qid": 106,
+    "touches": false,
+    "rank": 1
+   },
+   {
+    "qid": 107,
+    "touches": false,
+    "rank": 1
+   },
+   {
+    "qid": 108,
+    "touches": false,
+    "rank": 1
+   }
+  ]
+ }
+}
