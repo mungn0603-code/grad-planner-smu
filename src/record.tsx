@@ -31,7 +31,7 @@ export function RecordPage(p: PageProps) {
   const { s, dispatch, a, toast, univ } = p;
   const [openI, setOpenI] = useState(-1), [adding, setAdding] = useState(false);
   const acts = <div className="flex flex-wrap gap-2 max-sm:w-full">
-    <Button asChild className="shadow-cta max-sm:flex-1"><a href="#/join"><Download className="size-4" />{s.es.length ? '샘물에서 다시 가져오기' : '샘물에서 가져오기'}</a></Button>
+    <Button asChild className="max-sm:flex-1"><a href="#/join"><Download className="size-4" />{s.es.length ? '샘물에서 다시 가져오기' : '샘물에서 가져오기'}</a></Button>
     <Button variant="outline" className="max-sm:flex-1" onClick={() => setAdding(true)}><Plus className="size-4" />과목 추가</Button></div>;
   const modal = <Modal open={adding} onClose={() => setAdding(false)} title="과목 추가"><AddCourse {...p} /></Modal>;
   if (!s.es.length) return <Page title="이수 현황" narrow><Empty>{acts}</Empty>{modal}</Page>;
@@ -82,7 +82,7 @@ export function RecordPage(p: PageProps) {
     <div className="mt-6 grid gap-5 md:grid-cols-[repeat(auto-fill,minmax(232px,1fr))] md:items-start md:gap-x-4 md:gap-y-6">{cols.map(c => <section className="flex min-w-0 flex-col gap-3" key={c.label + c.terms[0]} aria-label={c.label}>
       <h2 className="flex items-baseline gap-2 px-1 text-base font-bold tracking-tight">{c.label}<small className="text-[13px] font-medium text-muted-foreground">{[...new Set(c.terms.filter(Boolean).map(t => t.slice(0, 4)))].join('–')}</small></h2>
       {c.terms.map(t => { const its = a.items.filter(it => (it.term ?? '') === t), tg = a.gpa?.terms[t], cur = t === s.me.now;
-        return <TermCard key={t || 'none'} className={cn(cur && 'border-brand/35 shadow-lift')}>
+        return <TermCard key={t || 'none'} className={cn(cur && 'border-brand/35')}>
           <Collapsible defaultOpen={wide || cur || its.some(it => it.planned)} className="group/term">
           <CollapsibleTrigger className="flex w-full items-center justify-between gap-2 px-4 py-3.5 whitespace-nowrap hover:bg-slate-50">
             <span className="inline-flex items-center gap-1.5"><b className="text-[15px] font-bold">{termLabel(t || undefined)}</b>{cur && <Pill tone="warn" className="h-[22px] px-2">수강 중</Pill>}</span>

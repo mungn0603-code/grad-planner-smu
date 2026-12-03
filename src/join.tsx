@@ -118,7 +118,7 @@ function SmulLogin({ consent, onDone }: { consent: boolean; onDone: (x: Got) => 
     <Input className="h-12 bg-slate-50 focus-visible:bg-white" value={id} onChange={e => setId(e.target.value.trim())} inputMode="numeric" pattern="\d{9}|\d{4}" title="숫자 9자리" maxLength={9} autoComplete="username" placeholder="학번 (9자리)" aria-label="학번" required disabled={!consent} />
     <Input className="h-12 bg-slate-50 focus-visible:bg-white" type="password" value={pw} onChange={e => setPw(e.target.value)} maxLength={100} autoComplete="current-password" placeholder="샘물 비밀번호" aria-label="샘물 비밀번호" required disabled={!consent} />
     {err && <p className="text-sm text-warn" role="alert">{err}</p>}
-    <Button size="lg" className="w-full shadow-cta" disabled={!consent || busy} title={consent ? undefined : '먼저 동의해 주세요'}>{busy && <Loader2 className="size-4 animate-spin" />}로그인</Button>
+    <Button size="lg" className="w-full" disabled={!consent || busy} title={consent ? undefined : '먼저 동의해 주세요'}>{busy && <Loader2 className="size-4 animate-spin" />}로그인</Button>
   </form>;
 }
 
@@ -133,7 +133,7 @@ function Preview({ rows, terms, now, add, onDone, label, disabled }: { rows: str
     <DataTable head={['학기', '학수번호', '과목명', '학점', '이수구분', '성적']} className="max-h-[420px]">
       {out.slice(0, 200).map((e, i) => <tr key={i} className={!e.code && e.credits == null ? 'text-warn' : ''}><td>{termLabel(e.term)}</td><td>{e.code ?? '—'}</td><td className="!text-left">{e.name ?? '—'}</td><td>{e.credits ?? '—'}</td><td>{e.category ?? '—'}</td><td>{e.grade ?? '—'}</td></tr>)}
     </DataTable>
-    <div className="flex flex-wrap items-center gap-2"><Button size="lg" className="shadow-cta max-sm:flex-1" disabled={!out.length || disabled} onClick={() => { add(out); onDone(); }}>{label ?? `${out.length}과목 추가`}</Button>
+    <div className="flex flex-wrap items-center gap-2"><Button size="lg" className="max-sm:flex-1" disabled={!out.length || disabled} onClick={() => { add(out); onDone(); }}>{label ?? `${out.length}과목 추가`}</Button>
       <Button size="lg" variant="outline" onClick={onDone}>취소</Button>{disabled && <span className="text-sm text-warn">학과를 선택해 주세요</span>}</div>
   </div>;
 }
