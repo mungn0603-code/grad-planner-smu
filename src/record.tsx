@@ -76,7 +76,7 @@ export function RecordPage(p: PageProps) {
         <li key={t} className="flex flex-[1_0_40px] flex-col items-center gap-1.5">
           <b className="text-xs font-bold text-ink tabular-nums">{gpaText(g)}</b>
           <span className="flex h-[72px] w-full max-w-9 items-end overflow-hidden rounded-lg bg-[#F1F4F9]" aria-hidden="true">
-            <i className={cn('block w-full rounded-lg transition-[height] duration-700 ease-soft', k === trend.length - 1 ? 'bg-[linear-gradient(180deg,#5B74E8,#2A3FA8)]' : 'bg-[linear-gradient(180deg,#2A3FA8,#0E207F)]')} style={{ height: g / 4.5 * 100 + '%' }} /></span>
+            <i className={cn('block w-full rounded-lg', k === trend.length - 1 ? 'bg-[linear-gradient(180deg,#5B74E8,#2A3FA8)]' : 'bg-[linear-gradient(180deg,#2A3FA8,#0E207F)]')} style={{ height: g / 4.5 * 100 + '%' }} /></span>
           <small className="text-xs whitespace-nowrap text-muted-foreground">{termLabel(t).slice(2)}</small></li>)}</ol>}
     </Box>
     <div className="mt-6 grid gap-5 md:grid-cols-[repeat(auto-fill,minmax(232px,1fr))] md:items-start md:gap-x-4 md:gap-y-6">{cols.map(c => <section className="flex min-w-0 flex-col gap-3" key={c.label + c.terms[0]} aria-label={c.label}>
