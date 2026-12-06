@@ -102,13 +102,37 @@ export function PlanPage(props: PageProps) {
     </> : <>
     {univ && <RecSettings {...props} univ={univ} expect={res?.retake?.expect} />}
     {!ready ? <Loading /> : res?.error ? <Box className="border-l-4 border-l-bad">추천을 계산하지 못했어요. 새로고침해 주세요.</Box> : !P ? <Loading /> : <>
-      {/* 요약: 큰 숫자 하나(더 들을 학점)와, 추천대로 들어도 남는 요건마다 부족분 막대(레퍼런스 Monarch 예산 화면, 이슈 #91) */}
+      {/* 요약: 더 들을 학점 + 핵심 KPI(남은 학기·최대 수강 가능·여유 학점) + 수강 여력 미니 도넛, 아래는 부족 요건 막대 */}
       <Box className={cn('grid gap-4 p-5 transition-opacity max-sm:p-4', stale)}>
-        <div className="grid gap-0.5 rounded-xl bg-[linear-gradient(135deg,#0E207F_0%,#2A3FA8_100%)] px-6 py-5 text-white">
-          <span className="text-sm font-semibold text-white/80">졸업까지</span>
-          <b className="text-[44px] leading-[1.1] font-extrabold tracking-[-0.04em] tabular-nums">{P.lb}<small className="ml-1 text-lg font-bold tracking-tight">학점</small></b>
-          <span className="text-sm text-white/80">{terms.length}학기 동안 최대 {P.capacity}학점</span>
-        </div>
+        {(() => {
+          const slack = +(P.capacity - P.lb).toFixed(1), over = slack < 0;
+          const capPct = P.capacity > 0 ? Math.min(100, Math.round((P.lb / P.capacity) * 100)) : (P.lb > 0 ? 100 : 0);
+          const r = 38, c = 2 * Math.PI * r, arc = (capPct / 100) * c;
+          return <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl bg-[linear-gradient(135deg,#0E207F_0%,#2A3FA8_100%)] px-6 py-5 text-white max-sm:px-5">
+            <div className="flex min-w-0 flex-col gap-3.5">
+              <div className="grid gap-0.5">
+                <span className="text-sm font-semibold text-white/80">졸업까지 더 들을 학점</span>
+                <b className="text-[44px] leading-[1.08] font-extrabold tracking-[-0.04em] tabular-nums">{P.lb}<small className="ml-1 text-lg font-bold tracking-tight">학점</small></b>
+              </div>
+              <dl className="flex flex-wrap gap-x-6 gap-y-2 text-xs">
+                <div><dt className="text-white/75">남은 학기</dt><dd className="text-[15px] font-bold tabular-nums">{terms.length}학기</dd></div>
+                <div><dt className="text-white/75">최대 수강 가능</dt><dd className="text-[15px] font-bold tabular-nums">{P.capacity}학점</dd></div>
+                <div><dt className="text-white/75">{over ? '초과 필요' : '여유 학점'}</dt><dd className={cn('text-[15px] font-bold tabular-nums', over && 'text-[#FDE68A]')}>{Math.abs(slack)}학점</dd></div>
+              </dl>
+            </div>
+            {P.capacity > 0 && <div className="relative size-[96px] shrink-0">
+              <svg viewBox="0 0 96 96" className="size-full -rotate-90" role="img" aria-label={`최대 수강 가능 학점 대비 ${capPct}%`}>
+                <circle cx="48" cy="48" r={r} fill="none" stroke="rgba(255,255,255,0.2)" strokeWidth="10" />
+                {arc > 0 && <circle cx="48" cy="48" r={r} fill="none" stroke={over ? '#FCD34D' : '#FFFFFF'} strokeWidth="10" strokeLinecap="round"
+                  strokeDasharray={`${arc} ${c}`} className="transition-[stroke-dasharray] duration-700 ease-soft" />}
+              </svg>
+              <div className="absolute inset-0 flex flex-col items-center justify-center">
+                <span className="text-lg leading-tight font-extrabold tabular-nums">{capPct}%</span>
+                <span className="text-xs text-white/80">{P.lb === 0 ? '충족' : over ? '부족' : '여유'}</span>
+              </div>
+            </div>}
+          </div>;
+        })()}
         {P.unmet.length ? <ul className="grid gap-3">{P.unmet.map(u => { const r = after(u.program, u.id), need = r?.need ?? 0, pct = need ? Math.max(0, Math.min(100, (need - u.gap) / need * 100)) : 0;
           return <li key={u.program + u.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-3 gap-y-1.5 text-[15px]"><span className="font-semibold">{u.label ?? labels.get(u.id) ?? u.id}</span>
             <span className="text-sm text-bad"><b className="font-extrabold tabular-nums">{+u.gap.toFixed(2)}</b>{r?.kind === 'credits' ? '학점' : r?.kind === 'courses' ? '과목' : ''} 부족</span>
