@@ -84,3 +84,12 @@ test('초과 신청은 고른 정규학기마다(ADR 0045 결정 7). true는 바
   assert.deepEqual(plan(p, es, ctx, { overload: ['2026-1'] }).lim, { '2025-2': 19, '2026-1': 22, '2026-2': 19 });
   assert.deepEqual(plan(p, es, ctx, { overload: true }).lim, { '2025-2': 22, '2026-1': 19, '2026-2': 19 });
 });
+
+test('담은 재수강: 성적이 나오기 전에는 예전 성적이 평점에 남고, 추천에서 빠지며, 최종 평점에는 A로 들어간다', () => {
+  const es = [...four, { code: 'HBHA1011', term: '2025-2', planned: true }];
+  const r = planRetake(p, es, ctx, room({ '2025-2': 19 }));
+  assert.deepEqual(r!.held, [{ code: 'HBHA1011', cr: 3 }]);
+  assert.ok(!codes(r).includes('HBHA1011'));
+  assert.equal(r!.rows.length, 2);
+  assert.equal(r!.final[1], 4.125); // 담은 1과목 + 추천 2과목, 담은 과목 학점은 분모에 넣지 않는다
+});
