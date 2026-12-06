@@ -80,7 +80,8 @@ export interface Policy {
   termMin: number[];                  // 학년-학기 순번별 최소
   overload?: { max: number; prevMin: number; gpaMin: number };
   season: { max: number; offered: Filter };
-  retake: 'latest' | 'best';
+  // 재수강: keep 같은 과목 여러 기록 중 남길 것, maxGrade 재수강 최고 성적(gpa.scale 키), eligible 재수강할 수 있는 성적(gpa.scale 키)
+  retake: { keep: 'latest' | 'best'; maxGrade: string; eligible: string[] };
   edition: 'term' | 'catalog';        // 지난 과목 속성을 읽을 판: 수강한 해 / 요건 연도
   noPlan: Filter[];                   // 하나라도 맞으면 추천하지 않음(교직, 다른 학과 전용 교양)
   intlOnly: Filter[];                 // 유학생에게만 추천
