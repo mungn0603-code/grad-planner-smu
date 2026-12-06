@@ -79,6 +79,9 @@ export interface Policy {
   termMax: number;
   termMin: number[];                  // 학년-학기 순번별 최소
   overload?: { max: number; prevMin: number; gpaMin: number };
+  // 학점 이월: 신청 가능 학점(termMax, 초과 신청분 제외)보다 적게 들으면 남은 학점을 바로 다음 정규학기로 max까지 넘긴다.
+  // from: 이월받는 첫 학기, min[학기 순번-1]: 넘길 수 있는 직전 학기 최소 신청학점. 휴학 등으로 정규학기가 이어지지 않으면 없다
+  carry?: { max: number; from: Term; min: number[] };
   season: { max: number; offered: Filter };
   // 재수강: keep 같은 과목 여러 기록 중 남길 것, maxGrade 재수강 최고 성적(gpa.scale 키), eligible 재수강할 수 있는 성적(gpa.scale 키)
   retake: { keep: 'latest' | 'best'; maxGrade: string; eligible: string[] };

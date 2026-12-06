@@ -20,7 +20,8 @@ export interface Unmet { program: string; id: string; label?: string; gap: numbe
 export interface Exact { status: string; optimal: boolean; ms: number; slack: Record<string, number> } // slack: 요건 칸 id → 풀이기가 본 부족분
 export interface Alt { code: string; name: string; cr: number; cat?: string }
 export interface Plan { alts: Record<string, Alt[]>; rows: PlanRow[]; fut: Term[]; sea: Term[]; load: Record<Term, number>; lim: Record<Term, number>;
-  lb: number; capacity: number; unmet: Unmet[]; shortfall: number; after: Audit; repaired: number; strategy: 'milp' | 'greedy'; exact?: Exact }
+  lb: number; capacity: number; unmet: Unmet[]; shortfall: number; after: Audit; repaired: number; strategy: 'milp' | 'greedy'; exact?: Exact;
+  carry: { from: Term; to: Term; n: number }[] } // carry: 학점 이월(lim에 이미 더함)
 
 // ── 학기 계산 ──
 const nextReg = (t: Term) => { const [y, h] = t.split('-'); return h === '1' ? `${y}-2` : `${+y + 1}-1`; };
@@ -75,6 +76,13 @@ function prepare(p: Profile, es: Enrollment[], ctx: Ctx, opts: PlanOpts) {
   fut.forEach((t, i) => { lim[t] = policy.overload && over(t, i) ? policy.overload.max : policy.termMax; });
   sea.forEach(t => { lim[t] = policy.season.max; });
   for (const t of [...fut, ...sea]) baseLoad[t] = base.items.filter(it => !it.out && it.term === t).reduce((a, it) => a + it.cr, 0);
+  // 학점 이월(policy.carry): 바로 앞 정규학기에 남은 학점(termMax 기준, 초과 신청분 제외)을 max까지. 이월받는 학기가 from 이후이고 앞 학기 신청학점이 min 이상일 때.
+  // 이번 학기(p.now)에서 넘어오는 몫은 신청 학점이 정해져 있어 상수로 더한다. 남은 학기끼리의 이월은 정수계획이 같이 정한다(exact의 c·z 변수)
+  const C = policy.carry, cOk = (a: Term, b: Term) => !!C && ordOf.has(a) && nextReg(a) === b && termOrd(b) >= termOrd(C.from);
+  const carryOf = (a: Term, load: number) => (C && load >= (C.min[(ordOf.get(a) ?? 1) - 1] ?? 0) ? Math.min(C.max, Math.max(0, policy.termMax - load)) : 0);
+  const pairs = fut.slice(0, -1).map((t, i) => [t, fut[i + 1]] as [Term, Term]).filter(([a, b]) => cOk(a, b));
+  const carry0 = p.now && fut[0] && cOk(p.now, fut[0]) ? { from: p.now, to: fut[0], n: carryOf(p.now, base.items.filter(it => !it.out && it.term === p.now).reduce((a, it) => a + it.cr, 0)) } : null;
+  if (carry0?.n) lim[carry0.to] += carry0.n;
   const terms = [...fut, ...sea], order = (t: Term) => terms.indexOf(t);
   const minOf = (t: Term) => policy.termMin[(ordOf.get(t) ?? 1) - 1] ?? 0;
 
@@ -115,7 +123,7 @@ function prepare(p: Profile, es: Enrollment[], ctx: Ctx, opts: PlanOpts) {
   const fWeight = (f: { program: string; r: Result }) => (f.r.kind === 'all' ? UNIT.group : UNIT[f.r.kind as 'credits' | 'courses']) * imp(Math.max(0, ...leafIdx(f).map(i => L0[i].w)));
   const shortfall = (fs: ReturnType<typeof failing>) => fs.reduce((a, f) => a + Math.max(0, f.r.need - f.r.have) * fWeight(f), 0);
   const withRows = (rs: { code: string; term: Term }[]) => [...es, ...rs.map(r => asPlan(r.code, r.term))];
-  return { policy, progs, base, L0, fm, fut, sea, terms, order, lim, baseLoad, minOf, ordOf, nowOrd, cand, canIn, failing, leafIdx, fKey, shortfall, withRows };
+  return { policy, progs, base, L0, fm, fut, sea, terms, order, lim, baseLoad, minOf, ordOf, nowOrd, cand, canIn, failing, leafIdx, fKey, shortfall, withRows, pairs, carryOf, carry0 };
 }
 
 // 임의의 추천 행(예: 현재 앱 수뭉이 결과)을 같은 척도로 채점한다
@@ -171,8 +179,18 @@ export function plan(p: Profile, es: Enrollment[], ctx: Ctx, opts: PlanOpts = {}
       const dev = c.defOrd ? Math.abs((P.ordOf.get(t) ?? (P.ordOf.get(t.slice(0, 4) + (t.endsWith('S') ? '-1' : '-2')) ?? 0) + 0.5) - Math.max(c.defOrd, P.nowOrd + 1)) : 0;
       obj.push(`+ ${num(c.cr + (isSea(t) ? 0.0005 : 0) + 0.0001 * dev - (c.interest ? 0.0002 : 0) + 0.00001)} ${v}`); }); }); // ③ 추천 학점(0학점 과목도 아주 작은 비용)
     K.forEach((g, i) => { const vs = X.filter(x => x[0] === i).map(x => x[2]); if (vs.length > 1 || g.length > 1) cons.push(`once${i}: ${vs.join(' + ') || '0 zero'} <= ${g.length}`); });
+    // 학점 이월: 앞 학기 a의 남은 학점 c(0~max)를 뒤 학기 b 상한에 더한다. z = 앞 학기 신청학점이 최소 이상(이월 자격).
+    // 남은 학점 제약은 z = 1일 때만 묶는다(M: 초과 신청 학기는 termMax를 넘을 수 있다). c는 목적함수에 없어 ①~④ 우선순위는 그대로
+    const cIn = new Map<Term, string>(), Cp = P.policy.carry;
+    if (Cp) P.pairs.forEach(([a, b], k) => { const xa = X.filter(x => x[1] === a && K[x[0]][0].cr > 0).map(([i, , v]) => [K[i][0].cr, v] as [number, string]);
+      const c = `c${k}`, z = `z${k}`, M = 40, mn = Cp.min[(P.ordOf.get(a) ?? 1) - 1] ?? 0; cIn.set(b, c); bin.push(z); bnd.push(`0 <= ${c} <= ${Cp.max}`);
+      cons.push(`cr${k}: ${sum(xa)} + ${c} + ${M} ${z} <= ${num(P.policy.termMax - baseLoad[a] + M)}`);
+      cons.push(`ce${k}: ${c} - ${Cp.max} ${z} <= 0`);
+      cons.push(`cz${k}: ${sum(xa)} - ${num(mn)} ${z} >= ${num(-baseLoad[a])}`); });
     terms.forEach((t, k) => { const ts = X.filter(x => x[1] === t && K[x[0]][0].cr > 0).map(([i, , v]) => [K[i][0].cr, v] as [number, string]); if (!ts.length) return;
-      cons.push(`cap${k}: ${sum(ts)} <= ${num(Math.max(0, lim[t] - baseLoad[t]))}`);
+      // 이월분은 담아 둔 과목만으로 이미 상한을 채운 학기에는 더하지 않는다(그 학기는 추천을 더 넣지 않는다)
+      const cv = cIn.has(t) && baseLoad[t] < lim[t] ? ` - ${cIn.get(t)}` : '';
+      cons.push(`cap${k}: ${sum(ts)}${cv} <= ${num(Math.max(0, lim[t] - baseLoad[t]))}`);
       const mn = isSea(t) ? 0 : minOf(t) - baseLoad[t];
       if (mn > 0) { cons.push(`min${k}: ${sum(ts)} + m${k} >= ${num(mn)}`); obj.push(`+ 10 m${k}`); } });           // ② 학기 최소학점(약한 제약)
     const slackName = new Map<string, string>(), coef = (l: Leaf, c: Cand) => (l.kind === 'credits' ? c.cr : 1);
@@ -271,6 +289,9 @@ export function plan(p: Profile, es: Enrollment[], ctx: Ctx, opts: PlanOpts = {}
   const ex = exact(), g = ex ? null : greedy(), out = ex ? ex.out : g!.out;
   const after = audit(p, P.withRows(out), ctx), fails = P.failing(after);
   const load = { ...baseLoad }; out.forEach(r => { load[r.term] += r.cr; });
+  // 최종 신청학점으로 이월분을 다시 센다(정수계획은 이 값 안에서 뒤 학기를 채웠다. 탐욕은 이월 없이 채운다)
+  const limOut = { ...lim }, carry: Plan['carry'] = P.carry0?.n ? [P.carry0] : [];
+  for (const [a, b] of P.pairs) { const n = P.carryOf(a, load[a]); if (n > 0) { limOut[b] += n; carry.push({ from: a, to: b, n }); } }
   // 미충족 사유. reachable: 들을 수 있는 과목을 모두 들으면(학기 용량 무시, 개설 학기는 고려) 채워지는가. false면 데이터상 불가
   const avail = (i: number) => cand.filter(c => c.M[i] && terms.some(t => canIn(c, t) && c.cr <= lim[t])).reduce((a, c) => a + (L0[i].kind === 'credits' ? c.cr : 1), 0) >= L0[i].need - L0[i].have;
   const unmet: Unmet[] = fails.map(f => { const idx = P.leafIdx(f);
@@ -287,6 +308,6 @@ export function plan(p: Profile, es: Enrollment[], ctx: Ctx, opts: PlanOpts = {}
       && need.every(i => x.M[i]) && (need.length > 0 || x.major === c.major))
       .sort((a, b) => +b.interest - +a.interest || a.cr - b.cr || (a.defOrd ?? 99) - (b.defOrd ?? 99)).slice(0, 12);
     if (xs.length) alts[`${r.term}|${r.code}`] = xs.map(x => ({ code: x.row.c, name: x.it.name, cr: x.cr, ...(x.it.cat ? { cat: x.it.cat } : {}) })); }
-  return { alts, rows: out, fut, sea, load, lim, lb, capacity, unmet, shortfall: P.shortfall(fails), after, repaired: g?.repaired ?? 0,
+  return { alts, rows: out, fut, sea, load, lim: limOut, carry, lb, capacity, unmet, shortfall: P.shortfall(fails), after, repaired: g?.repaired ?? 0,
     strategy: ex ? 'milp' : 'greedy', ...(ex ? { exact: ex.info } : {}) };
 }
