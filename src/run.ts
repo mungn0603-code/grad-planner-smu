@@ -1,9 +1,10 @@
 // 추천(정수계획)을 Worker로 돌리고, 학생이 고른 바꾸기를 추천 행에 덮어쓴다
 import type { Audit } from '../engine/audit.ts';
 import type { Plan } from '../engine/plan.ts';
+import type { Retake } from '../engine/retake.ts';
 import type { PlanReq } from './plan.worker.ts';
 
-export type PlanMsg = { id: number; solver?: boolean; plan?: Omit<Plan, 'after'> & { after: Pick<Audit, 'programs' | 'warnings'> }; error?: string };
+export type PlanMsg = { id: number; solver?: boolean; plan?: Omit<Plan, 'after'> & { after: Pick<Audit, 'programs' | 'warnings'> }; retake?: Retake; error?: string };
 let worker: Worker | null = null, seq = 0;
 export function runPlan(req: Omit<PlanReq, 'id'>): Promise<PlanMsg> {
   worker ??= new Worker(new URL('./plan.worker.ts', import.meta.url), { type: 'module' });
