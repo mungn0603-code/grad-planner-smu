@@ -19,7 +19,7 @@
   - 학칙 확인 결과와 엔진·화면이 학칙과 다른 곳: [reports/retake-gpa-rules.md](../reports/retake-gpa-rules.md)
   - 재수강 추천 설계: [ADR 0045](../decisions/0045-retake-recommendation.md)
 - ADR 0044는 `design/unslop`의 보류 기록을 `dev`로 옮겼다(화면 코드는 병합하지 않음).
-- 운영: 실사용자 250명 이상 방문, 실제 학생 계정으로 샘물 가져오기 확인(사용자 확인 2026-12-07, [ADR 0027](../decisions/0027-release-same-project.md)).
+- 운영: 실사용자 350명 이상 방문, 실제 학생 계정으로 샘물 가져오기 확인(사용자 확인 2026-12-07, [ADR 0027](../decisions/0027-release-same-project.md)).
 - 학칙 원문은 `data/smu-cheonan/rules-docs`(2026-12-01 수집)에 있다. 보고서의 조항 번호로 찾으면 된다.
 - 남은 일은 '5. 나중에'의 재수강 묶음 측정과 폐지 과목 대체표다.
 

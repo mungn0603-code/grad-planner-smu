@@ -288,7 +288,7 @@
 
 **진행 (2026-11-08):** P0~P7·배포(v1.0.0) 완료. 배포 뒤 피드백으로 전공제도 '종류'에 심화전공 추가(#37). 다음은 P8.
 
-**진행 (2026-12-07):** P0~P9 완료. 이후 화면 리디자인([0038](decisions/0038-ui-redesign-tailwind.md)~[0043](decisions/0043-requirement-sort.md)), 평점 절사·재수강 규정·재수강 추천([0045](decisions/0045-retake-recommendation.md))·학점 이월제(PR #135~#152)를 넣어 `v1.10.1`까지 운영에 반영했다. 실사용자 250명 이상 방문, 실제 학생 계정으로 운영 샘물 가져오기 확인([0027](decisions/0027-release-same-project.md)).
+**진행 (2026-12-07):** P0~P9 완료. 이후 화면 리디자인([0038](decisions/0038-ui-redesign-tailwind.md)~[0043](decisions/0043-requirement-sort.md)), 평점 절사·재수강 규정·재수강 추천([0045](decisions/0045-retake-recommendation.md))·학점 이월제(PR #135~#152)를 넣어 `v1.10.1`까지 운영에 반영했다. 실사용자 350명 이상 방문, 실제 학생 계정으로 운영 샘물 가져오기 확인([0027](decisions/0027-release-same-project.md)).
 
 > 파트 경계는 테스트가 무엇에 기대는지로 나눴다. 판정 테스트는 천안 데이터가 있어야 돌고(P2), V4·V7은 추천 엔진(P4)을 쓴다. V2(다른 대학 골든)는 범위 밖이라 옮기지 않는다(P3).
 
