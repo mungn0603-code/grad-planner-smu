@@ -8,7 +8,7 @@ import { withBase } from './student.ts';
 export { termOrd, gpaText };
 export type Prog = Profile['programs'][number];
 export type Major = { kind: string; name: string };
-type Retake = { code: string; year: string; sem: string; prev: string };
+type RetakeDue = { code: string; year: string; sem: string; prev: string };
 
 // ext: 다전공(제2·3전공·연계·융합·자기설계)·부전공 프로그램. 샘물 학적 또는 직접 고른 값. 학생별 기준(vars)은 toProfile이 base로 채운다(ADR 0025)
 // exempt: 전공제도 이수 제외(공학인증·체육특기자 등, 샘물에 없어 직접 표시). own: 자기설계융합전공 이수계획표 과목
@@ -17,15 +17,17 @@ type Retake = { code: string; year: string; sem: string; prev: string };
 export interface Me {
   univ: string; program: string; year: number; ext: Prog[]; exempt?: true; own?: Row[];
   admission: Profile['admission']; student: Profile['student']; now: string; leaves: string[]; tracks: string[]; checks: Profile['checks'];
-  name?: string; sno?: string; entr?: string; majors?: Major[]; done?: string[]; cmp?: Record<string, number>; base?: Record<string, number>; retake?: Retake[];
+  name?: string; sno?: string; entr?: string; majors?: Major[]; done?: string[]; cmp?: Record<string, number>; base?: Record<string, number>; retake?: RetakeDue[];
 }
 // consent: 샘물 가져오기 동의 시각(ISO), swaps: 학점 플래너 바꾸기('학기|추천 학수번호' → 고른 학수번호), whatif: 전공제도 계획
-export interface State { me: Me; es: Enrollment[]; season: boolean; overload: boolean; consent?: string; swaps?: Record<string, string>; whatif?: WhatIf }
+// overload: 초과 신청할 학기 목록(true는 예전 저장값 '다음 학기만'). retake: 재수강 추천 켜기·목표 평점·예상 평균(비우면 엔진 기본값, ADR 0045)
+export interface State { me: Me; es: Enrollment[]; season: boolean; overload: boolean | string[]; consent?: string; swaps?: Record<string, string>; whatif?: WhatIf; retake?: Retake }
+export type Retake = { on: boolean; target?: number; expect?: number };
 // 전공제도 계획: 다전공·부전공 목록과 마이크로전공(고른 순서 = 1MD~3MD). 저장된 학적·기록은 바꾸지 않는다
 export type WhatIf = { ext: Prog[]; mds: string[] };
 export type Action =
   | { t: 'me'; v: Partial<Me> } | { t: 'add'; es: Enrollment[] } | { t: 'del'; i: number } | { t: 'edit'; i: number; v: Partial<Enrollment> }
-  | { t: 'opt'; v: Partial<Pick<State, 'season' | 'overload' | 'consent' | 'swaps' | 'whatif'>> } | { t: 'load'; s: State } | { t: 'clear' };
+  | { t: 'opt'; v: Partial<Pick<State, 'season' | 'overload' | 'consent' | 'swaps' | 'whatif' | 'retake'>> } | { t: 'load'; s: State } | { t: 'clear' };
 export interface PageProps { s: State; dispatch: Dispatch<Action>; univ: Univ | null; ctx: Ctx | null; profile: Profile | null; a: Audit | null; toast: (m: string) => void }
 
 export const nowTerm = () => { const d = new Date(), y = d.getFullYear(), m = d.getMonth() + 1; return m >= 3 && m <= 8 ? `${y}-1` : m >= 9 ? `${y}-2` : `${y - 1}-2`; };

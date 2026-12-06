@@ -78,3 +78,9 @@ test('9. 재수강 추천을 돌려도 졸업 계획 결과는 그대로', () =>
   assert.equal(JSON.stringify({ rows: pl.rows, load: pl.load, lim: pl.lim, fut: pl.fut, sea: pl.sea }), snap);
   assert.deepEqual(JSON.stringify(plan(p, es, ctx, { season: true }).rows), JSON.stringify(pl.rows));
 });
+
+test('초과 신청은 고른 정규학기마다(ADR 0045 결정 7). true는 바로 다음 학기만', () => {
+  const es = [e('HBHA4373', '2023-1', 'A+')];
+  assert.deepEqual(plan(p, es, ctx, { overload: ['2026-1'] }).lim, { '2025-2': 19, '2026-1': 22, '2026-2': 19 });
+  assert.deepEqual(plan(p, es, ctx, { overload: true }).lim, { '2025-2': 22, '2026-1': 19, '2026-2': 19 });
+});
