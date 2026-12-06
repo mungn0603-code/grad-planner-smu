@@ -157,8 +157,17 @@ npm run build       # 배포용 빌드(dist/)
 | 이름 | 필수 | 뜻 |
 |---|---|---|
 | `SUPABASE_URL` | 예 | Supabase 프로젝트 URL |
+| `SUPABASE_ANON_KEY` | 챗봇 관리 | 관리자 API에서 사용자 JWT 기반 3단계 RLS를 적용할 때 쓰는 공개 키 |
 | `SUPABASE_SERVICE_ROLE_KEY` | 예 | Supabase 비밀 키(service role). 서버 함수에서만 씁니다 |
 | `SMUL_KEY_SECRET` | 예 | 학번·IP를 HMAC으로 가리는 임의의 긴 문자열 |
+| `CF_ACCOUNT_ID` | 챗봇 | Cloudflare Workers AI 계정 ID (`@cf/baai/bge-m3` 임베딩) |
+| `CF_API_TOKEN` | 챗봇 | Cloudflare Workers AI 추론 전용 토큰 |
+| `GEMINI_API_KEY` | 챗봇(1차) | Gemini API 키 (실시간 답변 및 문서 인덱싱 추출, 기본 `gemini-2.5-flash-lite`) |
+| `GEMINI_MODELS` | 아니요 | 쉼표 구분 Gemini 모델 폴백 목록 (미지정 시 `gemini-2.5-flash-lite,gemini-2.5-flash`) |
+| `OPENROUTER_API_KEY` | 챗봇(대체) | OpenRouter API 키 (`GEMINI_API_KEY` 미사용 시 대체 호출) |
+| `OPENROUTER_MODELS` | 아니요 | 쉼표 구분 OpenRouter 모델 폴백 목록 |
+| `LLM_PROVIDER` | 아니요 | `gemini` 또는 `openrouter` 명시 지정 (미지정 시 `GEMINI_API_KEY` 우선) |
+| `GITHUB_ACTIONS_TOKEN` | 챗봇 관리 | 관리자 화면에서 PDF OCR·주간 자동 수집 워크플로 실행용 PAT(`actions:write`) |
 | `SMUL_TEST` | 아니요 | 테스트 아이디(시연·심사용). `{"<4자리 아이디>": {"pw", "id"(표시 학번), "rows", "student", …}}` 꼴로, 샘물 가져오기 응답에서 이름을 바꾸고 이수 현황만 담습니다. 개발 서버는 `private/test-accounts.json`을 읽습니다 |
 | `VITE_REPORT_URL` | 아니요 | 졸업요건 오류 신고를 받을 주소. 없으면 신고 문구를 클립보드에 복사합니다 |
 
