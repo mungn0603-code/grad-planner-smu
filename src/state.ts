@@ -1,11 +1,11 @@
 // 화면 공용 상태(useReducer + 기기 저장)와 학생 정보 → 엔진 입력(Profile). 화면 파일은 이 타입과 함수만 나눠 쓴다.
 import type { Dispatch } from 'react';
-import { termOrd, withOf, type Audit, type Ctx } from '../engine/audit.ts';
+import { termOrd, gpaText, withOf, type Audit, type Ctx } from '../engine/audit.ts';
 import type { Enrollment, Profile, Row, Univ } from '../engine/types.ts';
 import { UNIVS, tracksOf } from './data.ts';
 import { withBase } from './student.ts';
 
-export { termOrd };
+export { termOrd, gpaText };
 export type Prog = Profile['programs'][number];
 export type Major = { kind: string; name: string };
 type Retake = { code: string; year: string; sem: string; prev: string };
@@ -34,7 +34,6 @@ export const termLabel = (t?: string) => (!t ? '미정' : t.endsWith('-S') ? `${
 export const termOptions = (year: number, reg = false) => { const o: string[] = []; for (let y = year; y < year + 8; y++) o.push(...(reg ? [`${y}-1`, `${y}-2`] : [`${y}-1`, `${y}-S`, `${y}-2`, `${y}-W`])); return o; };
 export const isPlanned = (term: string | undefined, now: string) => !term || !now || termOrd(term) >= termOrd(now);
 export const norm = (s: string) => s.replace(/\s/g, '');
-export const gpaText = (g: number) => g.toFixed(2);
 
 // 이수구분마다 색 하나(이슈 #91): 주전공은 전선·전심·전필(학부기초 포함), 교양은 교필·교선, 일선. 다전공·부전공·마이크로·교직은 태그로 묶는다.
 // 앞 숫자(1전선의 1)는 빼고 본다. 표에 없는 이수구분은 회색
