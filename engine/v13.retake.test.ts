@@ -13,13 +13,13 @@ const p: Profile = { univ: 'smu-cheonan', catalogYear: 2023, admission: 'freshma
 // 남은 학기와 학기별 자리(상한 − 졸업 계획이 쓴 학점)
 const room = (r: Record<string, number>, sea: string[] = []) => ({ rows: [], fut: Object.keys(r).filter(t => !sea.includes(t)), sea, load: {}, lim: r });
 const e = (code: string, term: string, grade: string, credits = 3): Enrollment => ({ code, term, grade, credits });
-// 2학기 개설 전공: HBHA1011·HBHA1021·HBHA2192·HBHA3011, 1학기 개설 전공: HBHA4373, 교양: HBLA5001
+// 2학기 개설 전공: HBHA1011·HBHA1021·HBHA2192·HBHA3011·HBHA4382(2학점), 1학기 개설 전공: HBHA4373, 교양: HBLA5001
 const codes = (r: ReturnType<typeof planRetake>) => r!.rows.map(x => x.code);
 
-test('1. 자리 4학점에 3학점 C와 4학점 C → 4학점 C(이득 8). 탐욕(작은 학점 우선)이면 틀리는 경우', () => {
-  const r = planRetake(p, [e('HBHA1011', '2023-2', 'C0'), e('HBHA3011', '2024-2', 'C0', 4)], ctx, room({ '2025-2': 4 }));
+test('1. 자리 3학점에 2학점 C와 3학점 C → 3학점 C(이득 6). 탐욕(작은 학점 우선)이면 2학점 C(이득 4)로 틀리는 경우', () => {
+  const r = planRetake(p, [e('HBHA4382', '2023-2', 'C0', 2), e('HBHA3011', '2024-2', 'C0')], ctx, room({ '2025-2': 3 }));
   assert.deepEqual(codes(r), ['HBHA3011']);
-  assert.equal(r!.gain, 8);
+  assert.equal(r!.gain, 6);
 });
 
 test('2. A+·A·P뿐이면 추천 없음', () => {
@@ -51,6 +51,16 @@ test('6. 최신 교육과정에 학수번호가 없는 과목 → 대체 확인 
   const r = planRetake(g, [e('HBEC0012', '2023-1', 'C0')], ctx, room({ '2025-2': 19, '2026-1': 19 }));
   assert.deepEqual(r!.rows, []);
   assert.deepEqual(r!.skipped.map(s => [s.code, s.why]), [['HBEC0012', 'gone']]);
+});
+
+test('6-1. 학수번호가 바뀐 과목(대응표 변경) → 지금 과목으로 추천, 학점이 줄면 분모도 준다', () => {
+  // 그린화학공학 2022 미적분학 HBMA1016(3학점) → 지금 HBEC0034(2학점)
+  const g: Profile = { ...p, catalogYear: 2022, programs: [{ id: 'green', role: 'primary' }] };
+  const r = planRetake(g, [e('HBMA1016', '2022-2', 'D0'), e('HBEC0010', '2023-1', 'A+')], ctx, room({ '2025-2': 19, '2026-1': 19 }), { expect: 4 });
+  assert.deepEqual(r!.rows.map(x => [x.code, x.cr, x.dcr]), [['HBEC0034', 2, -1]]);
+  assert.equal(r!.gain, 2 * 4 - 3 * 1);
+  assert.equal(r!.final[1], (1 * 3 + 4.5 * 3 + 5) / 5);
+  assert.deepEqual(r!.skipped, []);
 });
 
 // 7·8: 현재 평점 (4.5 + 2 × 3) ÷ 4 = 2.625(12학점), C 하나 재수강마다 이득 6 → 평점 +0.5
