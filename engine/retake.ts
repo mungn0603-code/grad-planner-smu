@@ -32,13 +32,11 @@ export function planRetake(p: Profile, es: Enrollment[], ctx: Ctx, plan: Pick<Pl
   const held = a.items.filter(it => !it.planned && it.cr > 0 && pt(it) != null && (it.out === 'retake' || it.out === 'fail') && !rep(it) && later(it));
   const heldGain = held.reduce((s, it) => s + it.cr * Math.max(0, top - pt(it)), 0);
   const attempt = (o: Item) => held.some(h => termOrd(o.term) > termOrd(h.term) && [...o.ids].some(c => h.ids.has(c)));
-  // 지금 신청할 과목: 내 교육과정 최신 판에서 같은 학수번호나 대응 과목(학교 대응표, it.ids), 없으면 다른 학과 교육과정 최신 판의 같은 학수번호
+  // 지금 신청할 과목: 내 교육과정 최신 판에서 같은 학수번호나 대응 과목(학교 대응표, it.ids)
   // ponytail: 이름만 같은 다른 학수번호는 찾지 않는다. 학교는 같은 학수번호·대응 과목만 재수강으로 본다(이슈 #142)
-  const lastOf = (cs: Iterable<{ editions: Record<string, Row[]> }>) => { const m = new Map<string, Row>();
-    for (const c of cs) { const eds = Object.keys(c.editions).sort(); for (const r of c.editions[eds[eds.length - 1]] ?? []) if (!m.has(r.c)) m.set(r.c, r); } return m; };
-  const latest = lastOf(catalogsOf(p, ctx)); let others: Map<string, Row> | undefined;
-  const nowRow = (it: Item) => (it.code && latest.get(it.code)) || [...it.ids].map(c => latest.get(c)).find(Boolean)
-    || (it.code ? (others ??= lastOf(Object.values(ctx.catalogs))).get(it.code) : undefined);
+  const latest = new Map<string, Row>();
+  for (const c of catalogsOf(p, ctx)) { const eds = Object.keys(c.editions).sort(); for (const r of c.editions[eds[eds.length - 1]]) if (!latest.has(r.c)) latest.set(r.c, r); }
+  const nowRow = (it: Item) => [...it.ids].map(c => latest.get(c)).find(Boolean);
   // 남은 자리. 학점 이월분은 재수강에 쓰지 않는다: 이월받은 학기는 이월 없는 상한까지만, 졸업 계획이 이월을 쓴 학기의 앞 학기는 그만큼 남겨 둔다(앞 학기에 더 넣으면 이월이 줄어든다)
   const cin = (t: Term) => plan.carry?.find(c => c.to === t)?.n ?? 0, own = (t: Term) => (plan.lim[t] ?? 0) - cin(t), ld = (t: Term) => plan.load[t] ?? 0;
   const keep = (t: Term) => { const c = plan.carry?.find(x => x.from === t); return c ? Math.max(0, ld(c.to) - own(c.to)) : 0; };
