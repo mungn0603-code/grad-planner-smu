@@ -131,7 +131,7 @@ export function PlanPage(props: PageProps) {
           const rr = R?.rows.filter(x => x.term === t) ?? [], load = P.load[t] + rows.reduce((x, r) => x + r.cr - r.orig.cr, 0) + rr.reduce((x, r) => x + r.cr, 0), lim = P.lim[t];
           return <TermCard key={t}>
             <header className="grid grid-cols-[1fr_auto] items-baseline gap-x-3 gap-y-2.5 px-5 pt-[18px] pb-3.5 max-sm:px-4"><b className="text-[17px] font-extrabold">{termLabel(t)}</b>
-              <span className="text-[13px] text-muted-foreground tabular-nums"><b className="text-[15px] font-bold text-brand">{load}</b> / {lim}학점</span>
+              <span className="text-[13px] text-muted-foreground tabular-nums"><b className="text-[15px] font-bold text-brand">{load}</b> / {lim}학점{P.carry?.some(c => c.to === t) && ` (이월 ${P.carry.find(c => c.to === t)!.n} 포함)`}</span>
               <Progress value={Math.min(100, lim ? load / lim * 100 : 0)} aria-hidden="true" className="col-span-2" />
               {ov && P.fut.includes(t) && <label className="col-span-2 inline-flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-muted-foreground"><Switch on={overOn(t)} set={v => setOver(t, v)} label={`${termLabel(t)} 초과 신청`} />초과 신청
                 {overOn(t) && <span>· 직전 학기 {ov.prevMin}학점 이상, 평점 {ov.gpaMin.toFixed(1)} 이상일 때만 가능해요</span>}</label>}</header>
