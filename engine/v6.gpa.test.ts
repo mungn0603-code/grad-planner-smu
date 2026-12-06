@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';
 import { loadUniv, ROOT } from './load.node.ts';
-import { audit, find } from './audit.ts';
+import { audit, find, gpaText } from './audit.ts';
 import type { Profile } from './types.ts';
 
 const ctx = loadUniv(path.join(ROOT, 'data', 'smu-cheonan'));
@@ -32,4 +32,23 @@ test('재수강하지 않은 F는 평점에 남고, 성적이 없으면 직접 �
   const b = audit(p, [{ code: 'HBHA4373', term: '2023-1', grade: 'P', credits: 3 }], ctx);
   assert.equal(b.gpa, undefined);
   assert.equal(find(b.programs[0].result, 'gpa')?.have, 4.5);
+});
+
+test('평점 표시는 소수 둘째 자리 아래를 절사한다(학사에 관한 규정 제27조 ②)', () => {
+  assert.equal(gpaText(10.1 / 3), '3.36'); // 3.3666…: 반올림이면 3.37
+  assert.equal(gpaText(3.995), '3.99'); // 반올림이면 4.00
+  assert.equal(gpaText(3.9999999999999996), '4.00'); // 4.0의 부동소수 오차
+  assert.equal(gpaText((10.5 + 6 + 12) / 9), '3.16'); // 3.1666…
+  assert.equal(gpaText(4.5), '4.50');
+  assert.equal(gpaText(0), '0.00');
+});
+
+test('계획·수강 중인 재수강은 성적이 나올 때까지 예전 성적을 평점에 남긴다', () => {
+  const a = audit(p, [
+    { code: 'HBHA4373', term: '2023-1', grade: 'A+', credits: 3 },
+    { code: 'HBHA1011', term: '2023-2', grade: 'C0', credits: 3 },
+    { code: 'HBHA1011', term: '2025-2', credits: 3, planned: true },
+  ], ctx);
+  assert.equal(a.gpa?.gpa, (4.5 + 2) / 2);
+  assert.equal(a.items[1].out, 'retake'); // 학점은 두 번 세지 않는다
 });

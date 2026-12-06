@@ -97,7 +97,7 @@ export function resolve(p: Profile, es: Enrollment[], ctx: Ctx): { items: Item[]
   const groups = new Map<string, Item[]>();
   for (const it of items) if (!it.out && it.code && it.cat0 && it.ed) { const k = canon(index(it.cat0, univ), it.ed, it.code); (groups.get(k) || groups.set(k, []).get(k)!).push(it); }
   for (const g of groups.values()) if (g.length > 1) {
-    g.sort((a, b) => termOrd(b.term) - termOrd(a.term)); // ponytail: 'best'(성적 우선)는 성적 척도가 대학마다 달라 아직 latest와 같게 처리
+    g.sort((a, b) => termOrd(b.term) - termOrd(a.term)); // ponytail: policy.retake.keep 'best'(성적 우선)는 아직 latest와 같게 처리
     g.slice(1).forEach(it => { it.out = 'retake'; });
   }
   // 중복: 옛 판 과목이 대응하는 현재 판 과목을 또 들었으면 현재 판 쪽을 셈에서 뺀다(분리·통합 과목)
@@ -200,15 +200,24 @@ function disjointMax(rs: Result[], cap: number): number {
   go(0, new Set(), 0); return best;
 }
 
-// 평점평균: 척도에 있는 성적(P·NP 등은 빼고)을 학점으로 가중 평균한다. 계획 과목·재수강 이전 기록·중복은 빼고,
-// F는 나중에 같은 과목을 다시 들었으면 뺀다. 학기 평점은 그 학기 성적표 그대로(재수강 여부와 상관없이) 계산한다
+// 재수강으로 지워진 기록인가: 같은 과목(같은 학수번호·대응 과목)을 나중에 다시 들어 성적이 나왔으면 지워진다.
+// 다시 듣는 중이거나 계획만 한 재수강은 아직 성적이 없으므로 학교 성적표처럼 예전 성적이 평점에 남는다
+export const replaced = (items: Item[], es: Enrollment[]) => (it: Item) =>
+  items.some(o => o !== it && !o.planned && !!es[o.i]?.grade && termOrd(o.term) > termOrd(it.term) && [...o.ids].some(c => it.ids.has(c)));
+
+// 평점평균: 척도에 있는 성적(P·NP 등은 빼고)을 학점으로 가중 평균한다. 계획 과목·중복은 빼고,
+// 재수강 이전 기록과 F는 나중에 다시 들어 성적이 나왔으면 뺀다(replaced). 학기 평점은 그 학기 성적표 그대로(재수강 여부와 상관없이) 계산한다
 // ponytail: 재수강 F 처리와 P/NP 제외는 학칙 원문 미확인(ADR 0014). 학교 기준이 다르면 여기만 고친다
+
+// 평점 표시: 소수 둘째 자리 아래는 절사(학사에 관한 규정 제27조 ②, ADR 0014). 1e-9는 4.0이 3.9999…로 계산될 때 3.99가 되지 않게 하는 여유값
+// ponytail: 절사는 상명대 학칙 고정. 다른 대학이 오면 policy.gpa로 옮긴다
+export const gpaText = (g: number) => (Math.floor(g * 100 + 1e-9) / 100).toFixed(2);
 export function gpa(items: Item[], es: Enrollment[], scale: Record<string, number>): Gpa | undefined {
   const pt = (it: Item) => { const g = es[it.i]?.grade?.trim().toUpperCase(); return g != null && g in scale && !it.planned && it.cr > 0 ? scale[g] : undefined; };
-  const later = (it: Item) => items.some(o => !o.out && o !== it && termOrd(o.term) > termOrd(it.term) && [...o.ids].some(c => it.ids.has(c)));
+  const rep = replaced(items, es);
   const avg = (xs: Item[]) => { const cr = xs.reduce((a, it) => a + it.cr, 0); return { gpa: cr ? xs.reduce((a, it) => a + pt(it)! * it.cr, 0) / cr : 0, cr }; };
   const graded = items.filter(it => pt(it) != null);
-  const all = graded.filter(it => !it.out || (it.out === 'fail' && !later(it)));
+  const all = graded.filter(it => !it.out || ((it.out === 'fail' || it.out === 'retake') && !rep(it)));
   if (!all.length) return;
   const terms: Gpa['terms'] = {};
   for (const t of new Set(graded.map(it => it.term ?? ''))) terms[t] = avg(graded.filter(it => (it.term ?? '') === t));

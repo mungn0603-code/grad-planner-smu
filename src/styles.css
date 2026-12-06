@@ -87,6 +87,7 @@
   --color-cat-md: #3A7AB8; --color-cat-md-bg: #EEF6FE;
   --color-cat-tc: #4E555C; --color-cat-tc-bg: #EEF0F2;
   --color-cat-etc: #333B3D; --color-cat-etc-bg: #F0F1F3;
+  --color-retake: #6D28D9; --color-retake-bg: #F5F3FF; /* 재수강 추천 과목(학점 플래너, ADR 0045) */
   --shadow-card: 0 2px 8px rgba(0, 0, 0, 0.03);
   --shadow-lift: 0 8px 24px rgba(14, 32, 127, 0.08);
   --shadow-cta: 0 6px 16px rgba(14, 32, 127, 0.18);

@@ -27765,6 +27765,11 @@
    9,
    6
   ],
+  "carry": {
+   "max": 2,
+   "from": "2027-1",
+   "min": [12, 12, 12, 12, 12, 12, 9, 9]
+  },
   "overload": {
    "max": 22,
    "prevMin": 17,
@@ -27778,7 +27783,11 @@
     ]
    }
   },
-  "retake": "latest",
+  "retake": {
+   "keep": "latest",
+   "maxGrade": "A",
+   "eligible": ["B+", "B0", "B", "C+", "C0", "C", "D+", "D0", "D", "F"]
+  },
   "edition": "term",
   "transferUnknown": [
    "gearea"
