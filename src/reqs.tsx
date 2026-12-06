@@ -282,7 +282,7 @@ function FoldCard({ head, label, tone, children }: { head: ReactNode; label: str
 // 요건 한 장. 닫힌 채로 시작하고, 펼치면 인정 기준과 입력 칸(평점·인증)이나 요건 트리·들어간 과목·채울 추천 과목이 나온다
 function ResultCard({ c, input, body }: { c: Card; input?: ReactNode; body?: ReactNode }) {
   const r = c.rs[0].r, [cls, txt] = status(r), pct = r.need > 0 ? Math.min(100, (r.have / r.need) * 100) : 100;
-  const v = r.kind === 'check' ? (r.ok === null ? '미입력' : r.need === 1 ? (r.ok ? '인증 완료' : '미인증') : Number.isInteger(r.have) ? String(r.have) : r.have.toFixed(2))
+  const v = r.kind === 'check' ? (r.ok === null ? '미입력' : r.need === 1 ? (r.ok ? '인증 완료' : '미인증') : Number.isInteger(r.have) ? String(r.have) : gpaText(r.have))
     : <>{+r.have.toFixed(1)}<small className="text-[13px] font-medium text-muted-foreground"> / {r.need}{r.kind === 'all' ? '' : unitOf(r)}</small></>;
   return <FoldCard label={`${c.title} 펼치기`} head={<>
     <b className="[grid-area:t] text-base font-bold tracking-tight">{c.title}</b>
