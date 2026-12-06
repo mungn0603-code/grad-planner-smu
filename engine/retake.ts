@@ -3,7 +3,7 @@
 // 최대 모드: 이득 합 최대(같으면 재수강 학점 적게). 목표 모드: 예상 최종 평점 ≥ 목표에서 재수강 학점 최소(못 넘으면 최대 모드 + met: false)
 // 풀이기가 없으면 null(탐욕 대체는 만들지 않는다, ADR 0045 대안 A·B)
 import type { Profile, Enrollment, Row, Term } from './types.ts';
-import { audit, catalogsOf, match, termOrd, type Ctx, type Item } from './audit.ts';
+import { audit, catalogsOf, match, replaced, termOrd, type Ctx, type Item } from './audit.ts';
 import { solver, type Plan } from './plan.ts';
 
 export interface RetakeOpts { target?: number; expect?: number } // expect: 앞으로 들을 과목의 예상 평균(없으면 최근 두 정규 학기 평균)
@@ -11,6 +11,7 @@ export interface RetakeRow { term: Term; code: string; name: string; cr: number;
 export interface RetakeSkip { code: string; name: string; grade: string; why: 'gone' | 'noTerm' } // gone: 최신 교육과정에 학수번호 없음, noTerm: 남은 학기에 열리지 않음
 export interface Retake {
   rows: RetakeRow[]; skipped: RetakeSkip[]; gain: number; expect: number;
+  held: { code: string; cr: number }[]; // 이미 담았거나 듣는 중인 재수강(예전 성적이 아직 평점에 있음). 최종 평점에 A로 넣는다
   final: [number, number, number]; // 예상 최종 평점: 예상 평균 −0.3, 그대로, +0.3일 때
   target?: number; met?: boolean;
 }
@@ -26,6 +27,11 @@ export function planRetake(p: Profile, es: Enrollment[], ctx: Ctx, plan: Pick<Pl
   const top = scale[policy.retake.maxGrade], ok = new Set(policy.retake.eligible);
   const grade = (it: Item) => es[it.i]?.grade?.trim().toUpperCase() ?? '';
   const later = (it: Item) => a.items.some(o => !o.out && o !== it && termOrd(o.term) > termOrd(it.term) && [...o.ids].some(c => it.ids.has(c)));
+  const rep = replaced(a.items, es), pt = (it: Item) => scale[grade(it)];
+  // 이미 다시 듣는(담은·수강 중) 재수강: 예전 기록이 평점에 남아 있고 나중 시도는 성적이 없다. 이득은 추천과 같이 최고 성적으로 보고, 나중 시도 학점은 분모에 넣지 않는다
+  const held = a.items.filter(it => !it.planned && it.cr > 0 && pt(it) != null && (it.out === 'retake' || it.out === 'fail') && !rep(it) && later(it));
+  const heldGain = held.reduce((s, it) => s + it.cr * Math.max(0, top - pt(it)), 0);
+  const attempt = (o: Item) => held.some(h => termOrd(o.term) > termOrd(h.term) && [...o.ids].some(c => h.ids.has(c)));
   const latest = new Map<string, Row>();
   for (const c of catalogsOf(p, ctx)) { const eds = Object.keys(c.editions).sort(); for (const r of c.editions[eds[eds.length - 1]]) if (!latest.has(r.c)) latest.set(r.c, r); }
   const terms = [...plan.fut, ...plan.sea], room = (t: Term) => Math.max(0, (plan.lim[t] ?? 0) - (plan.load[t] ?? 0));
@@ -50,12 +56,12 @@ export function planRetake(p: Profile, es: Enrollment[], ctx: Ctx, plan: Pick<Pl
 
   // 예상 최종 평점 = (현재 평점 × 현재 학점 + 예상 평균 × 앞으로 들을 학점 + 이득 합) ÷ (현재 학점 + 앞으로 들을 학점). 재수강은 분모를 늘리지 않는다
   // ponytail: 앞으로 들을 학점 = 성적 없는 수강 중·계획 기록 + 졸업 계획 추천 학점. P/NP 과목도 들어간다(대개 1~2학점이라 오차 작음)
-  const fut = a.items.filter(it => !it.out && it.cr > 0 && !grade(it)).reduce((s, it) => s + it.cr, 0) + plan.rows.reduce((s, r) => s + r.cr, 0);
+  const fut = a.items.filter(it => !it.out && it.cr > 0 && !grade(it) && !attempt(it)).reduce((s, it) => s + it.cr, 0) + plan.rows.reduce((s, r) => s + r.cr, 0);
   const regs = Object.keys(G.terms).filter(t => /-[12]$/.test(t)).sort((x, y) => termOrd(x) - termOrd(y)).slice(-2).map(t => G.terms[t]);
   const regCr = regs.reduce((s, x) => s + x.cr, 0);
   const expect = opts.expect ?? (regCr ? regs.reduce((s, x) => s + x.gpa * x.cr, 0) / regCr : G.gpa);
   const max = Math.max(...Object.values(scale));
-  const final = (e: number, gain: number) => Math.min(max, Math.max(0, (G.gpa * G.cr + e * fut + gain) / (G.cr + fut)));
+  const final = (e: number, gain: number) => Math.min(max, Math.max(0, (G.gpa * G.cr + e * fut + heldGain + gain) / (G.cr + fut)));
 
   // 정수계획: x[후보, 학기] ∈ {0,1}. 학기마다 남은 자리, 과목당 한 번
   const X: [number, Term, string][] = [];
@@ -78,7 +84,7 @@ export function planRetake(p: Profile, es: Enrollment[], ctx: Ctx, plan: Pick<Pl
   let target: number | undefined, met: boolean | undefined, pick: number[] | null = null;
   if (opts.target != null) {
     target = opts.target;
-    const need = target * (G.cr + fut) - G.gpa * G.cr - expect * fut; // 목표를 넘는 데 필요한 이득 합
+    const need = target * (G.cr + fut) - G.gpa * G.cr - heldGain - expect * fut; // 목표를 넘는 데 필요한 이득 합
     pick = need <= 1e-9 ? X.map(() => 0) : solve('target', need);
     met = !!pick;
   }
@@ -87,6 +93,6 @@ export function planRetake(p: Profile, es: Enrollment[], ctx: Ctx, plan: Pick<Pl
     return { term: t, code: c.it.code ?? '', name: c.it.name, cr: c.it.cr, grade: c.g, gain: c.gain }; })
     .sort((x, y) => terms.indexOf(x.term) - terms.indexOf(y.term) || y.gain - x.gain);
   const gain = rows.reduce((s, r) => s + r.gain, 0);
-  return { rows, skipped, gain, expect, final: [final(expect - 0.3, gain), final(expect, gain), final(expect + 0.3, gain)],
+  return { rows, skipped, gain, expect, held: held.map(it => ({ code: it.code ?? '', cr: it.cr })), final: [final(expect - 0.3, gain), final(expect, gain), final(expect + 0.3, gain)],
     ...(target != null ? { target, met } : {}) };
 }

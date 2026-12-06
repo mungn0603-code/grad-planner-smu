@@ -42,3 +42,13 @@ test('평점 표시는 소수 둘째 자리 아래를 절사한다(학사에 관
   assert.equal(gpaText(4.5), '4.50');
   assert.equal(gpaText(0), '0.00');
 });
+
+test('계획·수강 중인 재수강은 성적이 나올 때까지 예전 성적을 평점에 남긴다', () => {
+  const a = audit(p, [
+    { code: 'HBHA4373', term: '2023-1', grade: 'A+', credits: 3 },
+    { code: 'HBHA1011', term: '2023-2', grade: 'C0', credits: 3 },
+    { code: 'HBHA1011', term: '2025-2', credits: 3, planned: true },
+  ], ctx);
+  assert.equal(a.gpa?.gpa, (4.5 + 2) / 2);
+  assert.equal(a.items[1].out, 'retake'); // 학점은 두 번 세지 않는다
+});
