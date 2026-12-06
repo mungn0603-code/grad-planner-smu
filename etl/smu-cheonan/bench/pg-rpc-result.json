@@ -1,0 +1,113 @@
+{
+  "rls_test_notices": [
+    "ALL 10 RLS + CURATED + LOG_SCOPE + SOFT_BOOST + RPC ASSERTIONS PASSED"
+  ],
+  "ingest_sec": 31.03,
+  "total_db_mb": 61.52,
+  "table_sizes": [
+    {
+      "table": "chatbot_chunk_terms",
+      "total_mb": 42.88,
+      "table_mb": 21.76,
+      "index_mb": 21.09
+    },
+    {
+      "table": "chatbot_chunks",
+      "total_mb": 14.34,
+      "table_mb": 2.97,
+      "index_mb": 0.19
+    },
+    {
+      "table": "chatbot_documents",
+      "total_mb": 1.91,
+      "table_mb": 0.62,
+      "index_mb": 0.16
+    },
+    {
+      "table": "chatbot_graph_edges",
+      "total_mb": 1.73,
+      "table_mb": 0.61,
+      "index_mb": 1.09
+    },
+    {
+      "table": "chatbot_graph_nodes",
+      "total_mb": 0.53,
+      "table_mb": 0.2,
+      "index_mb": 0.15
+    },
+    {
+      "table": "chatbot_logs",
+      "total_mb": 0.05,
+      "table_mb": 0.01,
+      "index_mb": 0.03
+    },
+    {
+      "table": "chatbot_curated_answers",
+      "total_mb": 0.05,
+      "table_mb": 0.01,
+      "index_mb": 0.02
+    },
+    {
+      "table": "chatbot_admin_roles",
+      "total_mb": 0.03,
+      "table_mb": 0.01,
+      "index_mb": 0.02
+    }
+  ],
+  "main_108": {
+    "hybrid_rpc": {
+      "n": 108,
+      "R@1": 0.7685,
+      "R@5": 0.9722,
+      "R@20": 1.0,
+      "MRR@10": 0.8585,
+      "latency_ms": {
+        "mean": 69.5,
+        "p50": 69.0,
+        "p95": 82.3,
+        "max": 90.2
+      }
+    },
+    "ontology_rpc": {
+      "n": 108,
+      "R@1": 0.7778,
+      "R@5": 0.9815,
+      "R@20": 1.0,
+      "MRR@10": 0.8641,
+      "latency_ms": {
+        "mean": 68.7,
+        "p50": 69.2,
+        "p95": 78.8,
+        "max": 83.2
+      }
+    }
+  },
+  "relation_10": {
+    "hybrid_rpc": {
+      "n": 10,
+      "R@1": 0.6,
+      "R@5": 1.0,
+      "R@20": 1.0,
+      "MRR@10": 0.7833,
+      "latency_ms": {
+        "mean": 73.0,
+        "p50": 72.9,
+        "p95": 82.4,
+        "max": 82.6
+      }
+    },
+    "ontology_rpc": {
+      "n": 10,
+      "R@1": 0.7,
+      "R@5": 1.0,
+      "R@20": 1.0,
+      "MRR@10": 0.8333,
+      "latency_ms": {
+        "mean": 72.3,
+        "p50": 72.9,
+        "p95": 76.8,
+        "max": 77.0
+      }
+    }
+  }
+}
