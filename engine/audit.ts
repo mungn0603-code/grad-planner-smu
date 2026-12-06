@@ -97,7 +97,7 @@ export function resolve(p: Profile, es: Enrollment[], ctx: Ctx): { items: Item[]
   const groups = new Map<string, Item[]>();
   for (const it of items) if (!it.out && it.code && it.cat0 && it.ed) { const k = canon(index(it.cat0, univ), it.ed, it.code); (groups.get(k) || groups.set(k, []).get(k)!).push(it); }
   for (const g of groups.values()) if (g.length > 1) {
-    g.sort((a, b) => termOrd(b.term) - termOrd(a.term)); // ponytail: 'best'(성적 우선)는 성적 척도가 대학마다 달라 아직 latest와 같게 처리
+    g.sort((a, b) => termOrd(b.term) - termOrd(a.term)); // ponytail: policy.retake.keep 'best'(성적 우선)는 아직 latest와 같게 처리
     g.slice(1).forEach(it => { it.out = 'retake'; });
   }
   // 중복: 옛 판 과목이 대응하는 현재 판 과목을 또 들었으면 현재 판 쪽을 셈에서 뺀다(분리·통합 과목)

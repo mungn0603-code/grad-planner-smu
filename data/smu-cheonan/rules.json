@@ -27778,7 +27778,11 @@
     ]
    }
   },
-  "retake": "latest",
+  "retake": {
+   "keep": "latest",
+   "maxGrade": "A",
+   "eligible": ["B+", "B0", "B", "C+", "C0", "C", "D+", "D0", "D", "F"]
+  },
   "edition": "term",
   "transferUnknown": [
    "gearea"
