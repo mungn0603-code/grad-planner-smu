@@ -11,6 +11,7 @@ import { nameKey } from './data.ts';
 // 못 불러오면 탐욕으로 대체
 let highs = (globalThis as any).process?.versions?.node ? await loadHighs().catch(() => null) : null;
 export async function initHighs(settings?: Parameters<typeof loadHighs>[0]) { highs = await loadHighs(settings).catch(() => null); return !!highs; }
+export const solver = () => highs; // 재수강 추천(retake.ts)이 같은 풀이기를 쓴다
 
 export interface PlanOpts { tracks?: string[]; season?: boolean; overload?: boolean; exact?: boolean; timeLimit?: number }
 export interface PlanRow { term: Term; code: string; name: string; cr: number; why: string[]; keys?: string[]; cat?: string } // keys: 채우는 요건 칸 '프로그램.id'(why는 id만), cat: 들을 때의 이수구분(다전공 과목은 그 종류의 이수구분)
