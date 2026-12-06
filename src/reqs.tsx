@@ -180,6 +180,50 @@ export function ResultPage(props: PageProps) {
   return <Page title="학점 계산기" sub={sub}><Reqs props={props} a={a} profile={profile} ctx={ctx!} es={s.es} plan={plan} calc /></Page>;
 }
 
+// 끝 모서리만 살짝 둥글린 도넛 조각 경로(반원 round와 직각 butt의 절충). 12시 방향(-π/2)에서 시계 방향
+function arcPath(cx: number, cy: number, rIn: number, rOut: number, a0: number, a1: number, cr = 3) {
+  const sweep = a1 - a0;
+  if (sweep <= 0.002) return '';
+  const pt = (r: number, a: number) => `${(cx + r * Math.cos(a)).toFixed(2)} ${(cy + r * Math.sin(a)).toFixed(2)}`;
+  if (sweep >= Math.PI * 2 - 0.002) { // 100% 꽉 찬 링
+    const m = a0 + Math.PI;
+    return `M ${pt(rOut, a0)} A ${rOut} ${rOut} 0 1 1 ${pt(rOut, m)} A ${rOut} ${rOut} 0 1 1 ${pt(rOut, a0)} Z `
+      + `M ${pt(rIn, a0)} A ${rIn} ${rIn} 0 1 0 ${pt(rIn, m)} A ${rIn} ${rIn} 0 1 0 ${pt(rIn, a0)} Z`;
+  }
+  const c = Math.min(cr, (rOut - rIn) / 2, (sweep * rIn) / 2.5), ao = c / rOut, ai = c / rIn;
+  const lo = (a1 - ao) - (a0 + ao) > Math.PI ? 1 : 0, li = (a1 - ai) - (a0 + ai) > Math.PI ? 1 : 0;
+  return `M ${pt(rOut - c, a0)} Q ${pt(rOut, a0)} ${pt(rOut, a0 + ao)} A ${rOut} ${rOut} 0 ${lo} 1 ${pt(rOut, a1 - ao)} `
+    + `Q ${pt(rOut, a1)} ${pt(rOut - c, a1)} L ${pt(rIn + c, a1)} Q ${pt(rIn, a1)} ${pt(rIn, a1 - ai)} `
+    + `A ${rIn} ${rIn} 0 ${li} 0 ${pt(rIn, a0 + ai)} Q ${pt(rIn, a0)} ${pt(rIn + c, a0)} Z`;
+}
+
+// 졸업 학점 도넛 차트(모서리만 살짝 둥글린 일자 끝처리). 이수 완료와 수강 중·이수 예정을 두 색으로 나눠 그린다
+function CreditDonut({ done, have, need, pct }: { done: number; have: number; need: number; pct: number }) {
+  const TAU = Math.PI * 2, TOP = -Math.PI / 2, rIn = 47, rOut = 61;
+  const d = Math.min(need, Math.max(0, done)), h = Math.min(need, Math.max(d, have)), p = Math.max(0, h - d);
+  const dAng = need ? (d / need) * TAU : 0, pAng = need ? (p / need) * TAU : 0;
+  const gap = dAng > 0.04 && pAng > 0.04 ? Math.min(0.032, pAng * 0.25) : 0;
+  const donePath = dAng > 0 ? arcPath(68, 68, rIn, rOut, TOP, TOP + dAng - gap / 2, 3) : '';
+  const planPath = pAng > 0 ? arcPath(68, 68, rIn, rOut, TOP + dAng + gap / 2, TOP + dAng + pAng - (h >= need ? gap : 0), 3) : '';
+  return <div className="flex shrink-0 flex-col items-center">
+    <div className="relative size-[136px]">
+      <svg viewBox="0 0 136 136" className="size-full" role="img" aria-label={`졸업 학점 ${pct}% 달성 (${+have.toFixed(1)} / ${need}학점)`}>
+        <circle cx="68" cy="68" r="54" fill="none" stroke="#E8ECF4" strokeWidth="14" />
+        {donePath && <path d={donePath} fill="var(--color-brand)" fillRule="evenodd" />}
+        {planPath && <path d={planPath} fill="#8FA3F2" fillRule="evenodd" />}
+      </svg>
+      <div className="absolute inset-0 flex flex-col items-center justify-center">
+        <span className="text-[26px] leading-tight font-extrabold tracking-[-0.03em] text-brand tabular-nums">{pct}%</span>
+        <span className="text-xs font-medium text-muted-foreground tabular-nums">{+have.toFixed(1)} / {need}</span>
+      </div>
+    </div>
+    {done !== have && <div className="mt-2 flex items-center gap-3 text-xs text-muted-foreground tabular-nums">
+      <span className="inline-flex items-center gap-1"><i className="inline-block size-2 rounded-[2px] bg-brand" aria-hidden="true" />이수 {+done.toFixed(1)}</span>
+      <span className="inline-flex items-center gap-1"><i className="inline-block size-2 rounded-[2px] bg-[#8FA3F2]" aria-hidden="true" />예정 {+(have - done).toFixed(1)}</span>
+    </div>}
+  </div>;
+}
+
 // 상태별 묶음 제목(부족 4)
 const GroupHead = ({ children, n }: { children: ReactNode; n: ReactNode }) =>
   <h2 className="mb-3 flex items-center gap-2 px-1 text-base font-bold">{children}<span className="inline-flex h-[22px] items-center rounded-full bg-[#E8ECF4] px-2 text-xs font-bold text-ink">{n}</span></h2>;
@@ -226,17 +270,19 @@ export function Reqs({ props, a, profile, ctx, es, plan, calc }: { props: PagePr
       body={r.kind === 'check' ? <CheckHelp rule={look.rules.get(r)} gpa={isGpa(look.rules.get(r), univ) ? a.gpa : undefined} /> : <Detail c={c} x={look} report={report} recs={recsFor(c, plan, s.swaps ?? {})} />} />; };
   return <div className="flex flex-col gap-8">
     <Box className="p-7 max-sm:p-5">
-      {total ? <>
-        <div className="flex flex-wrap items-end justify-between gap-2">
-          <div><span className="block text-sm font-semibold text-muted-foreground">졸업까지</span>
-            <div className="text-[32px] leading-tight font-extrabold tracking-[-0.035em] text-brand"><Count value={+Math.max(0, total.need - total.have).toFixed(1)} /><small className="ml-1 text-[17px] font-semibold tracking-normal text-foreground">학점 남음</small></div></div>
-          <span className="text-[15px] font-semibold text-muted-foreground tabular-nums">{+total.have.toFixed(1)} / {total.need}학점</span>
+      {total ? <div className="flex flex-col items-center gap-6 sm:flex-row sm:gap-8">
+        <CreditDonut done={total.done} have={total.have} need={total.need} pct={pct} />
+        <div className="flex w-full min-w-0 flex-1 flex-col gap-4">
+          <div className="flex flex-wrap items-end justify-between gap-2">
+            <div><span className="block text-sm font-semibold text-muted-foreground">졸업까지</span>
+              <div className="text-[32px] leading-tight font-extrabold tracking-[-0.035em] text-brand"><Count value={+Math.max(0, total.need - total.have).toFixed(1)} /><small className="ml-1 text-[17px] font-semibold tracking-normal text-foreground">학점 남음</small></div></div>
+            <span className="text-sm font-semibold text-muted-foreground tabular-nums">기준 {total.need}학점</span>
+          </div>
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line-2 pt-4">
+            <span className="flex flex-wrap gap-2">{groups.map(([l, cs, t]) => <Pill key={l} tone={t} className="h-[30px] px-3 text-sm">{l} <b className="font-extrabold">{cs.length}</b></Pill>)}</span>
+            {calc && groups[0][1].length > 0 && <Button asChild size="lg" className="shadow-cta max-sm:w-full"><a href="#/plan">학점 플래너에서 채우기</a></Button>}</div>
         </div>
-        <Progress value={pct} className="mt-3 h-3" />
-        <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
-          <span className="flex flex-wrap gap-2">{groups.map(([l, cs, t]) => <Pill key={l} tone={t} className="h-[30px] px-3 text-sm">{l} <b className="font-extrabold">{cs.length}</b></Pill>)}</span>
-          {calc && groups[0][1].length > 0 && <Button asChild size="lg" className="shadow-cta max-sm:w-full"><a href="#/plan">학점 플래너에서 채우기</a></Button>}</div>
-      </> : <p className="text-muted-foreground">이 학번·학과는 아직 지원하지 않아요.</p>}
+      </div> : <p className="text-muted-foreground">이 학번·학과는 아직 지원하지 않아요.</p>}
       {warns.length > 0 && <Fold className="mt-4" title={`샘물과 다른 학점 ${warns.length}개`}><ul className="list-disc pl-5 text-sm text-warn">{warns.map(w => <li key={w}>{w}</li>)}</ul></Fold>}
     </Box>
     {cards.length > 0 && <div className="-mb-5 flex justify-end"><NativeSelect size="sm" className="w-auto" aria-label="정렬" value={by}
