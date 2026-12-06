@@ -13,7 +13,8 @@ let highs = (globalThis as any).process?.versions?.node ? await loadHighs().catc
 export async function initHighs(settings?: Parameters<typeof loadHighs>[0]) { highs = await loadHighs(settings).catch(() => null); return !!highs; }
 export const solver = () => highs; // 재수강 추천(retake.ts)이 같은 풀이기를 쓴다
 
-export interface PlanOpts { tracks?: string[]; season?: boolean; overload?: boolean; exact?: boolean; timeLimit?: number }
+// overload: 초과 신청할 정규학기 목록(ADR 0045 결정 7). true는 바로 다음 학기만(예전 저장값)
+export interface PlanOpts { tracks?: string[]; season?: boolean; overload?: boolean | Term[]; exact?: boolean; timeLimit?: number }
 export interface PlanRow { term: Term; code: string; name: string; cr: number; why: string[]; keys?: string[]; cat?: string } // keys: 채우는 요건 칸 '프로그램.id'(why는 id만), cat: 들을 때의 이수구분(다전공 과목은 그 종류의 이수구분)
 export interface Unmet { program: string; id: string; label?: string; gap: number; reachable: boolean }
 export interface Exact { status: string; optimal: boolean; ms: number; slack: Record<string, number> } // slack: 요건 칸 id → 풀이기가 본 부족분
@@ -70,7 +71,8 @@ function prepare(p: Profile, es: Enrollment[], ctx: Ctx, opts: PlanOpts) {
   const termOfOrd = new Map(seq.map(x => [x.ord, x.term]));
   const sea = opts.season ? [p.now, ...fut].filter((t): t is Term => !!t && (ordOf.get(t) ?? 9) < 8).map(seaAfter) : [];
   const lim: Record<Term, number> = {}, baseLoad: Record<Term, number> = {};
-  fut.forEach((t, i) => { lim[t] = opts.overload && i === 0 && policy.overload ? policy.overload.max : policy.termMax; });
+  const over = (t: Term, i: number) => opts.overload === true ? i === 0 : Array.isArray(opts.overload) && opts.overload.includes(t);
+  fut.forEach((t, i) => { lim[t] = policy.overload && over(t, i) ? policy.overload.max : policy.termMax; });
   sea.forEach(t => { lim[t] = policy.season.max; });
   for (const t of [...fut, ...sea]) baseLoad[t] = base.items.filter(it => !it.out && it.term === t).reduce((a, it) => a + it.cr, 0);
   const terms = [...fut, ...sea], order = (t: Term) => terms.indexOf(t);
