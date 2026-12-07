@@ -37,11 +37,14 @@ jobs:
           python etl/smu-cheonan/collect_rules.py
 
       - name: Extract ontology concepts for changed docs (Gemini, optional)
-        if: ${{ secrets.GEMINI_API_KEY != '' }}
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
-          python etl/smu-cheonan/extract_ontology_llm.py
+          if [ -n "$GEMINI_API_KEY" ]; then
+            python etl/smu-cheonan/extract_ontology_llm.py
+          else
+            echo "GEMINI_API_KEY secret is not set; skipping ontology extraction."
+          fi
 
       - name: Ingest changed documents & ontology graph to Supabase
         env:
