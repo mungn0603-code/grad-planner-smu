@@ -94,8 +94,9 @@ function Bundles({ R, stale }: { R: Retake; stale: string }) {
 function Course({ c, all, grades, scale, own, setOne, year, toast }: { c: RetakeCand; all: string; grades: string[]; scale: Record<string, number>; own: boolean; setOne: (code: string, g: string) => void; year: number; toast: (m: string) => void }) {
   const low = (scale[c.want] ?? 0) <= (scale[c.grade] ?? 0);
   const copyAsk = () => {
-    const msg = `${year ? `${String(year).slice(-2)}학번 ` : ''}폐지 과목 '${c.name}(${c.code}, ${c.toCr}학점)'의 재수강 대체 과목을 알고 싶습니다.`;
-    navigator.clipboard?.writeText(msg).then(() => toast('학과 문의 내용을 복사했어요.')).catch(() => toast('복사하지 못했어요. 직접 입력해 주세요.'));
+    const msg = `${year ? `${String(year).slice(-2)}학번 ` : ''}교육과정에서 없어진 과목 '${c.name}(${c.code}, ${c.toCr}학점)'의 재수강 대체 과목을 알고 싶습니다.`;
+    if (!navigator.clipboard) { toast('이 환경에서는 자동 복사가 안 돼요. 직접 입력해 주세요.'); return; }
+    navigator.clipboard.writeText(msg).then(() => toast('학과 문의 내용을 복사했어요.')).catch(() => toast('복사하지 못했어요. 직접 입력해 주세요.'));
   };
   return <li className="grid gap-1.5 border-t border-line-2 py-3 first:border-t-0">
     <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-3">

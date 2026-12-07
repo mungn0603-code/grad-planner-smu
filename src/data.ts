@@ -30,7 +30,8 @@ async function mergeRemoteRetakeMap(univ: Univ): Promise<Univ> {
       univ.policy.retake.alt = { ...(univ.policy.retake.alt ?? {}), ...j.alt };
     }
     if (Array.isArray(j.abolished) && univ.policy.abandon) {
-      univ.policy.abandon.codes = [...new Set([...(univ.policy.abandon.codes ?? []), ...j.abolished])];
+      const altSet = new Set(Object.keys(univ.policy.retake.alt ?? {}));
+      univ.policy.abandon.codes = [...new Set(j.abolished.filter((c): c is string => typeof c === 'string' && !altSet.has(c)))];
     }
   } catch { /* 오프라인·미실행 시 정적 데이터 폴백 */ }
   return univ;
