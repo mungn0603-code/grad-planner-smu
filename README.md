@@ -162,8 +162,8 @@ npm run build       # 배포용 빌드(dist/)
 | `SMUL_KEY_SECRET` | 예 | 학번·IP를 HMAC으로 가리는 임의의 긴 문자열 |
 | `CF_ACCOUNT_ID` | 챗봇 | Cloudflare Workers AI 계정 ID (`@cf/baai/bge-m3` 임베딩) |
 | `CF_API_TOKEN` | 챗봇 | Cloudflare Workers AI 추론 전용 토큰 |
-| `GEMINI_API_KEY` | 챗봇(1차) | Gemini API 키 (실시간 답변 및 문서 인덱싱 추출, 기본 `gemini-2.5-flash-lite`) |
-| `GEMINI_MODELS` | 아니요 | 쉼표 구분 Gemini 모델 폴백 목록 (미지정 시 `gemini-2.5-flash-lite,gemini-2.5-flash`) |
+| `GEMINI_API_KEY` | 챗봇(1차) | Gemini API 키 (실시간 답변 및 문서 인덱싱 추출, 기본 `gemini-3.5-flash-lite`) |
+| `GEMINI_MODELS` | 아니요 | 쉼표 구분 Gemini 모델 폴백 목록 (미지정 시 `gemini-3.5-flash-lite,gemini-3.5-flash`) |
 | `OPENROUTER_API_KEY` | 챗봇(대체) | OpenRouter API 키 (`GEMINI_API_KEY` 미사용 시 대체 호출) |
 | `OPENROUTER_MODELS` | 아니요 | 쉼표 구분 OpenRouter 모델 폴백 목록 |
 | `LLM_PROVIDER` | 아니요 | `gemini` 또는 `openrouter` 명시 지정 (미지정 시 `GEMINI_API_KEY` 우선) |
