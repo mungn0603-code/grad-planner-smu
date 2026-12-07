@@ -146,7 +146,8 @@ def ingest_to_postgres(dsn: str, doc_rows, chunks_by_doc, graph, force: bool):
                   dept = excluded.dept, campus = excluded.campus, years_label = excluded.years_label,
                   year_range = excluded.year_range, url = excluded.url, source_hash = excluded.source_hash,
                   parsed_text = excluded.parsed_text, revised_date = excluded.revised_date,
-                  status = 'published', updated_at = now()
+                  updated_at = now()
+                  -- status는 덮지 않는다: 관리자가 내린·보관한·휴지통에 넣은 문서를 자동 수집이 되살리지 않게 (ADR 0047)
                 returning id
                 """,
                 (
