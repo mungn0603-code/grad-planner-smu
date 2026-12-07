@@ -68,6 +68,25 @@ export default {
     const repo = createSupabaseChatRepo(e);
 
     try {
+      if (body.op === 'feedback') {
+        const logId = Number(body.logId);
+        const fb = body.feedback === 1 ? 1 : body.feedback === -1 ? -1 : null;
+        const token = typeof body.logToken === 'string' ? body.logToken : '';
+        if (!Number.isInteger(logId) || logId <= 0 || fb === null || !token) {
+          return json(400, { error: '잘못된 피드백 요청이에요.' });
+        }
+        const expected = await hmac(e.SMUL_KEY_SECRET, `chat:fb:${logId}`);
+        if (token !== expected) {
+          return json(403, { error: '유효하지 않은 피드백 서명이에요.' });
+        }
+        await repo.setFeedback(logId, fb);
+        return json(200, { ok: true });
+      }
+
+      if (body.op !== 'ask' || typeof body.question !== 'string' || body.question.trim().length < 2) {
+        return json(400, { error: '질문을 2글자 이상 입력해 주세요.' });
+      }
+
       // 남용 방어: 로그인 사용자는 계정 ID, 비로그인은 IP 기준 쿼터 (캠퍼스 와이파이 IP 공유 문제 완화)
       const bearer = /^Bearer (\S+)$/.exec(req.headers.get('authorization') ?? '')?.[1];
       const u = bearer ? await authUser(e, bearer).catch(() => null) : null;
@@ -86,25 +105,6 @@ export default {
       }
       if (dCount > DAY_LIMIT) {
         return json(429, { error: '오늘 이용 횟수를 모두 사용했어요. 내일 다시 이용해 주세요.' });
-      }
-
-      if (body.op === 'feedback') {
-        const logId = Number(body.logId);
-        const fb = body.feedback === 1 ? 1 : body.feedback === -1 ? -1 : null;
-        const token = typeof body.logToken === 'string' ? body.logToken : '';
-        if (!Number.isInteger(logId) || logId <= 0 || fb === null || !token) {
-          return json(400, { error: '잘못된 피드백 요청이에요.' });
-        }
-        const expected = await hmac(e.SMUL_KEY_SECRET, `chat:fb:${logId}`);
-        if (token !== expected) {
-          return json(403, { error: '유효하지 않은 피드백 서명이에요.' });
-        }
-        await repo.setFeedback(logId, fb);
-        return json(200, { ok: true });
-      }
-
-      if (body.op !== 'ask' || typeof body.question !== 'string' || body.question.trim().length < 2) {
-        return json(400, { error: '질문을 2글자 이상 입력해 주세요.' });
       }
 
       const selectedDocId = typeof body.selectedDocId === 'number' && Number.isInteger(body.selectedDocId)
