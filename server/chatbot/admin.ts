@@ -181,6 +181,11 @@ export async function publishDocumentInline(
   const chunks = splitDocForPublish(title, body);
 
   if (chunks.length > MAX_INLINE_CHUNKS) {
+    // 승인한 내용 그대로 공개되게 '처리 중'으로 잠근다(운영자 수정은 DB 트리거가 막고, Actions는 처리 중일 때만 공개)
+    await rls(`/rest/v1/chatbot_documents?id=eq.${docId}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ status: 'processing', updated_at: new Date().toISOString() }),
+    });
     await triggerWorkflow(e, 'chatbot-ingest.yml', { doc_id: String(docId), mode: 'publish' });
     return { mode: 'actions', chunks: chunks.length };
   }
@@ -216,6 +221,8 @@ export async function signDownload(e: Env, userJwt: string, docId: number): Prom
     body: JSON.stringify({ p_doc_id: docId }),
   })) as string;
   if (!e.SUPABASE_SERVICE_ROLE_KEY) throw new Error('SUPABASE_SERVICE_ROLE_KEY missing');
+  // DB가 경로 형식을 막지만, 비밀 키로 서명하는 마지막 지점에서 한 번 더 확인한다
+  if (!/^upload\/[0-9a-f-]{36}\//.test(path) || path.includes('..')) throw Object.assign(new Error('bad path'), { status: 403 });
   const objectPath = path.split('/').map(encodeURIComponent).join('/');
   const r = await fetch(`${e.SUPABASE_URL}/storage/v1/object/sign/chatbot-uploads/${objectPath}`, {
     method: 'POST',

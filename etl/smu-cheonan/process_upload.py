@@ -60,10 +60,14 @@ def run_publish(dsn: str, doc_id: int):
     cf_tok = os.environ['CF_API_TOKEN']
     with psycopg.connect(dsn, autocommit=False) as con:
         cur = con.cursor()
-        cur.execute('select title, parsed_text from public.chatbot_documents where id = %s', (doc_id,))
+        # 서버가 승인 시 '처리 중'으로 잠근 문서만 공개한다(승인 뒤 바뀐 내용·상태가 공개되지 않게, ADR 0047)
+        cur.execute(
+            "select title, parsed_text from public.chatbot_documents where id = %s and status = 'processing' for update",
+            (doc_id,),
+        )
         row = cur.fetchone()
         if not row:
-            raise RuntimeError(f'Document {doc_id} not found')
+            raise RuntimeError(f'Document {doc_id} not found or not locked for publish (status != processing)')
         title, body = row[0], (row[1] or '').replace('\x00', '').strip()
         parts = split_fixed(body, 1000)
         full_texts = [f'{title}\n{p}' for p in parts]
@@ -96,7 +100,11 @@ def run_publish(dsn: str, doc_id: int):
                 for term, cnt in tf.items():
                     cp.write_row((term, cid, min(int(cnt), 32767)))
 
-        cur.execute("update public.chatbot_documents set status = 'published', updated_at = now() where id = %s", (doc_id,))
+        cur.execute(
+            "update public.chatbot_documents set status = 'published', review_note = null, updated_at = now() "
+            "where id = %s and status = 'processing'",
+            (doc_id,),
+        )
         con.commit()
     print(f'[publish] doc_id={doc_id} chunks={len(parts)} -> published', flush=True)
 

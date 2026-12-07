@@ -150,11 +150,13 @@ export default {
 
         case 'docs.create': {
           const yearsLabel = String(b.yearsLabel ?? '전체');
+          // 원본 PDF 경로는 클라이언트 값을 받지 않고 문서 키에서 만든다(다른 문서 PDF 경로 위조 방지, DB 트리거도 확인)
+          const docKey = `upload/${crypto.randomUUID()}`;
           const created = (await rls('/rest/v1/chatbot_documents?select=*', {
             method: 'POST',
             headers: { prefer: 'return=representation' },
             body: JSON.stringify({
-              doc_key: `upload/${crypto.randomUUID()}`,
+              doc_key: docKey,
               title: String(b.title ?? '').trim(),
               category: String(b.category ?? '15_학과공지'),
               college: str(b.college),
@@ -163,7 +165,7 @@ export default {
               year_range: toPgYearRange(yearsLabel),
               url: String(b.url ?? '').trim(),
               parsed_text: String(b.parsedText ?? ''),
-              storage_path: str(b.storagePath),
+              storage_path: b.needsOcr ? `${docKey}/original.pdf` : null,
               status: b.needsOcr ? 'processing' : 'preview',
             }),
           })) as Record<string, unknown>[];

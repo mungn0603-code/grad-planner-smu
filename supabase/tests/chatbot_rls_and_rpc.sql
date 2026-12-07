@@ -200,6 +200,23 @@ begin
   assert txt = 'test/gc.pdf', 'FAIL 5k: operator must download own dept PDF';
   blocked := false;
   begin
+    insert into public.chatbot_documents (doc_key, title, category, college, dept, storage_path)
+    values ('upload/00000000-0000-0000-0000-000000000001', 'x', '15_학과공지', '공과대학', '그린화학공학과', 'test/ds.pdf');
+  exception when insufficient_privilege then blocked := true; end;
+  assert blocked, 'FAIL 5p: operator must not point storage_path at another document PDF';
+  blocked := false;
+  begin
+    update public.chatbot_documents set storage_path = 'test/ds.pdf' where id = d_gc;
+  exception when insufficient_privilege then blocked := true; end;
+  assert blocked, 'FAIL 5q: operator must not change storage_path';
+  insert into public.chatbot_documents (doc_key, title, category, college, dept, storage_path)
+  values ('upload/00000000-0000-0000-0000-000000000002', '내 PDF', '15_학과공지', '공과대학', '그린화학공학과',
+          'upload/00000000-0000-0000-0000-000000000002/original.pdf');
+  update public.chatbot_curated_answers set answer = '바꿔치기' where question = 'q';
+  get diagnostics cnt = row_count;
+  assert cnt = 0, 'FAIL 5r: operator must not edit a pending curated answer';
+  blocked := false;
+  begin
     perform public.chatbot_log_download(d_ds);
   exception when insufficient_privilege then blocked := true; end;
   assert blocked, 'FAIL 5l: operator must not download other dept PDF';
@@ -254,6 +271,16 @@ begin
   delete from public.chatbot_documents where id = d_comm;
   get diagnostics cnt = row_count;
   assert cnt = 0, 'FAIL 7h: manager must not permanently delete';
+  -- 큰 문서 공개 위임 전 '처리 중' 잠금: 담당자는 잠그고, 그 사이 운영자는 고치지 못한다
+  update public.chatbot_documents set status = 'processing' where id = d_gc;
+  execute 'reset role';
+  perform pg_temp.login(u_op);
+  execute 'set local role authenticated';
+  blocked := false;
+  begin
+    update public.chatbot_documents set parsed_text = '바꿔치기' where id = d_gc;
+  exception when insufficient_privilege then blocked := true; end;
+  assert blocked, 'FAIL 7i: operator must not edit a document locked for publishing';
   execute 'reset role';
 
   -- [8] 관리자: 전체 보기·영구 삭제·마지막 관리자 보호

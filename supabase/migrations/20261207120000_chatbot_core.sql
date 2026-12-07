@@ -298,7 +298,23 @@ begin
     if new.status not in ('processing', 'preview') then
       raise exception '새 문서는 미리보기로만 등록할 수 있어요.' using errcode = '42501';
     end if;
+    -- 원본 PDF 경로는 자기 문서 폴더(upload/<uuid>/...) 안만: 다른 문서의 PDF 경로를 적어
+    -- 서버 비밀 키로 서명받는 것(다른 학과 원본 열람)을 막는다
+    if new.storage_path is not null and not (
+      new.doc_key ~ '^upload/[0-9a-f-]{36}$'
+      and starts_with(new.storage_path, new.doc_key || '/')
+      and position('..' in new.storage_path) = 0
+    ) then
+      raise exception '원본 파일 위치가 올바르지 않아요.' using errcode = '42501';
+    end if;
     return new;
+  end if;
+  if new.doc_key is distinct from old.doc_key or new.storage_path is distinct from old.storage_path then
+    raise exception '문서 키와 원본 파일 위치는 바꿀 수 없어요.' using errcode = '42501';
+  end if;
+  -- 공개 처리 중(Actions)인 문서는 담당자 이상만 고친다: 승인한 내용과 공개되는 내용이 달라지지 않게
+  if old.status = 'processing' and not public.chatbot_can('publish', old.category, old.dept) then
+    raise exception '처리 중인 문서는 끝난 뒤 고칠 수 있어요.' using errcode = '42501';
   end if;
   if new.status in ('published', 'archived') and new.status is distinct from old.status
      and not public.chatbot_can('publish', new.category, new.dept) then
@@ -615,11 +631,12 @@ create policy curated_insert on public.chatbot_curated_answers
   for insert to authenticated
   with check (public.chatbot_can('edit', case when dept = '전체' then category end, dept) and (not active or public.chatbot_can('publish', case when dept = '전체' then category end, dept)));
 
+-- 고치기는 담당자 이상만: 운영자가 요청한 답을 담당자가 확인한 뒤 승인 전에 바꿔치기하지 못하게 (틀리면 담당자가 지우고 다시 요청)
 drop policy if exists curated_update on public.chatbot_curated_answers;
 create policy curated_update on public.chatbot_curated_answers
   for update to authenticated
-  using (public.chatbot_can('edit', case when dept = '전체' then category end, dept) and (not active or public.chatbot_can('publish', case when dept = '전체' then category end, dept)))
-  with check (public.chatbot_can('edit', case when dept = '전체' then category end, dept) and (not active or public.chatbot_can('publish', case when dept = '전체' then category end, dept)));
+  using (public.chatbot_can('publish', case when dept = '전체' then category end, dept))
+  with check (public.chatbot_can('publish', case when dept = '전체' then category end, dept));
 
 drop policy if exists curated_delete on public.chatbot_curated_answers;
 create policy curated_delete on public.chatbot_curated_answers
