@@ -1,6 +1,6 @@
 # 0046. 학사 챗봇 통합 구조: 점진적 서버 경계 · 단일 DB 검색 · 온톨로지 그래프 · 2중 환각 차단
 
-- 상태: 채택 (2026-12-07, 사용자 결정)
+- 상태: 채택 (2026-12-07, 사용자 결정). 결정 3의 3단계 역할·JWT 클레임 부분은 [0047](0047-chatbot-roles-and-audit.md)로 대체
 - 관련: 이슈 `#105`(계획), `#107`(P12 DB·검색·평가), `#108`(P13 답변·화면), [0009](0009-data-minimization.md), [0018](0018-user-facing-copy.md), [0029](0029-social-login.md), [0035](0035-chatbot-plan.md), [0036](0036-chatbot-db-and-admin.md), [0037](0037-chatbot-pipeline.md)
 
 ## 맥락
