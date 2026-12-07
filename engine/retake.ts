@@ -29,6 +29,8 @@ import { solver, type Plan } from './plan.ts';
 export interface RetakeOpts { target?: number; expect?: number; grade?: string; grades?: Record<string, string>; sem?: number; abandon?: string[] }
 // code·name·cr: 지금 신청할 과목, grade·want: 예전 성적·목표 성적, dcr: 새 학점 − 옛 학점
 export interface RetakeRow { term: Term; code: string; name: string; cr: number; grade: string; want: string; gain: number; dcr: number }
+// 바꾸기 후보(취향별로 같은 학기 자리에 대신 들을 수 있는 다른 재수강 과목)
+export interface RetakeAlt { code: string; name: string; cr: number; grade: string; want: string; gain: number; dcr: number; up: number }
 export interface RetakeSkip { code: string; name: string; grade: string; why: 'gone' | 'noTerm' } // gone: 최신 교육과정에 학수번호·대응 과목 없음, noTerm: 남은 학기에 열리지 않음
 // 재수강할 수 있는 과목 하나(묶음 비교용). code·name·grade·cr: 예전 기록, to·toName·toCr: 지금 신청할 과목.
 // set: now 같은 학수번호로 바로 재수강, alt 대체 과목(학교 대응표·policy.retake.alt, 따로 신청), ask 대체 과목을 모름(학과 문의).
@@ -38,9 +40,10 @@ export interface RetakeCand { code: string; name: string; grade: string; cr: num
 // 학점포기: ok 학기 수 조건을 채웠는가, list 고를 수 있는 과목, on 실제로 반영한 과목(한도 안), lost 빠지는 학점, gpa 반영한 예상 평점
 export interface Abandon { ok: boolean; min: number; max: number; list: { code: string; name: string; grade: string; cr: number }[]; on: string[]; lost: number; gpa: number }
 export interface Retake {
-  rows: RetakeRow[]; skipped: RetakeSkip[]; gain: number; expect: number;
+  rows: RetakeRow[]; alts: Record<string, RetakeAlt[]>; skipped: RetakeSkip[]; gain: number; expect: number;
   held: { code: string; cr: number }[]; // 이미 담았거나 듣는 중인 재수강(예전 성적이 아직 평점에 있음). 최종 평점에 목표 성적으로 넣는다
   final: number; // 예상 최종 평점(추천한 재수강을 목표 성적으로, 남은 과목은 예상 평균으로)
+  calc: { num: number; den: number; max: number }; // 재수강 과목 바꾸기 뒤 예상 최종 평점을 다시 계산하기 위한 기준 분자·분모·최고 평점
   best: number; // 후보를 모두 최고 성적으로 재수강했을 때
   cands: RetakeCand[]; // 오르는 폭이 큰 순
   // 묶음 비교(남은 자리와 상관없이 그 묶음을 모두 재수강했을 때): base 재수강 없음, now 바로 재수강 묶음, both 바로 재수강 + 대체·문의 묶음
@@ -106,7 +109,7 @@ export function planRetake(
   // 평점에 들어간 기록(재수강 이전 기록·나중에 다시 든 F는 빠져 있다) 중 재수강할 수 있는 성적.
   // 최근 기록부터 보고 같은 학수번호는 한 번만(같은 과목을 두 번 추천하지 않게)
   // 폐지되어 재수강할 수 없는 과목(policy.abandon.codes)은 후보에서 빼고 학점포기 목록으로 보낸다
-  const cand: { it: Item; row: Row; g: string; gain: number; dcr: number; ts: Term[] }[] = [];
+  const cand: { it: Item; row: Row; g: string; gain: number; dcr: number; open: Term[]; ts: Term[] }[] = [];
   const skipped: RetakeSkip[] = [], seen = new Set<string>(), asks: { it: Item; g: string }[] = [];
   const abCodes = new Set(policy.abandon?.codes ?? []), abList: Abandon['list'] = [];
   for (const it of [...base.items].sort((x, y) => termOrd(y.term) - termOrd(x.term))) {
@@ -123,7 +126,7 @@ export function planRetake(
     const sea = !!policy.season.offered && match({ ...it, out: undefined }, policy.season.offered) && !it.tags.has('major');
     const open = terms.filter(t => (isSea(t) ? sea : !halves || halves.has(half(t))));
     if (!open.length) { skipped.push({ code: it.code ?? '', name: it.name, grade: g, why: 'noTerm' }); continue; }
-    cand.push({ it, row, g, gain: row.cr * wantPt(it) - it.cr * scale[g], dcr: row.cr - it.cr, ts: open.filter(t => row.cr <= room(t)) });
+    cand.push({ it, row, g, gain: row.cr * wantPt(it) - it.cr * scale[g], dcr: row.cr - it.cr, open, ts: open.filter(t => row.cr <= room(t)) });
   }
 
   // ── 4. 예상 최종 평점 ──
@@ -186,9 +189,19 @@ export function planRetake(
   }).sort((x, y) => terms.indexOf(x.term) - terms.indexOf(y.term) || y.gain - x.gain);
   const gain = rows.reduce((s, r) => s + r.gain, 0), dcr = rows.reduce((s, r) => s + r.dcr, 0);
 
-  // ── 7. 묶음 비교 ──
+  // ── 7. 묶음 비교·바꾸기 후보 ──
   // 남은 자리와 상관없이 그 묶음을 모두 재수강했을 때. 대체·문의 묶음은 바로 재수강 묶음 위에 더한 값으로 본다(ADR 0048)
   const base0 = final(expect, 0);
+  // 바꾸기 후보: 추천된 각 재수강 과목 자리에 같은 학기 개설 + 남은 자리 안에 들어가는 다른 재수강 후보(오르는 폭 큰 순)
+  const alts: Record<string, RetakeAlt[]> = {};
+  for (const r of rows) {
+    const used = rows.filter(x => x.term === r.term).reduce((s, x) => s + x.cr, 0);
+    const avail = room(r.term) - used + r.cr;
+    alts[`${r.term}|${r.code}`] = cand
+      .filter(c => c.row.c !== r.code && c.gain > 0 && c.open.includes(r.term) && c.row.cr <= avail)
+      .map(c => ({ code: c.row.c, name: c.row.n, cr: c.row.cr, grade: c.g, want: want(c.it), gain: c.gain, dcr: c.dcr, up: final(expect, c.gain, c.dcr) - base0 }))
+      .sort((x, y) => y.up - x.up || y.gain - x.gain);
+  }
   const cands: RetakeCand[] = [
     ...cand.map(c => ({ code: c.it.code ?? '', name: c.it.name, grade: c.g, cr: c.it.cr, to: c.row.c, toName: c.row.n, toCr: c.row.cr,
       set: c.row.c === c.it.code ? 'now' as const : 'alt' as const, want: want(c.it), gain: c.gain, dcr: c.dcr })),
@@ -217,9 +230,11 @@ export function planRetake(
     abandon = { ok: okSem, min: A.minSem, max: A.maxCr, list: abList, on, lost, gpa: final(expect, gain, dcr, minus, lost) };
   }
   return {
-    rows, skipped, gain, expect,
+    rows, alts, skipped, gain, expect,
     held: held.map(it => ({ code: it.code ?? '', cr: it.cr })),
-    final: final(expect, gain, dcr), best, cands, sets,
+    final: final(expect, gain, dcr),
+    calc: { num: gpaNow.gpa * gpaNow.cr + expect * fut + heldGain, den: gpaNow.cr + fut, max },
+    best, cands, sets,
     ...(abandon ? { abandon } : {}),
     ...(target != null ? { target, met } : {}),
   };

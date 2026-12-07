@@ -23,7 +23,7 @@ const SET: Record<RetakeCand['set'], [string, string]> = {
 const Tag = ({ set }: { set: RetakeCand['set'] }) => <Pill className={cn('border', SET[set][1])}>{SET[set][0]}</Pill>;
 
 // 고를 수 있는 성적: 최고 성적 이하, 0 초과. 평점이 같은 표기(A0·A)는 뒤의 것 하나만
-function gradesOf(u: Univ) {
+export function gradesOf(u: Univ) {
   const scale = u.policy.gpa?.scale ?? {}, top = scale[u.policy.retake.maxGrade] ?? 0, by = new Map<number, string>();
   for (const [g, v] of Object.entries(scale)) if (v > 0 && v <= top) by.set(v, g);
   return [...by].sort((x, y) => y[0] - x[0]).map(([, g]) => g);

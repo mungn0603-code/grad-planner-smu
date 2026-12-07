@@ -1,28 +1,52 @@
-// 학점 플래너: 학점 추천(학기별 추천·바꾸기·담기), 재수강 관리(retake.tsx), 전공제도 계획(major.tsx). 조건을 바꾸면 바로 저장하고 다시 계산한다(확인 버튼 없음, 이슈 #42)
+// 학점 플래너: 학점 추천(학기별 추천·바꾸기·담기·재수강 포함), 재수강 관리(retake.tsx), 전공제도 계획(major.tsx). 조건을 바꾸면 바로 저장하고 다시 계산한다(확인 버튼 없음, 이슈 #42)
 import { useEffect, useMemo, useState } from 'react';
 import { Check, RefreshCw, RotateCcw } from 'lucide-react';
 import type { PlanOpts } from '../engine/plan.ts';
 import type { Result, Univ } from '../engine/types.ts';
 import { tracksOf } from './data.ts';
-import { termOrd, termLabel, OWN, modeOf, progName, semNo, type PageProps, type State } from './state.ts';
-import { RetakeBox } from './retake.tsx';
-import { runPlan, applySwaps, type PlanMsg } from './run.ts';
+import { termOrd, termLabel, gpaText, OWN, modeOf, progName, semNo, type PageProps, type Retake as RtState, type State } from './state.ts';
+import { RetakeBox, gradesOf } from './retake.tsx';
+import { runPlan, applySwaps, applyRetakeSwaps, type PlanMsg } from './run.ts';
 import { Reqs } from './reqs.tsx';
 import { useWhatIf, wiOf, WhatIfFields, WhatIfBox, OwnBox, CompareBox, Opt, Kinds } from './major.tsx';
 import { Page, Loading, Empty, Switch, Swipe, Box, Cat, CR, TermCard, stripe, cn } from './ui.tsx';
 import { TermSelect } from './record.tsx';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { NativeSelect } from '@/components/ui/native-select';
 import { Progress } from '@/components/ui/progress';
 
-// 학점 추천 조건(계절학기·SM-CDR 트랙·전공제도). 재수강은 '재수강 관리' 메뉴에서. 초과 신청은 학기 카드마다 켠다. 바꾸면 바로 반영된다
-function RecSettings({ s, univ, dispatch }: PageProps & { univ: Univ }) {
+const upText = (v: number) => (v < 0 ? '−' : '+') + gpaText(Math.abs(v));
+
+// 학점 추천 조건(계절학기·재수강·SM-CDR 트랙·전공제도). 초과 신청은 학기 카드마다 켠다. 바꾸면 바로 반영된다
+function RecSettings({ s, univ, dispatch, expect, onMore }: PageProps & { univ: Univ; expect?: number; onMore: () => void }) {
   const tracks = tracksOf(univ, s.me.program), wi = s.whatif ?? { ext: s.me.ext, mds: [] };
-  const opt = (v: Partial<Pick<State, 'season' | 'whatif'>>) => dispatch({ t: 'opt', v });
+  const opt = (v: Partial<Pick<State, 'season' | 'whatif' | 'retake'>>) => dispatch({ t: 'opt', v });
+  const rt: RtState = s.retake ?? { on: false };
+  const setRt = (v: Partial<RtState>) => opt({ retake: { ...rt, ...v } });
+  const top = univ.policy.retake.maxGrade, all = rt.grade ?? top, scale = univ.policy.gpa?.scale ?? {}, grades = gradesOf(univ);
+  const max = Math.max(0, ...Object.values(scale));
+  const gpaIn = (v: string) => { const n = parseFloat(v); return v.trim() === '' || !(n >= 0 && n <= max) ? undefined : n; };
   const tg = 'inline-flex items-center gap-2.5 text-[15px]';
   return <Box className="py-1 max-sm:py-1">
     <Opt label="학기"><div className="flex flex-wrap gap-x-7 gap-y-2.5 pt-1">
       <label className={tg}><Switch on={s.season} set={v => opt({ season: v })} label="계절학기 포함" />계절학기 포함</label>
     </div></Opt>
+    <Opt label="재수강">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 pt-1">
+        <label className={tg}><Switch on={rt.on} set={v => setRt({ on: v })} label="재수강 포함" />재수강 포함</label>
+        <Button type="button" variant="link" className="h-auto px-0 text-[13px]" onClick={onMore}>과목별 설정·학점포기 →</Button>
+      </div>
+      {rt.on && <div className="mt-1 flex flex-wrap items-end gap-x-5 gap-y-3 rounded-xl bg-slate-50/90 px-3.5 py-3">
+        <label className="grid gap-1 text-[13px] text-muted-foreground">재수강 성적
+          <NativeSelect size="sm" className="w-auto bg-white" aria-label="재수강 성적 일괄" value={all} onChange={e => setRt({ grade: e.target.value })}>
+            {grades.map(g => <option key={g} value={g}>{g} ({scale[g].toFixed(1)})</option>)}</NativeSelect></label>
+        <label className="grid gap-1 text-[13px] text-muted-foreground">목표 평점
+          <Input className="h-9 w-24 bg-white" type="number" inputMode="decimal" step="0.01" min="0" max={max} placeholder="선택" defaultValue={rt.target ?? ''} onChange={e => setRt({ target: gpaIn(e.target.value) })} /></label>
+        <label className="grid gap-1 text-[13px] text-muted-foreground">앞으로 예상 평균
+          <Input className="h-9 w-24 bg-white" type="number" inputMode="decimal" step="0.01" min="0" max={max} placeholder={expect != null ? gpaText(expect) : ''} defaultValue={rt.expect ?? ''} onChange={e => setRt({ expect: gpaIn(e.target.value) })} /></label>
+      </div>}
+    </Opt>
     {!!tracks.length && <Opt label="SM-CDR 트랙"><Kinds label="SM-CDR 트랙" items={tracks.map(t => [t.id, t.name])} on={id => s.me.tracks.includes(id)}
       set={id => dispatch({ t: 'me', v: { tracks: s.me.tracks.includes(id) ? s.me.tracks.filter(x => x !== id) : [...s.me.tracks, id] } })} /></Opt>}
     <WhatIfFields s={s} univ={univ} d={wi} set={v => opt({ whatif: wiOf({ ...wi, ...v }, s.me) })} />
@@ -53,8 +77,27 @@ export function PlanPage(props: PageProps) {
     for (const c of Object.values(cx?.catalogs ?? {})) for (const ed of Object.keys(c.editions).sort()) for (const r of c.editions[ed]) m.set(r.c, r.t);
     return (code: string) => m.get(code) || ''; }, [cx]);
   const P = res?.plan;
-  // 학기 카드의 재수강 과목(학기 계획에 넣기를 켰을 때만, 풀이기가 없으면 결과가 오지 않아 숨겨진다)과 학기별 초과 신청(예전 저장값 true는 바로 다음 학기만)
+  // 학기 카드의 재수강 과목(재수강 포함을 켰을 때만, 풀이기가 없으면 결과가 오지 않아 숨겨진다)과 학기별 초과 신청(예전 저장값 true는 바로 다음 학기만)
   const R = s.retake?.on ? res?.retake : undefined, ov = univ?.policy.overload;
+  const retakeSwaps = rt?.swaps;
+  const RR = useMemo(() => (R ? applyRetakeSwaps(R, retakeSwaps ?? {}) : undefined), [R, retakeSwaps]);
+  const usedRetake = useMemo(() => new Set(RR?.rows.map(x => x.code) ?? []), [RR]);
+  const retakeSwapN = RR ? RR.rows.filter(x => x.swapped).length : 0;
+  const setRetakeSwap = (k: string, code: string | null) => {
+    const { [k]: _, ...rest } = retakeSwaps ?? {};
+    dispatch({ t: 'opt', v: { retake: { ...(rt ?? { on: true }), swaps: code ? { ...rest, [k]: code } : rest } } });
+  };
+  // 재수강을 껐을 때도 상단 요약에 예상 평점을 보여 준다(현재 평점 + 앞으로 들을 학점을 최근 두 정규학기 평균으로 계산)
+  const baseGpa = useMemo(() => {
+    const g = a?.gpa; if (!g || !P) return undefined;
+    const regs = Object.keys(g.terms).filter(t => /-[12]$/.test(t)).sort((x, y) => termOrd(x) - termOrd(y)).slice(-2).map(t => g.terms[t]);
+    const regCr = regs.reduce((sum, x) => sum + x.cr, 0);
+    const exp = rt?.expect ?? (regCr ? regs.reduce((sum, x) => sum + x.gpa * x.cr, 0) / regCr : g.gpa);
+    const futCr = a.items.filter(it => !it.out && it.cr > 0 && !(es[it.i]?.grade?.trim())).reduce((sum, it) => sum + it.cr, 0)
+      + P.rows.reduce((sum, r) => sum + r.cr, 0);
+    const den = g.cr + futCr;
+    return den > 0 ? (g.gpa * g.cr + exp * futCr) / den : g.gpa;
+  }, [a, P, es, rt?.expect]);
   const overOn = (t: string) => (Array.isArray(s.overload) ? s.overload.includes(t) : s.overload && t === P?.fut[0]);
   const setOver = (t: string, v: boolean) => { const cur = (P?.fut ?? []).filter(overOn); dispatch({ t: 'opt', v: { overload: v ? [...cur, t] : cur.filter(x => x !== t) } }); };
   // 추천을 반영한 뒤의 요건 칸(요약 막대의 기준 학점)
@@ -69,7 +112,9 @@ export function PlanPage(props: PageProps) {
   const shown = P ? applySwaps(P, swaps) : [];
   const usedCodes = new Set(shown.map(r => r.code));
   const swapN = shown.filter(r => r.swapped).length;
+  const totalSwapN = swapN + retakeSwapN;
   const setSwap = (k: string, code: string | null) => { const { [k]: _, ...rest } = swaps; dispatch({ t: 'opt', v: { swaps: code ? { ...rest, [k]: code } : rest } }); };
+  const resetSwaps = () => dispatch({ t: 'opt', v: { swaps: {}, ...(rt?.swaps ? { retake: { ...rt, swaps: {} } } : {}) } });
   // 담기: 추천 과목을 수강 기록에 이수 예정으로 넣는다(이수 현황에 보이고, 다음 계산부터 넣어 둔 과목이 된다)
   const take = (r: { code: string; name: string; term: string }) => { dispatch({ t: 'add', es: [{ code: r.code, term: r.term, planned: true }] }); setOpenKey(''); toast(`'${r.name}' 담았어요.`); };
   // 빼기: 담은 과목을 수강 기록에서 지운다
@@ -80,7 +125,7 @@ export function PlanPage(props: PageProps) {
   // 지금 계산 중인 전공제도 한 줄(예: 심화전공 / 다전공 · 경영공학과)
   const now = pf && univ ? [modeOf(pf, s.me), ...pf.programs.filter(g => g.role === 'second' || g.role === 'minor').map(g => progName(univ, g))].join(' · ') : undefined;
   const stale = busy ? 'opacity-55' : '';
-  return <Page title="학점 플래너" sub={now}><div className="grid gap-4 md:grid-cols-[200px_minmax(0,1fr)] md:items-start md:gap-8">
+  return <Page title="학점 플래너" sub={now}><div className="grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-[200px_minmax(0,1fr)] md:items-start md:gap-8">
     {/* 세 메뉴: 넓은 화면은 왼쪽 세로, 휴대폰은 위 가로 */}
     <nav className="flex gap-1.5 overflow-x-auto md:sticky md:top-[calc(var(--nav)+16px)] md:flex-col" aria-label="학점 플래너 메뉴">{SUB.map(([k, l]) =>
       <button key={k} aria-current={k === sub ? 'page' : undefined} onClick={() => setSub(k)}
@@ -93,37 +138,45 @@ export function PlanPage(props: PageProps) {
       {univ && <CompareBox {...props} univ={univ} />}
     </> : sub === 'retake' ? (!univ || !ready ? <Loading /> :
       <RetakeBox s={s} dispatch={dispatch} toast={toast} univ={univ} R={res?.retake} busy={busy} failed={!!res && (!!res.error || res.solver === false)} expect={res?.retake?.expect} />) : <>
-    {univ && <RecSettings {...props} univ={univ} />}
+    {univ && <RecSettings {...props} univ={univ} expect={res?.retake?.expect} onMore={() => setSub('retake')} />}
     {!ready ? <Loading /> : res?.error ? <Box className="border-l-4 border-l-bad">추천을 계산하지 못했어요. 새로고침해 주세요.</Box> : !P ? <Loading /> : <>
-      {/* 요약: 더 들을 학점 + 핵심 KPI(남은 학기·최대 수강 가능·여유 학점) + 수강 여력 미니 도넛, 아래는 부족 요건 막대 */}
-      <Box className={cn('grid gap-4 p-5 transition-opacity max-sm:p-4', stale)}>
+      {/* 요약: 더 들을 학점 + 수강 여력 미니 도넛 + 핵심 KPI(남은 학기·최대 수강 가능·여유 학점·예상 평점), 아래는 부족 요건 막대 */}
+      <Box className={cn('grid min-w-0 gap-4 p-5 transition-opacity max-sm:p-4', stale)}>
         {(() => {
           const slack = +(P.capacity - P.lb).toFixed(1), over = slack < 0;
           const capPct = P.capacity > 0 ? Math.min(100, Math.round((P.lb / P.capacity) * 100)) : (P.lb > 0 ? 100 : 0);
           const r = 38, c = 2 * Math.PI * r, arc = (capPct / 100) * c;
-          return <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl bg-[linear-gradient(135deg,#0E207F_0%,#2A3FA8_100%)] px-6 py-5 text-white max-sm:px-5">
-            <div className="flex min-w-0 flex-col gap-3.5">
-              <div className="grid gap-0.5">
+          const gpaVal = RR ? RR.final : baseGpa;
+          const gpaDelta = R && RR ? RR.final - R.sets.base : 0;
+          const retakeN = RR ? RR.rows.length + R!.held.length : 0;
+          return <div className="flex min-w-0 flex-col gap-4 rounded-xl bg-[linear-gradient(135deg,#0E207F_0%,#2A3FA8_100%)] px-6 py-5 text-white max-sm:px-4 max-sm:py-4">
+            <div className="flex items-center justify-between gap-3">
+              <div className="grid min-w-0 gap-0.5">
                 <span className="text-sm font-semibold text-white/80">졸업까지 더 들을 학점</span>
-                <b className="text-[44px] leading-[1.08] font-extrabold tracking-[-0.04em] tabular-nums">{P.lb}<small className="ml-1 text-lg font-bold tracking-tight">학점</small></b>
+                <b className="text-[40px] leading-[1.08] font-extrabold tracking-[-0.04em] tabular-nums sm:text-[44px]">{P.lb}<small className="ml-1 text-lg font-bold tracking-tight">학점</small></b>
               </div>
-              <dl className="flex flex-wrap gap-x-6 gap-y-2 text-xs">
-                <div><dt className="text-white/75">남은 학기</dt><dd className="text-[15px] font-bold tabular-nums">{terms.length}학기</dd></div>
-                <div><dt className="text-white/75">최대 수강 가능</dt><dd className="text-[15px] font-bold tabular-nums">{P.capacity}학점</dd></div>
-                <div><dt className="text-white/75">{over ? '초과 필요' : '여유 학점'}</dt><dd className={cn('text-[15px] font-bold tabular-nums', over && 'text-[#FDE68A]')}>{Math.abs(slack)}학점</dd></div>
-              </dl>
+              {P.capacity > 0 && <div className="relative size-[84px] shrink-0 sm:size-[96px]">
+                <svg viewBox="0 0 96 96" width="96" height="96" className="block size-full overflow-visible" role="img" aria-label={`최대 수강 가능 학점 대비 ${capPct}%`}>
+                  <g transform="rotate(-90 48 48)">
+                    <circle cx="48" cy="48" r={r} fill="none" stroke="rgba(255,255,255,0.2)" strokeWidth="10" />
+                    {arc > 0 && <circle cx="48" cy="48" r={r} fill="none" stroke={over ? '#FCD34D' : '#FFFFFF'} strokeWidth="10" strokeLinecap="round"
+                      strokeDasharray={`${arc} ${c}`} className="transition-[stroke-dasharray] duration-700 ease-soft" />}
+                  </g>
+                </svg>
+                <div className="absolute inset-0 flex flex-col items-center justify-center">
+                  <span className="text-base leading-tight font-extrabold tabular-nums sm:text-lg">{capPct}%</span>
+                  <span className="text-[11px] text-white/80 sm:text-xs">{P.lb === 0 ? '충족' : over ? '부족' : '여유'}</span>
+                </div>
+              </div>}
             </div>
-            {P.capacity > 0 && <div className="relative size-[96px] shrink-0">
-              <svg viewBox="0 0 96 96" className="size-full -rotate-90" role="img" aria-label={`최대 수강 가능 학점 대비 ${capPct}%`}>
-                <circle cx="48" cy="48" r={r} fill="none" stroke="rgba(255,255,255,0.2)" strokeWidth="10" />
-                {arc > 0 && <circle cx="48" cy="48" r={r} fill="none" stroke={over ? '#FCD34D' : '#FFFFFF'} strokeWidth="10" strokeLinecap="round"
-                  strokeDasharray={`${arc} ${c}`} className="transition-[stroke-dasharray] duration-700 ease-soft" />}
-              </svg>
-              <div className="absolute inset-0 flex flex-col items-center justify-center">
-                <span className="text-lg leading-tight font-extrabold tabular-nums">{capPct}%</span>
-                <span className="text-xs text-white/80">{P.lb === 0 ? '충족' : over ? '부족' : '여유'}</span>
-              </div>
-            </div>}
+            <dl className="grid grid-cols-2 gap-x-5 gap-y-2.5 border-t border-white/15 pt-3.5 text-xs sm:flex sm:flex-wrap sm:gap-x-7">
+              <div><dt className="text-white/75">남은 학기</dt><dd className="text-[15px] font-bold tabular-nums">{terms.length}학기</dd></div>
+              <div><dt className="text-white/75">최대 수강 가능</dt><dd className="text-[15px] font-bold tabular-nums">{P.capacity}학점</dd></div>
+              <div><dt className="text-white/75">{over ? '초과 필요' : '여유 학점'}</dt><dd className={cn('text-[15px] font-bold tabular-nums', over && 'text-[#FDE68A]')}>{Math.abs(slack)}학점</dd></div>
+              {gpaVal != null && <div><dt className="text-white/75">예상 총 평점{retakeN > 0 ? ` · 재수강 ${retakeN}과목` : ''}</dt>
+                <dd className="text-[15px] font-bold tabular-nums">{gpaText(gpaVal)}
+                  {R && Math.abs(gpaDelta) >= 0.005 && <small className="ml-1.5 text-xs font-semibold text-[#C4B5FD]">{upText(gpaDelta)}</small>}</dd></div>}
+            </dl>
           </div>;
         })()}
         {P.unmet.length ? <ul className="grid gap-3">{P.unmet.map(u => { const r = after(u.program, u.id), need = r?.need ?? 0, pct = need ? Math.max(0, Math.min(100, (need - u.gap) / need * 100)) : 0;
@@ -131,11 +184,14 @@ export function PlanPage(props: PageProps) {
             <span className="text-sm text-bad"><b className="font-extrabold tabular-nums">{+u.gap.toFixed(2)}</b>{r?.kind === 'credits' ? '학점' : r?.kind === 'courses' ? '과목' : ''} 부족</span>
             {need > 0 && <Progress value={pct} aria-hidden="true" className="col-span-2 h-2" />}</li>; })}</ul>
           : <p className="flex items-center gap-2 font-semibold text-ok"><Check className="size-4" />추천대로 들으면 졸업 요건을 모두 채울 수 있어요.</p>}
+        {R && RR && R.target != null && (RR.met
+          ? <p className="flex items-center gap-2 text-sm font-semibold text-ok"><Check className="size-4" />목표 평점 {gpaText(R.target)} 이상이 될 수 있어요.</p>
+          : <p className="text-sm font-semibold text-bad">목표 평점 {gpaText(R.target)}까지는 어려워요. 평점을 가장 많이 올리는 과목으로 골랐어요.</p>)}
       </Box>
       {!terms.length ? <Box className="text-muted-foreground">남은 학기가 없어요. 마이페이지 → 정보 수정에서 현재 학기와 휴학 학기를 확인해 주세요.</Box> :
-        <>{swapN > 0 && <Button variant="link" className="h-auto self-start px-1 text-sm" onClick={() => dispatch({ t: 'opt', v: { swaps: {} } })}><RotateCcw className="size-3.5" />처음 추천으로 되돌리기({swapN}개 바꿈)</Button>}
+        <>{totalSwapN > 0 && <Button variant="link" className="h-auto self-start px-1 text-sm" onClick={resetSwaps}><RotateCcw className="size-3.5" />처음 추천으로 되돌리기({totalSwapN}개 바꿈)</Button>}
         <div className={cn('grid gap-4 transition-opacity md:grid-cols-2 md:gap-6', stale)}>{terms.map(t => { const rows = shown.filter(r => r.term === t), fx = fixed(t);
-          const rr = R?.rows.filter(x => x.term === t) ?? [], load = P.load[t] + rows.reduce((x, r) => x + r.cr - r.orig.cr, 0) + rr.reduce((x, r) => x + r.cr, 0), lim = P.lim[t];
+          const rr = RR?.rows.filter(x => x.term === t) ?? [], load = P.load[t] + rows.reduce((x, r) => x + r.cr - r.orig.cr, 0) + rr.reduce((x, r) => x + r.cr, 0), lim = P.lim[t];
           return <TermCard key={t}>
             <header className="grid grid-cols-[1fr_auto] items-baseline gap-x-3 gap-y-2.5 px-5 pt-[18px] pb-3.5 max-sm:px-4"><b className="text-[17px] font-extrabold">{termLabel(t)}</b>
               <span className="text-[13px] text-muted-foreground tabular-nums"><b className="text-[15px] font-bold text-brand">{load}</b> / {lim}학점{P.carry?.some(c => c.to === t) && ` (이월 ${P.carry.find(c => c.to === t)!.n} 포함)`}</span>
@@ -159,11 +215,15 @@ export function PlanPage(props: PageProps) {
                   <Button size="sm" onClick={() => take({ code: r.code, name: r.name, term: t })}>이수 예정으로 담기</Button>
                   {r.swapped && <Button variant="outline" size="sm" className="h-auto min-h-8 rounded-full py-1 whitespace-normal" onClick={() => setSwap(r.k, null)}><RotateCcw className="size-3" />{r.orig.name} · {r.orig.cr}</Button>}
                   {alts.map(x => <Button key={x.code} variant="outline" size="sm" className="h-auto min-h-8 rounded-full py-1 text-left font-medium whitespace-normal" onClick={() => { setSwap(r.k, x.code); setOpenKey(''); }}>{x.name} · {x.cr}</Button>)}</div>}</div></Swipe>; })}
-            {rr.map(x => { const k = `r${t}|${x.code}`, open = openKey === k;
-              return <Swipe key={k} label="담기" tone="add" onAct={() => take({ code: x.code, name: x.name, term: t })}><div className={cn(CR.row, open && CR.open, 'shadow-[inset_3px_0_0_var(--color-retake)]')}>
-              <button className={CR.btn} aria-expanded={open} onClick={() => setOpenKey(open ? '' : k)}><span className={CR.name}>{x.name}</span><span className={CR.cr}>{x.cr}</span>
-              <small className={CR.meta}><span className="inline-flex h-[22px] items-center rounded-full bg-retake-bg px-2 text-xs font-semibold text-retake">재수강</span>{x.grade} → {x.want}</small></button>
-              {open && <div className={CR.alts} role="group" aria-label={`${x.name} 담기`}><Button size="sm" onClick={() => take({ code: x.code, name: x.name, term: t })}>이수 예정으로 담기</Button></div>}</div></Swipe>; })}
+            {rr.map(x => { const k = `r${x.k}`, alts = (R?.alts?.[x.k] ?? []).filter(c => !usedRetake.has(c.code) && c.cr <= lim - (load - x.cr)), open = openKey === k, can = alts.length > 0 || x.swapped;
+              return <Swipe key={k} label="담기" tone="add" onAct={() => take({ code: x.code, name: x.name, term: t })}><div className={cn(CR.row, open && CR.open, 'shadow-[inset_3px_0_0_var(--color-retake)]', x.swapped && 'bg-warn-bg/50')}>
+              <button className={CR.btn} aria-expanded={open} onClick={() => setOpenKey(open ? '' : k)}><span className={CR.name}>{x.name}{x.swapped && <span className="ml-1.5 text-xs font-semibold text-warn">바꾼 과목</span>}</span><span className={CR.cr}>{x.cr}</span>
+              <small className={CR.meta}><span className="inline-flex h-[22px] items-center rounded-full bg-retake-bg px-2 text-xs font-semibold text-retake">재수강</span>{x.grade} → {x.want}{can && <span className="inline-flex size-6 items-center justify-center rounded-lg bg-retake-bg text-retake" role="img" aria-label="다른 재수강 과목으로 바꿀 수 있음" title="다른 재수강 과목으로 바꿀 수 있어요"><RefreshCw className="size-3.5" /></span>}</small></button>
+              {open && <div className={CR.alts} role="group" aria-label={`${x.orig.name} 담기·바꾸기`}>
+                <Button size="sm" onClick={() => take({ code: x.code, name: x.name, term: t })}>이수 예정으로 담기</Button>
+                {x.swapped && <Button variant="outline" size="sm" className="h-auto min-h-8 rounded-full py-1 whitespace-normal" onClick={() => { setRetakeSwap(x.k, null); setOpenKey(''); }}><RotateCcw className="size-3" />{x.orig.name} · {x.orig.cr}</Button>}
+                {alts.map(c => <Button key={c.code} variant="outline" size="sm" className="h-auto min-h-8 rounded-full py-1 text-left font-medium whitespace-normal" onClick={() => { setRetakeSwap(x.k, c.code); setOpenKey(''); }}>{c.name} · {c.cr} · {c.grade}→{c.want} ({upText(c.up)})</Button>)}
+              </div>}</div></Swipe>; })}
             {!rows.length && !fx.length && !rr.length && <div className="px-5 pb-4 text-sm text-muted-foreground">추천 과목 없음</div>}</TermCard>; })}</div></>}
     </>}
     </>}
