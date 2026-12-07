@@ -27786,7 +27786,21 @@
   "retake": {
    "keep": "latest",
    "maxGrade": "A",
-   "eligible": ["B+", "B0", "B", "C+", "C0", "C", "D+", "D0", "D", "F"]
+   "eligible": ["B+", "B0", "B", "C+", "C0", "C", "D+", "D0", "D", "F"],
+   "alt": {
+    "HBMA1003": "HBEC0029",
+    "HBMA1006": "HBEC0031",
+    "HBMA1016": "HBEC0034",
+    "HBLA5013": "HBLA5210",
+    "HBLA5014": "HBLA5210",
+    "HBLA5074": "HBLA5201",
+    "HBLA5075": "HBLA5202"
+   }
+  },
+  "abandon": {
+   "minSem": 6,
+   "maxCr": 6,
+   "codes": ["HBLA0321", "HBLA5005", "HBLA5015", "HBLA5044", "HBLA5061", "HBLA5206", "HBLF0025"]
   },
   "edition": "term",
   "transferUnknown": [

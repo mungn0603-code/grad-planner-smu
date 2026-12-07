@@ -1,0 +1,4009 @@
+{
+ "workers_ai_latency": {
+  "n": 15,
+  "mean_ms": 261.6,
+  "p50_ms": 234.2,
+  "p95_ms": 399.3,
+  "min_ms": 190.5,
+  "max_ms": 537.1
+ },
+ "arms": {
+  "baseline_1000": {
+   "chunks": 2108,
+   "avg_len": 858.9,
+   "max_len": 1109,
+   "prep_sec": 76.3,
+   "query_search_ms": 8.65,
+   "all": {
+    "n": 108,
+    "R@1": 0.7685,
+    "R@5": 0.9537,
+    "R@20": 1.0,
+    "MRR@10": 0.8412
+   },
+   "no_leak": {
+    "n": 90,
+    "R@1": 0.7222,
+    "R@5": 0.9444,
+    "R@20": 1.0,
+    "MRR@10": 0.8094
+   },
+   "regulations": {
+    "n": 46,
+    "R@1": 0.7174,
+    "R@5": 0.9348,
+    "R@20": 1.0,
+    "MRR@10": 0.8052
+   },
+   "table_heavy": {
+    "n": 15,
+    "R@1": 0.6,
+    "R@5": 0.8667,
+    "R@20": 1.0,
+    "MRR@10": 0.7136
+   },
+   "missed_top5": [
+    7,
+    32,
+    36,
+    53,
+    76
+   ],
+   "per_query": [
+    {
+     "qid": 1,
+     "folder": "01_학칙규정",
+     "leak": false,
+     "rank": 3,
+     "top_cos": 0.6527
+    },
+    {
+     "qid": 2,
+     "folder": "01_학칙규정",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6674
+    },
+    {
+     "qid": 3,
+     "folder": "01_학칙규정",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7661
+    },
+    {
+     "qid": 4,
+     "folder": "01_학칙규정",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6538
+    },
+    {
+     "qid": 5,
+     "folder": "01_학칙규정",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7014
+    },
+    {
+     "qid": 6,
+     "folder": "01_학칙규정",
+     "leak": true,
+     "rank": 1,
+     "top_cos": 0.7086
+    },
+    {
+     "qid": 7,
+     "folder": "01_학칙규정",
+     "leak": false,
+     "rank": 7,
+     "top_cos": 0.6366
+    },
+    {
+     "qid": 8,
+     "folder": "02_수강",
+     "leak": true,
+     "rank": 1,
+     "top_cos": 0.7447
+    },
+    {
+     "qid": 9,
+     "folder": "02_수강",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6744
+    },
+    {
+     "qid": 10,
+     "folder": "02_수강",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6399
+    },
+    {
+     "qid": 11,
+     "folder": "02_수강",
+     "leak": true,
+     "rank": 1,
+     "top_cos": 0.7521
+    },
+    {
+     "qid": 12,
+     "folder": "02_수강",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6956
+    },
+    {
+     "qid": 13,
+     "folder": "02_수강",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7606
+    },
+    {
+     "qid": 14,
+     "folder": "02_수강",
+     "leak": false,
+     "rank": 5,
+     "top_cos": 0.683
+    },
+    {
+     "qid": 15,
+     "folder": "02_수강",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7155
+    },
+    {
+     "qid": 16,
+     "folder": "03_학적",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6699
+    },
+    {
+     "qid": 17,
+     "folder": "03_학적",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7132
+    },
+    {
+     "qid": 18,
+     "folder": "03_학적",
+     "leak": true,
+     "rank": 1,
+     "top_cos": 0.7544
+    },
+    {
+     "qid": 19,
+     "folder": "03_학적",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7283
+    },
+    {
+     "qid": 20,
+     "folder": "03_학적",
+     "leak": false,
+     "rank": 4,
+     "top_cos": 0.6485
+    },
+    {
+     "qid": 21,
+     "folder": "03_학적",
+     "leak": false,
+     "rank": 3,
+     "top_cos": 0.6526
+    },
+    {
+     "qid": 22,
+     "folder": "03_학적",
+     "leak": false,
+     "rank": 3,
+     "top_cos": 0.7085
+    },
+    {
+     "qid": 23,
+     "folder": "04_다전공",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7002
+    },
+    {
+     "qid": 24,
+     "folder": "04_다전공",
+     "leak": false,
+     "rank": 2,
+     "top_cos": 0.7674
+    },
+    {
+     "qid": 25,
+     "folder": "04_다전공",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7227
+    },
+    {
+     "qid": 26,
+     "folder": "04_다전공",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7029
+    },
+    {
+     "qid": 27,
+     "folder": "04_다전공",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6608
+    },
+    {
+     "qid": 28,
+     "folder": "04_다전공",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6544
+    },
+    {
+     "qid": 29,
+     "folder": "04_다전공",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7435
+    },
+    {
+     "qid": 30,
+     "folder": "05_졸업",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7368
+    },
+    {
+     "qid": 31,
+     "folder": "05_졸업",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.738
+    },
+    {
+     "qid": 32,
+     "folder": "05_졸업",
+     "leak": false,
+     "rank": 17,
+     "top_cos": 0.6407
+    },
+    {
+     "qid": 33,
+     "folder": "05_졸업",
+     "leak": true,
+     "rank": 1,
+     "top_cos": 0.8096
+    },
+    {
+     "qid": 34,
+     "folder": "05_졸업",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6797
+    },
+    {
+     "qid": 35,
+     "folder": "05_졸업",
+     "leak": true,
+     "rank": 1,
+     "top_cos": 0.7364
+    },
+    {
+     "qid": 36,
+     "folder": "05_졸업",
+     "leak": false,
+     "rank": 9,
+     "top_cos": 0.7135
+    },
+    {
+     "qid": 37,
+     "folder": "05_졸업",
+     "leak": false,
+     "rank": 2,
+     "top_cos": 0.6499
+    },
+    {
+     "qid": 38,
+     "folder": "06_성적",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7091
+    },
+    {
+     "qid": 39,
+     "folder": "06_성적",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6572
+    },
+    {
+     "qid": 40,
+     "folder": "06_성적",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6248
+    },
+    {
+     "qid": 41,
+     "folder": "06_성적",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.5232
+    },
+    {
+     "qid": 42,
+     "folder": "07_장학",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.708
+    },
+    {
+     "qid": 43,
+     "folder": "07_장학",
+     "leak": false,
+     "rank": 2,
+     "top_cos": 0.6946
+    },
+    {
+     "qid": 44,
+     "folder": "07_장학",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.687
+    },
+    {
+     "qid": 45,
+     "folder": "07_장학",
+     "leak": false,
+     "rank": 3,
+     "top_cos": 0.672
+    },
+    {
+     "qid": 46,
+     "folder": "07_장학",
+     "leak": false,
+     "rank": 2,
+     "top_cos": 0.6759
+    },
+    {
+     "qid": 47,
+     "folder": "08_학사일정",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6717
+    },
+    {
+     "qid": 48,
+     "folder": "08_학사일정",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7472
+    },
+    {
+     "qid": 49,
+     "folder": "08_학사일정",
+     "leak": false,
+     "rank": 2,
+     "top_cos": 0.6624
+    },
+    {
+     "qid": 50,
+     "folder": "09_FAQ",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6051
+    },
+    {
+     "qid": 51,
+     "folder": "09_FAQ",
+     "leak": true,
+     "rank": 1,
+     "top_cos": 0.7134
+    },
+    {
+     "qid": 52,
+     "folder": "09_FAQ",
+     "leak": false,
+     "rank": 5,
+     "top_cos": 0.5581
+    },
+    {
+     "qid": 53,
+     "folder": "09_FAQ",
+     "leak": false,
+     "rank": 10,
+     "top_cos": 0.6836
+    },
+    {
+     "qid": 54,
+     "folder": "09_FAQ",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7993
+    },
+    {
+     "qid": 55,
+     "folder": "09_FAQ",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.5941
+    },
+    {
+     "qid": 56,
+     "folder": "09_FAQ",
+     "leak": true,
+     "rank": 1,
+     "top_cos": 0.7666
+    },
+    {
+     "qid": 57,
+     "folder": "10_학생생활",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.693
+    },
+    {
+     "qid": 58,
+     "folder": "10_학생생활",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.5973
+    },
+    {
+     "qid": 59,
+     "folder": "10_학생생활",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6585
+    },
+    {
+     "qid": 60,
+     "folder": "10_학생생활",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6047
+    },
+    {
+     "qid": 61,
+     "folder": "10_학생생활",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.5772
+    },
+    {
+     "qid": 62,
+     "folder": "10_학생생활",
+     "leak": false,
+     "rank": 2,
+     "top_cos": 0.5893
+    },
+    {
+     "qid": 63,
+     "folder": "11_교육과정",
+     "leak": false,
+     "rank": 5,
+     "top_cos": 0.6764
+    },
+    {
+     "qid": 64,
+     "folder": "11_교육과정",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6526
+    },
+    {
+     "qid": 65,
+     "folder": "11_교육과정",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7517
+    },
+    {
+     "qid": 66,
+     "folder": "11_교육과정",
+     "leak": true,
+     "rank": 1,
+     "top_cos": 0.8034
+    },
+    {
+     "qid": 67,
+     "folder": "11_교육과정",
+     "leak": false,
+     "rank": 2,
+     "top_cos": 0.6031
+    },
+    {
+     "qid": 68,
+     "folder": "11_교육과정",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7159
+    },
+    {
+     "qid": 69,
+     "folder": "11_교육과정",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6684
+    },
+    {
+     "qid": 70,
+     "folder": "11_교육과정",
+     "leak": false,
+     "rank": 4,
+     "top_cos": 0.6849
+    },
+    {
+     "qid": 71,
+     "folder": "11_교육과정",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7256
+    },
+    {
+     "qid": 72,
+     "folder": "11_교육과정",
+     "leak": true,
+     "rank": 1,
+     "top_cos": 0.7968
+    },
+    {
+     "qid": 73,
+     "folder": "12_SM-CDR",
+     "leak": true,
+     "rank": 1,
+     "top_cos": 0.6172
+    },
+    {
+     "qid": 74,
+     "folder": "12_SM-CDR",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6214
+    },
+    {
+     "qid": 75,
+     "folder": "12_SM-CDR",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7017
+    },
+    {
+     "qid": 76,
+     "folder": "12_SM-CDR",
+     "leak": false,
+     "rank": 7,
+     "top_cos": 0.7068
+    },
+    {
+     "qid": 77,
+     "folder": "12_SM-CDR",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7087
+    },
+    {
+     "qid": 78,
+     "folder": "12_SM-CDR",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6565
+    },
+    {
+     "qid": 79,
+     "folder": "12_SM-CDR",
+     "leak": true,
+     "rank": 1,
+     "top_cos": 0.6601
+    },
+    {
+     "qid": 80,
+     "folder": "12_SM-CDR",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6461
+    },
+    {
+     "qid": 81,
+     "folder": "13_교양",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6155
+    },
+    {
+     "qid": 82,
+     "folder": "13_교양",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6769
+    },
+    {
+     "qid": 83,
+     "folder": "13_교양",
+     "leak": false,
+     "rank": 3,
+     "top_cos": 0.6811
+    },
+    {
+     "qid": 84,
+     "folder": "13_교양",
+     "leak": false,
+     "rank": 2,
+     "top_cos": 0.645
+    },
+    {
+     "qid": 85,
+     "folder": "14_학과안내",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7014
+    },
+    {
+     "qid": 86,
+     "folder": "14_학과안내",
+     "leak": false,
+     "rank": 4,
+     "top_cos": 0.7539
+    },
+    {
+     "qid": 87,
+     "folder": "14_학과안내",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7249
+    },
+    {
+     "qid": 88,
+     "folder": "14_학과안내",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7537
+    },
+    {
+     "qid": 89,
+     "folder": "14_학과안내",
+     "leak": true,
+     "rank": 1,
+     "top_cos": 0.8035
+    },
+    {
+     "qid": 90,
+     "folder": "14_학과안내",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6875
+    },
+    {
+     "qid": 91,
+     "folder": "14_학과안내",
+     "leak": false,
+     "rank": 3,
+     "top_cos": 0.7318
+    },
+    {
+     "qid": 92,
+     "folder": "14_학과안내",
+     "leak": true,
+     "rank": 1,
+     "top_cos": 0.7714
+    },
+    {
+     "qid": 93,
+     "folder": "15_학과공지",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7734
+    },
+    {
+     "qid": 94,
+     "folder": "15_학과공지",
+     "leak": true,
+     "rank": 1,
+     "top_cos": 0.7762
+    },
+    {
+     "qid": 95,
+     "folder": "15_학과공지",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6709
+    },
+    {
+     "qid": 96,
+     "folder": "15_학과공지",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6917
+    },
+    {
+     "qid": 97,
+     "folder": "15_학과공지",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7695
+    },
+    {
+     "qid": 98,
+     "folder": "15_학과공지",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7257
+    },
+    {
+     "qid": 99,
+     "folder": "15_학과공지",
+     "leak": true,
+     "rank": 1,
+     "top_cos": 0.7447
+    },
+    {
+     "qid": 100,
+     "folder": "15_학과공지",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7668
+    },
+    {
+     "qid": 101,
+     "folder": "15_학과공지",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6669
+    },
+    {
+     "qid": 102,
+     "folder": "15_학과공지",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6758
+    },
+    {
+     "qid": 103,
+     "folder": "15_학과공지",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7639
+    },
+    {
+     "qid": 104,
+     "folder": "15_학과공지",
+     "leak": true,
+     "rank": 1,
+     "top_cos": 0.7313
+    },
+    {
+     "qid": 105,
+     "folder": "15_학과공지",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7803
+    },
+    {
+     "qid": 106,
+     "folder": "15_학과공지",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7326
+    },
+    {
+     "qid": 107,
+     "folder": "15_학과공지",
+     "leak": true,
+     "rank": 1,
+     "top_cos": 0.8274
+    },
+    {
+     "qid": 108,
+     "folder": "15_학과공지",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7822
+    }
+   ]
+  },
+  "baseline_1000_d2q": {
+   "chunks": 2108,
+   "avg_len": 858.9,
+   "max_len": 1109,
+   "prep_sec": 0.5,
+   "query_search_ms": 8.85,
+   "all": {
+    "n": 108,
+    "R@1": 0.75,
+    "R@5": 0.9815,
+    "R@20": 1.0,
+    "MRR@10": 0.8485
+   },
+   "no_leak": {
+    "n": 90,
+    "R@1": 0.7111,
+    "R@5": 0.9778,
+    "R@20": 1.0,
+    "MRR@10": 0.8238
+   },
+   "regulations": {
+    "n": 46,
+    "R@1": 0.7391,
+    "R@5": 0.9783,
+    "R@20": 1.0,
+    "MRR@10": 0.8478
+   },
+   "table_heavy": {
+    "n": 15,
+    "R@1": 0.6,
+    "R@5": 1.0,
+    "R@20": 1.0,
+    "MRR@10": 0.7433
+   },
+   "missed_top5": [
+    32,
+    76
+   ],
+   "per_query": [
+    {
+     "qid": 1,
+     "folder": "01_학칙규정",
+     "leak": false,
+     "rank": 4,
+     "top_cos": 0.6527
+    },
+    {
+     "qid": 2,
+     "folder": "01_학칙규정",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6674
+    },
+    {
+     "qid": 3,
+     "folder": "01_학칙규정",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7661
+    },
+    {
+     "qid": 4,
+     "folder": "01_학칙규정",
+     "leak": false,
+     "rank": 2,
+     "top_cos": 0.6538
+    },
+    {
+     "qid": 5,
+     "folder": "01_학칙규정",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7014
+    },
+    {
+     "qid": 6,
+     "folder": "01_학칙규정",
+     "leak": true,
+     "rank": 1,
+     "top_cos": 0.7086
+    },
+    {
+     "qid": 7,
+     "folder": "01_학칙규정",
+     "leak": false,
+     "rank": 2,
+     "top_cos": 0.6366
+    },
+    {
+     "qid": 8,
+     "folder": "02_수강",
+     "leak": true,
+     "rank": 1,
+     "top_cos": 0.7447
+    },
+    {
+     "qid": 9,
+     "folder": "02_수강",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6744
+    },
+    {
+     "qid": 10,
+     "folder": "02_수강",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6399
+    },
+    {
+     "qid": 11,
+     "folder": "02_수강",
+     "leak": true,
+     "rank": 1,
+     "top_cos": 0.7521
+    },
+    {
+     "qid": 12,
+     "folder": "02_수강",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6956
+    },
+    {
+     "qid": 13,
+     "folder": "02_수강",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7606
+    },
+    {
+     "qid": 14,
+     "folder": "02_수강",
+     "leak": false,
+     "rank": 2,
+     "top_cos": 0.683
+    },
+    {
+     "qid": 15,
+     "folder": "02_수강",
+     "leak": false,
+     "rank": 2,
+     "top_cos": 0.7155
+    },
+    {
+     "qid": 16,
+     "folder": "03_학적",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6699
+    },
+    {
+     "qid": 17,
+     "folder": "03_학적",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7132
+    },
+    {
+     "qid": 18,
+     "folder": "03_학적",
+     "leak": true,
+     "rank": 1,
+     "top_cos": 0.7544
+    },
+    {
+     "qid": 19,
+     "folder": "03_학적",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7283
+    },
+    {
+     "qid": 20,
+     "folder": "03_학적",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6485
+    },
+    {
+     "qid": 21,
+     "folder": "03_학적",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6526
+    },
+    {
+     "qid": 22,
+     "folder": "03_학적",
+     "leak": false,
+     "rank": 2,
+     "top_cos": 0.7085
+    },
+    {
+     "qid": 23,
+     "folder": "04_다전공",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7002
+    },
+    {
+     "qid": 24,
+     "folder": "04_다전공",
+     "leak": false,
+     "rank": 2,
+     "top_cos": 0.7674
+    },
+    {
+     "qid": 25,
+     "folder": "04_다전공",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7227
+    },
+    {
+     "qid": 26,
+     "folder": "04_다전공",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7029
+    },
+    {
+     "qid": 27,
+     "folder": "04_다전공",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6608
+    },
+    {
+     "qid": 28,
+     "folder": "04_다전공",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6544
+    },
+    {
+     "qid": 29,
+     "folder": "04_다전공",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7435
+    },
+    {
+     "qid": 30,
+     "folder": "05_졸업",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7368
+    },
+    {
+     "qid": 31,
+     "folder": "05_졸업",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.738
+    },
+    {
+     "qid": 32,
+     "folder": "05_졸업",
+     "leak": false,
+     "rank": 6,
+     "top_cos": 0.6407
+    },
+    {
+     "qid": 33,
+     "folder": "05_졸업",
+     "leak": true,
+     "rank": 1,
+     "top_cos": 0.8096
+    },
+    {
+     "qid": 34,
+     "folder": "05_졸업",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6797
+    },
+    {
+     "qid": 35,
+     "folder": "05_졸업",
+     "leak": true,
+     "rank": 1,
+     "top_cos": 0.7364
+    },
+    {
+     "qid": 36,
+     "folder": "05_졸업",
+     "leak": false,
+     "rank": 4,
+     "top_cos": 0.7135
+    },
+    {
+     "qid": 37,
+     "folder": "05_졸업",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6499
+    },
+    {
+     "qid": 38,
+     "folder": "06_성적",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7091
+    },
+    {
+     "qid": 39,
+     "folder": "06_성적",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6572
+    },
+    {
+     "qid": 40,
+     "folder": "06_성적",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6248
+    },
+    {
+     "qid": 41,
+     "folder": "06_성적",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.5232
+    },
+    {
+     "qid": 42,
+     "folder": "07_장학",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.708
+    },
+    {
+     "qid": 43,
+     "folder": "07_장학",
+     "leak": false,
+     "rank": 3,
+     "top_cos": 0.6946
+    },
+    {
+     "qid": 44,
+     "folder": "07_장학",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.687
+    },
+    {
+     "qid": 45,
+     "folder": "07_장학",
+     "leak": false,
+     "rank": 2,
+     "top_cos": 0.672
+    },
+    {
+     "qid": 46,
+     "folder": "07_장학",
+     "leak": false,
+     "rank": 2,
+     "top_cos": 0.6759
+    },
+    {
+     "qid": 47,
+     "folder": "08_학사일정",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6717
+    },
+    {
+     "qid": 48,
+     "folder": "08_학사일정",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7472
+    },
+    {
+     "qid": 49,
+     "folder": "08_학사일정",
+     "leak": false,
+     "rank": 2,
+     "top_cos": 0.6624
+    },
+    {
+     "qid": 50,
+     "folder": "09_FAQ",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6051
+    },
+    {
+     "qid": 51,
+     "folder": "09_FAQ",
+     "leak": true,
+     "rank": 1,
+     "top_cos": 0.7134
+    },
+    {
+     "qid": 52,
+     "folder": "09_FAQ",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.5581
+    },
+    {
+     "qid": 53,
+     "folder": "09_FAQ",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6836
+    },
+    {
+     "qid": 54,
+     "folder": "09_FAQ",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7993
+    },
+    {
+     "qid": 55,
+     "folder": "09_FAQ",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.5941
+    },
+    {
+     "qid": 56,
+     "folder": "09_FAQ",
+     "leak": true,
+     "rank": 1,
+     "top_cos": 0.7666
+    },
+    {
+     "qid": 57,
+     "folder": "10_학생생활",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.693
+    },
+    {
+     "qid": 58,
+     "folder": "10_학생생활",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.5973
+    },
+    {
+     "qid": 59,
+     "folder": "10_학생생활",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6585
+    },
+    {
+     "qid": 60,
+     "folder": "10_학생생활",
+     "leak": false,
+     "rank": 2,
+     "top_cos": 0.6047
+    },
+    {
+     "qid": 61,
+     "folder": "10_학생생활",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.5772
+    },
+    {
+     "qid": 62,
+     "folder": "10_학생생활",
+     "leak": false,
+     "rank": 2,
+     "top_cos": 0.5893
+    },
+    {
+     "qid": 63,
+     "folder": "11_교육과정",
+     "leak": false,
+     "rank": 5,
+     "top_cos": 0.6764
+    },
+    {
+     "qid": 64,
+     "folder": "11_교육과정",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6526
+    },
+    {
+     "qid": 65,
+     "folder": "11_교육과정",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7517
+    },
+    {
+     "qid": 66,
+     "folder": "11_교육과정",
+     "leak": true,
+     "rank": 1,
+     "top_cos": 0.8034
+    },
+    {
+     "qid": 67,
+     "folder": "11_교육과정",
+     "leak": false,
+     "rank": 2,
+     "top_cos": 0.6031
+    },
+    {
+     "qid": 68,
+     "folder": "11_교육과정",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7159
+    },
+    {
+     "qid": 69,
+     "folder": "11_교육과정",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6684
+    },
+    {
+     "qid": 70,
+     "folder": "11_교육과정",
+     "leak": false,
+     "rank": 5,
+     "top_cos": 0.6849
+    },
+    {
+     "qid": 71,
+     "folder": "11_교육과정",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7256
+    },
+    {
+     "qid": 72,
+     "folder": "11_교육과정",
+     "leak": true,
+     "rank": 1,
+     "top_cos": 0.7968
+    },
+    {
+     "qid": 73,
+     "folder": "12_SM-CDR",
+     "leak": true,
+     "rank": 1,
+     "top_cos": 0.6172
+    },
+    {
+     "qid": 74,
+     "folder": "12_SM-CDR",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6214
+    },
+    {
+     "qid": 75,
+     "folder": "12_SM-CDR",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7017
+    },
+    {
+     "qid": 76,
+     "folder": "12_SM-CDR",
+     "leak": false,
+     "rank": 8,
+     "top_cos": 0.7068
+    },
+    {
+     "qid": 77,
+     "folder": "12_SM-CDR",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7087
+    },
+    {
+     "qid": 78,
+     "folder": "12_SM-CDR",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6565
+    },
+    {
+     "qid": 79,
+     "folder": "12_SM-CDR",
+     "leak": true,
+     "rank": 1,
+     "top_cos": 0.6601
+    },
+    {
+     "qid": 80,
+     "folder": "12_SM-CDR",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6461
+    },
+    {
+     "qid": 81,
+     "folder": "13_교양",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6155
+    },
+    {
+     "qid": 82,
+     "folder": "13_교양",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6769
+    },
+    {
+     "qid": 83,
+     "folder": "13_교양",
+     "leak": false,
+     "rank": 3,
+     "top_cos": 0.6811
+    },
+    {
+     "qid": 84,
+     "folder": "13_교양",
+     "leak": false,
+     "rank": 2,
+     "top_cos": 0.645
+    },
+    {
+     "qid": 85,
+     "folder": "14_학과안내",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7014
+    },
+    {
+     "qid": 86,
+     "folder": "14_학과안내",
+     "leak": false,
+     "rank": 5,
+     "top_cos": 0.7539
+    },
+    {
+     "qid": 87,
+     "folder": "14_학과안내",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7249
+    },
+    {
+     "qid": 88,
+     "folder": "14_학과안내",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7537
+    },
+    {
+     "qid": 89,
+     "folder": "14_학과안내",
+     "leak": true,
+     "rank": 1,
+     "top_cos": 0.8035
+    },
+    {
+     "qid": 90,
+     "folder": "14_학과안내",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6875
+    },
+    {
+     "qid": 91,
+     "folder": "14_학과안내",
+     "leak": false,
+     "rank": 3,
+     "top_cos": 0.7318
+    },
+    {
+     "qid": 92,
+     "folder": "14_학과안내",
+     "leak": true,
+     "rank": 1,
+     "top_cos": 0.7714
+    },
+    {
+     "qid": 93,
+     "folder": "15_학과공지",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7734
+    },
+    {
+     "qid": 94,
+     "folder": "15_학과공지",
+     "leak": true,
+     "rank": 2,
+     "top_cos": 0.7762
+    },
+    {
+     "qid": 95,
+     "folder": "15_학과공지",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6709
+    },
+    {
+     "qid": 96,
+     "folder": "15_학과공지",
+     "leak": false,
+     "rank": 2,
+     "top_cos": 0.6917
+    },
+    {
+     "qid": 97,
+     "folder": "15_학과공지",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7695
+    },
+    {
+     "qid": 98,
+     "folder": "15_학과공지",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7257
+    },
+    {
+     "qid": 99,
+     "folder": "15_학과공지",
+     "leak": true,
+     "rank": 1,
+     "top_cos": 0.7447
+    },
+    {
+     "qid": 100,
+     "folder": "15_학과공지",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7668
+    },
+    {
+     "qid": 101,
+     "folder": "15_학과공지",
+     "leak": false,
+     "rank": 2,
+     "top_cos": 0.6669
+    },
+    {
+     "qid": 102,
+     "folder": "15_학과공지",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6758
+    },
+    {
+     "qid": 103,
+     "folder": "15_학과공지",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7639
+    },
+    {
+     "qid": 104,
+     "folder": "15_학과공지",
+     "leak": true,
+     "rank": 1,
+     "top_cos": 0.7313
+    },
+    {
+     "qid": 105,
+     "folder": "15_학과공지",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7803
+    },
+    {
+     "qid": 106,
+     "folder": "15_학과공지",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7326
+    },
+    {
+     "qid": 107,
+     "folder": "15_학과공지",
+     "leak": true,
+     "rank": 1,
+     "top_cos": 0.8274
+    },
+    {
+     "qid": 108,
+     "folder": "15_학과공지",
+     "leak": false,
+     "rank": 4,
+     "top_cos": 0.7822
+    }
+   ]
+  },
+  "article_boundary": {
+   "chunks": 2578,
+   "avg_len": 705.2,
+   "max_len": 1109,
+   "prep_sec": 97.2,
+   "query_search_ms": 10.65,
+   "all": {
+    "n": 108,
+    "R@1": 0.7778,
+    "R@5": 0.9537,
+    "R@20": 1.0,
+    "MRR@10": 0.8497
+   },
+   "no_leak": {
+    "n": 90,
+    "R@1": 0.7333,
+    "R@5": 0.9444,
+    "R@20": 1.0,
+    "MRR@10": 0.8197
+   },
+   "regulations": {
+    "n": 46,
+    "R@1": 0.6957,
+    "R@5": 0.9348,
+    "R@20": 1.0,
+    "MRR@10": 0.8027
+   },
+   "table_heavy": {
+    "n": 15,
+    "R@1": 0.6,
+    "R@5": 0.8,
+    "R@20": 1.0,
+    "MRR@10": 0.7135
+   },
+   "missed_top5": [
+    7,
+    32,
+    36,
+    53,
+    63
+   ],
+   "per_query": [
+    {
+     "qid": 1,
+     "folder": "01_학칙규정",
+     "leak": false,
+     "rank": 2,
+     "top_cos": 0.6075
+    },
+    {
+     "qid": 2,
+     "folder": "01_학칙규정",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7102
+    },
+    {
+     "qid": 3,
+     "folder": "01_학칙규정",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7535
+    },
+    {
+     "qid": 4,
+     "folder": "01_학칙규정",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6787
+    },
+    {
+     "qid": 5,
+     "folder": "01_학칙규정",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7093
+    },
+    {
+     "qid": 6,
+     "folder": "01_학칙규정",
+     "leak": true,
+     "rank": 1,
+     "top_cos": 0.7114
+    },
+    {
+     "qid": 7,
+     "folder": "01_학칙규정",
+     "leak": false,
+     "rank": 7,
+     "top_cos": 0.6573
+    },
+    {
+     "qid": 8,
+     "folder": "02_수강",
+     "leak": true,
+     "rank": 1,
+     "top_cos": 0.7447
+    },
+    {
+     "qid": 9,
+     "folder": "02_수강",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6734
+    },
+    {
+     "qid": 10,
+     "folder": "02_수강",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6633
+    },
+    {
+     "qid": 11,
+     "folder": "02_수강",
+     "leak": true,
+     "rank": 1,
+     "top_cos": 0.7675
+    },
+    {
+     "qid": 12,
+     "folder": "02_수강",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6965
+    },
+    {
+     "qid": 13,
+     "folder": "02_수강",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7449
+    },
+    {
+     "qid": 14,
+     "folder": "02_수강",
+     "leak": false,
+     "rank": 5,
+     "top_cos": 0.6922
+    },
+    {
+     "qid": 15,
+     "folder": "02_수강",
+     "leak": false,
+     "rank": 3,
+     "top_cos": 0.6732
+    },
+    {
+     "qid": 16,
+     "folder": "03_학적",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6699
+    },
+    {
+     "qid": 17,
+     "folder": "03_학적",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7397
+    },
+    {
+     "qid": 18,
+     "folder": "03_학적",
+     "leak": true,
+     "rank": 1,
+     "top_cos": 0.7544
+    },
+    {
+     "qid": 19,
+     "folder": "03_학적",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7283
+    },
+    {
+     "qid": 20,
+     "folder": "03_학적",
+     "leak": false,
+     "rank": 4,
+     "top_cos": 0.6097
+    },
+    {
+     "qid": 21,
+     "folder": "03_학적",
+     "leak": false,
+     "rank": 2,
+     "top_cos": 0.6526
+    },
+    {
+     "qid": 22,
+     "folder": "03_학적",
+     "leak": false,
+     "rank": 2,
+     "top_cos": 0.7085
+    },
+    {
+     "qid": 23,
+     "folder": "04_다전공",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7002
+    },
+    {
+     "qid": 24,
+     "folder": "04_다전공",
+     "leak": false,
+     "rank": 2,
+     "top_cos": 0.7674
+    },
+    {
+     "qid": 25,
+     "folder": "04_다전공",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7227
+    },
+    {
+     "qid": 26,
+     "folder": "04_다전공",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.732
+    },
+    {
+     "qid": 27,
+     "folder": "04_다전공",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6396
+    },
+    {
+     "qid": 28,
+     "folder": "04_다전공",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6539
+    },
+    {
+     "qid": 29,
+     "folder": "04_다전공",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7674
+    },
+    {
+     "qid": 30,
+     "folder": "05_졸업",
+     "leak": false,
+     "rank": 2,
+     "top_cos": 0.7369
+    },
+    {
+     "qid": 31,
+     "folder": "05_졸업",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7454
+    },
+    {
+     "qid": 32,
+     "folder": "05_졸업",
+     "leak": false,
+     "rank": 19,
+     "top_cos": 0.6248
+    },
+    {
+     "qid": 33,
+     "folder": "05_졸업",
+     "leak": true,
+     "rank": 1,
+     "top_cos": 0.8096
+    },
+    {
+     "qid": 34,
+     "folder": "05_졸업",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6905
+    },
+    {
+     "qid": 35,
+     "folder": "05_졸업",
+     "leak": true,
+     "rank": 1,
+     "top_cos": 0.7364
+    },
+    {
+     "qid": 36,
+     "folder": "05_졸업",
+     "leak": false,
+     "rank": 6,
+     "top_cos": 0.7036
+    },
+    {
+     "qid": 37,
+     "folder": "05_졸업",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6297
+    },
+    {
+     "qid": 38,
+     "folder": "06_성적",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7164
+    },
+    {
+     "qid": 39,
+     "folder": "06_성적",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7114
+    },
+    {
+     "qid": 40,
+     "folder": "06_성적",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6106
+    },
+    {
+     "qid": 41,
+     "folder": "06_성적",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.5331
+    },
+    {
+     "qid": 42,
+     "folder": "07_장학",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6846
+    },
+    {
+     "qid": 43,
+     "folder": "07_장학",
+     "leak": false,
+     "rank": 3,
+     "top_cos": 0.6944
+    },
+    {
+     "qid": 44,
+     "folder": "07_장학",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7001
+    },
+    {
+     "qid": 45,
+     "folder": "07_장학",
+     "leak": false,
+     "rank": 2,
+     "top_cos": 0.672
+    },
+    {
+     "qid": 46,
+     "folder": "07_장학",
+     "leak": false,
+     "rank": 2,
+     "top_cos": 0.6721
+    },
+    {
+     "qid": 47,
+     "folder": "08_학사일정",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6717
+    },
+    {
+     "qid": 48,
+     "folder": "08_학사일정",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7248
+    },
+    {
+     "qid": 49,
+     "folder": "08_학사일정",
+     "leak": false,
+     "rank": 4,
+     "top_cos": 0.6624
+    },
+    {
+     "qid": 50,
+     "folder": "09_FAQ",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6051
+    },
+    {
+     "qid": 51,
+     "folder": "09_FAQ",
+     "leak": true,
+     "rank": 1,
+     "top_cos": 0.7134
+    },
+    {
+     "qid": 52,
+     "folder": "09_FAQ",
+     "leak": false,
+     "rank": 5,
+     "top_cos": 0.5873
+    },
+    {
+     "qid": 53,
+     "folder": "09_FAQ",
+     "leak": false,
+     "rank": 11,
+     "top_cos": 0.6836
+    },
+    {
+     "qid": 54,
+     "folder": "09_FAQ",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7993
+    },
+    {
+     "qid": 55,
+     "folder": "09_FAQ",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.5941
+    },
+    {
+     "qid": 56,
+     "folder": "09_FAQ",
+     "leak": true,
+     "rank": 1,
+     "top_cos": 0.7666
+    },
+    {
+     "qid": 57,
+     "folder": "10_학생생활",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6605
+    },
+    {
+     "qid": 58,
+     "folder": "10_학생생활",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6223
+    },
+    {
+     "qid": 59,
+     "folder": "10_학생생활",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6901
+    },
+    {
+     "qid": 60,
+     "folder": "10_학생생활",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.5954
+    },
+    {
+     "qid": 61,
+     "folder": "10_학생생활",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6165
+    },
+    {
+     "qid": 62,
+     "folder": "10_학생생활",
+     "leak": false,
+     "rank": 3,
+     "top_cos": 0.6121
+    },
+    {
+     "qid": 63,
+     "folder": "11_교육과정",
+     "leak": false,
+     "rank": 7,
+     "top_cos": 0.7059
+    },
+    {
+     "qid": 64,
+     "folder": "11_교육과정",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.65
+    },
+    {
+     "qid": 65,
+     "folder": "11_교육과정",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.745
+    },
+    {
+     "qid": 66,
+     "folder": "11_교육과정",
+     "leak": true,
+     "rank": 1,
+     "top_cos": 0.8034
+    },
+    {
+     "qid": 67,
+     "folder": "11_교육과정",
+     "leak": false,
+     "rank": 2,
+     "top_cos": 0.6212
+    },
+    {
+     "qid": 68,
+     "folder": "11_교육과정",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7115
+    },
+    {
+     "qid": 69,
+     "folder": "11_교육과정",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6858
+    },
+    {
+     "qid": 70,
+     "folder": "11_교육과정",
+     "leak": false,
+     "rank": 2,
+     "top_cos": 0.6694
+    },
+    {
+     "qid": 71,
+     "folder": "11_교육과정",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7134
+    },
+    {
+     "qid": 72,
+     "folder": "11_교육과정",
+     "leak": true,
+     "rank": 1,
+     "top_cos": 0.8532
+    },
+    {
+     "qid": 73,
+     "folder": "12_SM-CDR",
+     "leak": true,
+     "rank": 1,
+     "top_cos": 0.6024
+    },
+    {
+     "qid": 74,
+     "folder": "12_SM-CDR",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6182
+    },
+    {
+     "qid": 75,
+     "folder": "12_SM-CDR",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7174
+    },
+    {
+     "qid": 76,
+     "folder": "12_SM-CDR",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6891
+    },
+    {
+     "qid": 77,
+     "folder": "12_SM-CDR",
+     "leak": false,
+     "rank": 3,
+     "top_cos": 0.7014
+    },
+    {
+     "qid": 78,
+     "folder": "12_SM-CDR",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6345
+    },
+    {
+     "qid": 79,
+     "folder": "12_SM-CDR",
+     "leak": true,
+     "rank": 1,
+     "top_cos": 0.6536
+    },
+    {
+     "qid": 80,
+     "folder": "12_SM-CDR",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7249
+    },
+    {
+     "qid": 81,
+     "folder": "13_교양",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6047
+    },
+    {
+     "qid": 82,
+     "folder": "13_교양",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6711
+    },
+    {
+     "qid": 83,
+     "folder": "13_교양",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6624
+    },
+    {
+     "qid": 84,
+     "folder": "13_교양",
+     "leak": false,
+     "rank": 3,
+     "top_cos": 0.6515
+    },
+    {
+     "qid": 85,
+     "folder": "14_학과안내",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.703
+    },
+    {
+     "qid": 86,
+     "folder": "14_학과안내",
+     "leak": false,
+     "rank": 4,
+     "top_cos": 0.7539
+    },
+    {
+     "qid": 87,
+     "folder": "14_학과안내",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7436
+    },
+    {
+     "qid": 88,
+     "folder": "14_학과안내",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7883
+    },
+    {
+     "qid": 89,
+     "folder": "14_학과안내",
+     "leak": true,
+     "rank": 1,
+     "top_cos": 0.8035
+    },
+    {
+     "qid": 90,
+     "folder": "14_학과안내",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.706
+    },
+    {
+     "qid": 91,
+     "folder": "14_학과안내",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7333
+    },
+    {
+     "qid": 92,
+     "folder": "14_학과안내",
+     "leak": true,
+     "rank": 1,
+     "top_cos": 0.7714
+    },
+    {
+     "qid": 93,
+     "folder": "15_학과공지",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7734
+    },
+    {
+     "qid": 94,
+     "folder": "15_학과공지",
+     "leak": true,
+     "rank": 1,
+     "top_cos": 0.7762
+    },
+    {
+     "qid": 95,
+     "folder": "15_학과공지",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6941
+    },
+    {
+     "qid": 96,
+     "folder": "15_학과공지",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6917
+    },
+    {
+     "qid": 97,
+     "folder": "15_학과공지",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7745
+    },
+    {
+     "qid": 98,
+     "folder": "15_학과공지",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7387
+    },
+    {
+     "qid": 99,
+     "folder": "15_학과공지",
+     "leak": true,
+     "rank": 1,
+     "top_cos": 0.7352
+    },
+    {
+     "qid": 100,
+     "folder": "15_학과공지",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7958
+    },
+    {
+     "qid": 101,
+     "folder": "15_학과공지",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6669
+    },
+    {
+     "qid": 102,
+     "folder": "15_학과공지",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6758
+    },
+    {
+     "qid": 103,
+     "folder": "15_학과공지",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7682
+    },
+    {
+     "qid": 104,
+     "folder": "15_학과공지",
+     "leak": true,
+     "rank": 1,
+     "top_cos": 0.7313
+    },
+    {
+     "qid": 105,
+     "folder": "15_학과공지",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7803
+    },
+    {
+     "qid": 106,
+     "folder": "15_학과공지",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7053
+    },
+    {
+     "qid": 107,
+     "folder": "15_학과공지",
+     "leak": true,
+     "rank": 1,
+     "top_cos": 0.8308
+    },
+    {
+     "qid": 108,
+     "folder": "15_학과공지",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7822
+    }
+   ]
+  },
+  "table_header": {
+   "chunks": 2578,
+   "avg_len": 705.3,
+   "max_len": 1109,
+   "prep_sec": 3.5,
+   "query_search_ms": 10.89,
+   "all": {
+    "n": 108,
+    "R@1": 0.7778,
+    "R@5": 0.9537,
+    "R@20": 1.0,
+    "MRR@10": 0.8497
+   },
+   "no_leak": {
+    "n": 90,
+    "R@1": 0.7333,
+    "R@5": 0.9444,
+    "R@20": 1.0,
+    "MRR@10": 0.8197
+   },
+   "regulations": {
+    "n": 46,
+    "R@1": 0.6957,
+    "R@5": 0.9348,
+    "R@20": 1.0,
+    "MRR@10": 0.8027
+   },
+   "table_heavy": {
+    "n": 15,
+    "R@1": 0.6,
+    "R@5": 0.8,
+    "R@20": 1.0,
+    "MRR@10": 0.7135
+   },
+   "missed_top5": [
+    7,
+    32,
+    36,
+    53,
+    63
+   ],
+   "per_query": [
+    {
+     "qid": 1,
+     "folder": "01_학칙규정",
+     "leak": false,
+     "rank": 2,
+     "top_cos": 0.6075
+    },
+    {
+     "qid": 2,
+     "folder": "01_학칙규정",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7102
+    },
+    {
+     "qid": 3,
+     "folder": "01_학칙규정",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7535
+    },
+    {
+     "qid": 4,
+     "folder": "01_학칙규정",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6787
+    },
+    {
+     "qid": 5,
+     "folder": "01_학칙규정",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7093
+    },
+    {
+     "qid": 6,
+     "folder": "01_학칙규정",
+     "leak": true,
+     "rank": 1,
+     "top_cos": 0.7114
+    },
+    {
+     "qid": 7,
+     "folder": "01_학칙규정",
+     "leak": false,
+     "rank": 7,
+     "top_cos": 0.6573
+    },
+    {
+     "qid": 8,
+     "folder": "02_수강",
+     "leak": true,
+     "rank": 1,
+     "top_cos": 0.7447
+    },
+    {
+     "qid": 9,
+     "folder": "02_수강",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6734
+    },
+    {
+     "qid": 10,
+     "folder": "02_수강",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6633
+    },
+    {
+     "qid": 11,
+     "folder": "02_수강",
+     "leak": true,
+     "rank": 1,
+     "top_cos": 0.7675
+    },
+    {
+     "qid": 12,
+     "folder": "02_수강",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6965
+    },
+    {
+     "qid": 13,
+     "folder": "02_수강",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7449
+    },
+    {
+     "qid": 14,
+     "folder": "02_수강",
+     "leak": false,
+     "rank": 5,
+     "top_cos": 0.6922
+    },
+    {
+     "qid": 15,
+     "folder": "02_수강",
+     "leak": false,
+     "rank": 3,
+     "top_cos": 0.6732
+    },
+    {
+     "qid": 16,
+     "folder": "03_학적",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6699
+    },
+    {
+     "qid": 17,
+     "folder": "03_학적",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7397
+    },
+    {
+     "qid": 18,
+     "folder": "03_학적",
+     "leak": true,
+     "rank": 1,
+     "top_cos": 0.7544
+    },
+    {
+     "qid": 19,
+     "folder": "03_학적",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7283
+    },
+    {
+     "qid": 20,
+     "folder": "03_학적",
+     "leak": false,
+     "rank": 4,
+     "top_cos": 0.6097
+    },
+    {
+     "qid": 21,
+     "folder": "03_학적",
+     "leak": false,
+     "rank": 2,
+     "top_cos": 0.6526
+    },
+    {
+     "qid": 22,
+     "folder": "03_학적",
+     "leak": false,
+     "rank": 2,
+     "top_cos": 0.7085
+    },
+    {
+     "qid": 23,
+     "folder": "04_다전공",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7002
+    },
+    {
+     "qid": 24,
+     "folder": "04_다전공",
+     "leak": false,
+     "rank": 2,
+     "top_cos": 0.7674
+    },
+    {
+     "qid": 25,
+     "folder": "04_다전공",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7227
+    },
+    {
+     "qid": 26,
+     "folder": "04_다전공",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.732
+    },
+    {
+     "qid": 27,
+     "folder": "04_다전공",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6396
+    },
+    {
+     "qid": 28,
+     "folder": "04_다전공",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6539
+    },
+    {
+     "qid": 29,
+     "folder": "04_다전공",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7674
+    },
+    {
+     "qid": 30,
+     "folder": "05_졸업",
+     "leak": false,
+     "rank": 2,
+     "top_cos": 0.7369
+    },
+    {
+     "qid": 31,
+     "folder": "05_졸업",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7454
+    },
+    {
+     "qid": 32,
+     "folder": "05_졸업",
+     "leak": false,
+     "rank": 19,
+     "top_cos": 0.6248
+    },
+    {
+     "qid": 33,
+     "folder": "05_졸업",
+     "leak": true,
+     "rank": 1,
+     "top_cos": 0.8096
+    },
+    {
+     "qid": 34,
+     "folder": "05_졸업",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6905
+    },
+    {
+     "qid": 35,
+     "folder": "05_졸업",
+     "leak": true,
+     "rank": 1,
+     "top_cos": 0.7364
+    },
+    {
+     "qid": 36,
+     "folder": "05_졸업",
+     "leak": false,
+     "rank": 6,
+     "top_cos": 0.7036
+    },
+    {
+     "qid": 37,
+     "folder": "05_졸업",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6297
+    },
+    {
+     "qid": 38,
+     "folder": "06_성적",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7164
+    },
+    {
+     "qid": 39,
+     "folder": "06_성적",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7114
+    },
+    {
+     "qid": 40,
+     "folder": "06_성적",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6106
+    },
+    {
+     "qid": 41,
+     "folder": "06_성적",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.5331
+    },
+    {
+     "qid": 42,
+     "folder": "07_장학",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6846
+    },
+    {
+     "qid": 43,
+     "folder": "07_장학",
+     "leak": false,
+     "rank": 3,
+     "top_cos": 0.6944
+    },
+    {
+     "qid": 44,
+     "folder": "07_장학",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7001
+    },
+    {
+     "qid": 45,
+     "folder": "07_장학",
+     "leak": false,
+     "rank": 2,
+     "top_cos": 0.672
+    },
+    {
+     "qid": 46,
+     "folder": "07_장학",
+     "leak": false,
+     "rank": 2,
+     "top_cos": 0.6721
+    },
+    {
+     "qid": 47,
+     "folder": "08_학사일정",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6717
+    },
+    {
+     "qid": 48,
+     "folder": "08_학사일정",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7248
+    },
+    {
+     "qid": 49,
+     "folder": "08_학사일정",
+     "leak": false,
+     "rank": 4,
+     "top_cos": 0.6624
+    },
+    {
+     "qid": 50,
+     "folder": "09_FAQ",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6051
+    },
+    {
+     "qid": 51,
+     "folder": "09_FAQ",
+     "leak": true,
+     "rank": 1,
+     "top_cos": 0.7134
+    },
+    {
+     "qid": 52,
+     "folder": "09_FAQ",
+     "leak": false,
+     "rank": 5,
+     "top_cos": 0.5873
+    },
+    {
+     "qid": 53,
+     "folder": "09_FAQ",
+     "leak": false,
+     "rank": 11,
+     "top_cos": 0.6836
+    },
+    {
+     "qid": 54,
+     "folder": "09_FAQ",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7993
+    },
+    {
+     "qid": 55,
+     "folder": "09_FAQ",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.5941
+    },
+    {
+     "qid": 56,
+     "folder": "09_FAQ",
+     "leak": true,
+     "rank": 1,
+     "top_cos": 0.7666
+    },
+    {
+     "qid": 57,
+     "folder": "10_학생생활",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6605
+    },
+    {
+     "qid": 58,
+     "folder": "10_학생생활",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6223
+    },
+    {
+     "qid": 59,
+     "folder": "10_학생생활",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6901
+    },
+    {
+     "qid": 60,
+     "folder": "10_학생생활",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.5954
+    },
+    {
+     "qid": 61,
+     "folder": "10_학생생활",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6165
+    },
+    {
+     "qid": 62,
+     "folder": "10_학생생활",
+     "leak": false,
+     "rank": 3,
+     "top_cos": 0.6121
+    },
+    {
+     "qid": 63,
+     "folder": "11_교육과정",
+     "leak": false,
+     "rank": 7,
+     "top_cos": 0.7059
+    },
+    {
+     "qid": 64,
+     "folder": "11_교육과정",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.65
+    },
+    {
+     "qid": 65,
+     "folder": "11_교육과정",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.745
+    },
+    {
+     "qid": 66,
+     "folder": "11_교육과정",
+     "leak": true,
+     "rank": 1,
+     "top_cos": 0.8034
+    },
+    {
+     "qid": 67,
+     "folder": "11_교육과정",
+     "leak": false,
+     "rank": 2,
+     "top_cos": 0.6212
+    },
+    {
+     "qid": 68,
+     "folder": "11_교육과정",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7115
+    },
+    {
+     "qid": 69,
+     "folder": "11_교육과정",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6858
+    },
+    {
+     "qid": 70,
+     "folder": "11_교육과정",
+     "leak": false,
+     "rank": 2,
+     "top_cos": 0.6694
+    },
+    {
+     "qid": 71,
+     "folder": "11_교육과정",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7134
+    },
+    {
+     "qid": 72,
+     "folder": "11_교육과정",
+     "leak": true,
+     "rank": 1,
+     "top_cos": 0.8532
+    },
+    {
+     "qid": 73,
+     "folder": "12_SM-CDR",
+     "leak": true,
+     "rank": 1,
+     "top_cos": 0.6024
+    },
+    {
+     "qid": 74,
+     "folder": "12_SM-CDR",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6182
+    },
+    {
+     "qid": 75,
+     "folder": "12_SM-CDR",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7174
+    },
+    {
+     "qid": 76,
+     "folder": "12_SM-CDR",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6891
+    },
+    {
+     "qid": 77,
+     "folder": "12_SM-CDR",
+     "leak": false,
+     "rank": 3,
+     "top_cos": 0.7014
+    },
+    {
+     "qid": 78,
+     "folder": "12_SM-CDR",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6345
+    },
+    {
+     "qid": 79,
+     "folder": "12_SM-CDR",
+     "leak": true,
+     "rank": 1,
+     "top_cos": 0.6536
+    },
+    {
+     "qid": 80,
+     "folder": "12_SM-CDR",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7249
+    },
+    {
+     "qid": 81,
+     "folder": "13_교양",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6047
+    },
+    {
+     "qid": 82,
+     "folder": "13_교양",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6711
+    },
+    {
+     "qid": 83,
+     "folder": "13_교양",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6624
+    },
+    {
+     "qid": 84,
+     "folder": "13_교양",
+     "leak": false,
+     "rank": 3,
+     "top_cos": 0.6515
+    },
+    {
+     "qid": 85,
+     "folder": "14_학과안내",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.703
+    },
+    {
+     "qid": 86,
+     "folder": "14_학과안내",
+     "leak": false,
+     "rank": 4,
+     "top_cos": 0.7539
+    },
+    {
+     "qid": 87,
+     "folder": "14_학과안내",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7436
+    },
+    {
+     "qid": 88,
+     "folder": "14_학과안내",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7883
+    },
+    {
+     "qid": 89,
+     "folder": "14_학과안내",
+     "leak": true,
+     "rank": 1,
+     "top_cos": 0.8035
+    },
+    {
+     "qid": 90,
+     "folder": "14_학과안내",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.706
+    },
+    {
+     "qid": 91,
+     "folder": "14_학과안내",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7333
+    },
+    {
+     "qid": 92,
+     "folder": "14_학과안내",
+     "leak": true,
+     "rank": 1,
+     "top_cos": 0.7714
+    },
+    {
+     "qid": 93,
+     "folder": "15_학과공지",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7734
+    },
+    {
+     "qid": 94,
+     "folder": "15_학과공지",
+     "leak": true,
+     "rank": 1,
+     "top_cos": 0.7762
+    },
+    {
+     "qid": 95,
+     "folder": "15_학과공지",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6941
+    },
+    {
+     "qid": 96,
+     "folder": "15_학과공지",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6917
+    },
+    {
+     "qid": 97,
+     "folder": "15_학과공지",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7745
+    },
+    {
+     "qid": 98,
+     "folder": "15_학과공지",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7387
+    },
+    {
+     "qid": 99,
+     "folder": "15_학과공지",
+     "leak": true,
+     "rank": 1,
+     "top_cos": 0.7352
+    },
+    {
+     "qid": 100,
+     "folder": "15_학과공지",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7958
+    },
+    {
+     "qid": 101,
+     "folder": "15_학과공지",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6669
+    },
+    {
+     "qid": 102,
+     "folder": "15_학과공지",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6758
+    },
+    {
+     "qid": 103,
+     "folder": "15_학과공지",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7682
+    },
+    {
+     "qid": 104,
+     "folder": "15_학과공지",
+     "leak": true,
+     "rank": 1,
+     "top_cos": 0.7313
+    },
+    {
+     "qid": 105,
+     "folder": "15_학과공지",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7803
+    },
+    {
+     "qid": 106,
+     "folder": "15_학과공지",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7053
+    },
+    {
+     "qid": 107,
+     "folder": "15_학과공지",
+     "leak": true,
+     "rank": 1,
+     "top_cos": 0.8308
+    },
+    {
+     "qid": 108,
+     "folder": "15_학과공지",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7822
+    }
+   ]
+  },
+  "hierarchy_prefix": {
+   "chunks": 4050,
+   "avg_len": 472.7,
+   "max_len": 1186,
+   "prep_sec": 83.8,
+   "query_search_ms": 15.01,
+   "all": {
+    "n": 108,
+    "R@1": 0.7778,
+    "R@5": 0.9537,
+    "R@20": 1.0,
+    "MRR@10": 0.8551
+   },
+   "no_leak": {
+    "n": 90,
+    "R@1": 0.7333,
+    "R@5": 0.9444,
+    "R@20": 1.0,
+    "MRR@10": 0.8261
+   },
+   "regulations": {
+    "n": 46,
+    "R@1": 0.7391,
+    "R@5": 0.9348,
+    "R@20": 1.0,
+    "MRR@10": 0.8346
+   },
+   "table_heavy": {
+    "n": 15,
+    "R@1": 0.6667,
+    "R@5": 0.8,
+    "R@20": 1.0,
+    "MRR@10": 0.7468
+   },
+   "missed_top5": [
+    7,
+    32,
+    36,
+    63,
+    76
+   ],
+   "per_query": [
+    {
+     "qid": 1,
+     "folder": "01_학칙규정",
+     "leak": false,
+     "rank": 2,
+     "top_cos": 0.5865
+    },
+    {
+     "qid": 2,
+     "folder": "01_학칙규정",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6951
+    },
+    {
+     "qid": 3,
+     "folder": "01_학칙규정",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7535
+    },
+    {
+     "qid": 4,
+     "folder": "01_학칙규정",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6787
+    },
+    {
+     "qid": 5,
+     "folder": "01_학칙규정",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7093
+    },
+    {
+     "qid": 6,
+     "folder": "01_학칙규정",
+     "leak": true,
+     "rank": 1,
+     "top_cos": 0.7114
+    },
+    {
+     "qid": 7,
+     "folder": "01_학칙규정",
+     "leak": false,
+     "rank": 7,
+     "top_cos": 0.6573
+    },
+    {
+     "qid": 8,
+     "folder": "02_수강",
+     "leak": true,
+     "rank": 1,
+     "top_cos": 0.7447
+    },
+    {
+     "qid": 9,
+     "folder": "02_수강",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6734
+    },
+    {
+     "qid": 10,
+     "folder": "02_수강",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6589
+    },
+    {
+     "qid": 11,
+     "folder": "02_수강",
+     "leak": true,
+     "rank": 1,
+     "top_cos": 0.7675
+    },
+    {
+     "qid": 12,
+     "folder": "02_수강",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6965
+    },
+    {
+     "qid": 13,
+     "folder": "02_수강",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7441
+    },
+    {
+     "qid": 14,
+     "folder": "02_수강",
+     "leak": false,
+     "rank": 4,
+     "top_cos": 0.6923
+    },
+    {
+     "qid": 15,
+     "folder": "02_수강",
+     "leak": false,
+     "rank": 2,
+     "top_cos": 0.6574
+    },
+    {
+     "qid": 16,
+     "folder": "03_학적",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6699
+    },
+    {
+     "qid": 17,
+     "folder": "03_학적",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7411
+    },
+    {
+     "qid": 18,
+     "folder": "03_학적",
+     "leak": true,
+     "rank": 1,
+     "top_cos": 0.7544
+    },
+    {
+     "qid": 19,
+     "folder": "03_학적",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7283
+    },
+    {
+     "qid": 20,
+     "folder": "03_학적",
+     "leak": false,
+     "rank": 3,
+     "top_cos": 0.6097
+    },
+    {
+     "qid": 21,
+     "folder": "03_학적",
+     "leak": false,
+     "rank": 2,
+     "top_cos": 0.6526
+    },
+    {
+     "qid": 22,
+     "folder": "03_학적",
+     "leak": false,
+     "rank": 2,
+     "top_cos": 0.7085
+    },
+    {
+     "qid": 23,
+     "folder": "04_다전공",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7002
+    },
+    {
+     "qid": 24,
+     "folder": "04_다전공",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7674
+    },
+    {
+     "qid": 25,
+     "folder": "04_다전공",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7227
+    },
+    {
+     "qid": 26,
+     "folder": "04_다전공",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.732
+    },
+    {
+     "qid": 27,
+     "folder": "04_다전공",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6396
+    },
+    {
+     "qid": 28,
+     "folder": "04_다전공",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6539
+    },
+    {
+     "qid": 29,
+     "folder": "04_다전공",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7631
+    },
+    {
+     "qid": 30,
+     "folder": "05_졸업",
+     "leak": false,
+     "rank": 2,
+     "top_cos": 0.7369
+    },
+    {
+     "qid": 31,
+     "folder": "05_졸업",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7606
+    },
+    {
+     "qid": 32,
+     "folder": "05_졸업",
+     "leak": false,
+     "rank": 20,
+     "top_cos": 0.6248
+    },
+    {
+     "qid": 33,
+     "folder": "05_졸업",
+     "leak": true,
+     "rank": 1,
+     "top_cos": 0.8096
+    },
+    {
+     "qid": 34,
+     "folder": "05_졸업",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6828
+    },
+    {
+     "qid": 35,
+     "folder": "05_졸업",
+     "leak": true,
+     "rank": 1,
+     "top_cos": 0.7327
+    },
+    {
+     "qid": 36,
+     "folder": "05_졸업",
+     "leak": false,
+     "rank": 6,
+     "top_cos": 0.7036
+    },
+    {
+     "qid": 37,
+     "folder": "05_졸업",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.634
+    },
+    {
+     "qid": 38,
+     "folder": "06_성적",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6944
+    },
+    {
+     "qid": 39,
+     "folder": "06_성적",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7149
+    },
+    {
+     "qid": 40,
+     "folder": "06_성적",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6106
+    },
+    {
+     "qid": 41,
+     "folder": "06_성적",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.5324
+    },
+    {
+     "qid": 42,
+     "folder": "07_장학",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7668
+    },
+    {
+     "qid": 43,
+     "folder": "07_장학",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6944
+    },
+    {
+     "qid": 44,
+     "folder": "07_장학",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7001
+    },
+    {
+     "qid": 45,
+     "folder": "07_장학",
+     "leak": false,
+     "rank": 2,
+     "top_cos": 0.672
+    },
+    {
+     "qid": 46,
+     "folder": "07_장학",
+     "leak": false,
+     "rank": 2,
+     "top_cos": 0.6601
+    },
+    {
+     "qid": 47,
+     "folder": "08_학사일정",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6717
+    },
+    {
+     "qid": 48,
+     "folder": "08_학사일정",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7248
+    },
+    {
+     "qid": 49,
+     "folder": "08_학사일정",
+     "leak": false,
+     "rank": 4,
+     "top_cos": 0.6797
+    },
+    {
+     "qid": 50,
+     "folder": "09_FAQ",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6051
+    },
+    {
+     "qid": 51,
+     "folder": "09_FAQ",
+     "leak": true,
+     "rank": 1,
+     "top_cos": 0.7134
+    },
+    {
+     "qid": 52,
+     "folder": "09_FAQ",
+     "leak": false,
+     "rank": 2,
+     "top_cos": 0.5873
+    },
+    {
+     "qid": 53,
+     "folder": "09_FAQ",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6836
+    },
+    {
+     "qid": 54,
+     "folder": "09_FAQ",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7993
+    },
+    {
+     "qid": 55,
+     "folder": "09_FAQ",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.5941
+    },
+    {
+     "qid": 56,
+     "folder": "09_FAQ",
+     "leak": true,
+     "rank": 1,
+     "top_cos": 0.7666
+    },
+    {
+     "qid": 57,
+     "folder": "10_학생생활",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7025
+    },
+    {
+     "qid": 58,
+     "folder": "10_학생생활",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6279
+    },
+    {
+     "qid": 59,
+     "folder": "10_학생생활",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.679
+    },
+    {
+     "qid": 60,
+     "folder": "10_학생생활",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.5838
+    },
+    {
+     "qid": 61,
+     "folder": "10_학생생활",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6228
+    },
+    {
+     "qid": 62,
+     "folder": "10_학생생활",
+     "leak": false,
+     "rank": 3,
+     "top_cos": 0.6121
+    },
+    {
+     "qid": 63,
+     "folder": "11_교육과정",
+     "leak": false,
+     "rank": 7,
+     "top_cos": 0.6869
+    },
+    {
+     "qid": 64,
+     "folder": "11_교육과정",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.65
+    },
+    {
+     "qid": 65,
+     "folder": "11_교육과정",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.745
+    },
+    {
+     "qid": 66,
+     "folder": "11_교육과정",
+     "leak": true,
+     "rank": 1,
+     "top_cos": 0.8034
+    },
+    {
+     "qid": 67,
+     "folder": "11_교육과정",
+     "leak": false,
+     "rank": 2,
+     "top_cos": 0.6212
+    },
+    {
+     "qid": 68,
+     "folder": "11_교육과정",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.8009
+    },
+    {
+     "qid": 69,
+     "folder": "11_교육과정",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6846
+    },
+    {
+     "qid": 70,
+     "folder": "11_교육과정",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6694
+    },
+    {
+     "qid": 71,
+     "folder": "11_교육과정",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7134
+    },
+    {
+     "qid": 72,
+     "folder": "11_교육과정",
+     "leak": true,
+     "rank": 1,
+     "top_cos": 0.8532
+    },
+    {
+     "qid": 73,
+     "folder": "12_SM-CDR",
+     "leak": true,
+     "rank": 1,
+     "top_cos": 0.6263
+    },
+    {
+     "qid": 74,
+     "folder": "12_SM-CDR",
+     "leak": false,
+     "rank": 2,
+     "top_cos": 0.6136
+    },
+    {
+     "qid": 75,
+     "folder": "12_SM-CDR",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7115
+    },
+    {
+     "qid": 76,
+     "folder": "12_SM-CDR",
+     "leak": false,
+     "rank": 13,
+     "top_cos": 0.6868
+    },
+    {
+     "qid": 77,
+     "folder": "12_SM-CDR",
+     "leak": false,
+     "rank": 5,
+     "top_cos": 0.7014
+    },
+    {
+     "qid": 78,
+     "folder": "12_SM-CDR",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.584
+    },
+    {
+     "qid": 79,
+     "folder": "12_SM-CDR",
+     "leak": true,
+     "rank": 1,
+     "top_cos": 0.6542
+    },
+    {
+     "qid": 80,
+     "folder": "12_SM-CDR",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7266
+    },
+    {
+     "qid": 81,
+     "folder": "13_교양",
+     "leak": false,
+     "rank": 2,
+     "top_cos": 0.6107
+    },
+    {
+     "qid": 82,
+     "folder": "13_교양",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6711
+    },
+    {
+     "qid": 83,
+     "folder": "13_교양",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6624
+    },
+    {
+     "qid": 84,
+     "folder": "13_교양",
+     "leak": false,
+     "rank": 3,
+     "top_cos": 0.6515
+    },
+    {
+     "qid": 85,
+     "folder": "14_학과안내",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7134
+    },
+    {
+     "qid": 86,
+     "folder": "14_학과안내",
+     "leak": false,
+     "rank": 5,
+     "top_cos": 0.7539
+    },
+    {
+     "qid": 87,
+     "folder": "14_학과안내",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7579
+    },
+    {
+     "qid": 88,
+     "folder": "14_학과안내",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.809
+    },
+    {
+     "qid": 89,
+     "folder": "14_학과안내",
+     "leak": true,
+     "rank": 1,
+     "top_cos": 0.8035
+    },
+    {
+     "qid": 90,
+     "folder": "14_학과안내",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6982
+    },
+    {
+     "qid": 91,
+     "folder": "14_학과안내",
+     "leak": false,
+     "rank": 2,
+     "top_cos": 0.7332
+    },
+    {
+     "qid": 92,
+     "folder": "14_학과안내",
+     "leak": true,
+     "rank": 1,
+     "top_cos": 0.7714
+    },
+    {
+     "qid": 93,
+     "folder": "15_학과공지",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7734
+    },
+    {
+     "qid": 94,
+     "folder": "15_학과공지",
+     "leak": true,
+     "rank": 1,
+     "top_cos": 0.7762
+    },
+    {
+     "qid": 95,
+     "folder": "15_학과공지",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6941
+    },
+    {
+     "qid": 96,
+     "folder": "15_학과공지",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6917
+    },
+    {
+     "qid": 97,
+     "folder": "15_학과공지",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.768
+    },
+    {
+     "qid": 98,
+     "folder": "15_학과공지",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7387
+    },
+    {
+     "qid": 99,
+     "folder": "15_학과공지",
+     "leak": true,
+     "rank": 1,
+     "top_cos": 0.7503
+    },
+    {
+     "qid": 100,
+     "folder": "15_학과공지",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7958
+    },
+    {
+     "qid": 101,
+     "folder": "15_학과공지",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6669
+    },
+    {
+     "qid": 102,
+     "folder": "15_학과공지",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.6758
+    },
+    {
+     "qid": 103,
+     "folder": "15_학과공지",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7749
+    },
+    {
+     "qid": 104,
+     "folder": "15_학과공지",
+     "leak": true,
+     "rank": 1,
+     "top_cos": 0.7313
+    },
+    {
+     "qid": 105,
+     "folder": "15_학과공지",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7803
+    },
+    {
+     "qid": 106,
+     "folder": "15_학과공지",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7697
+    },
+    {
+     "qid": 107,
+     "folder": "15_학과공지",
+     "leak": true,
+     "rank": 1,
+     "top_cos": 0.8308
+    },
+    {
+     "qid": 108,
+     "folder": "15_학과공지",
+     "leak": false,
+     "rank": 1,
+     "top_cos": 0.7822
+    }
+   ]
+  }
+ }
+}

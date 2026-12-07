@@ -84,7 +84,10 @@ export interface Policy {
   carry?: { max: number; from: Term; min: number[] };
   season: { max: number; offered: Filter };
   // 재수강: keep 같은 과목 여러 기록 중 남길 것, maxGrade 재수강 최고 성적(gpa.scale 키), eligible 재수강할 수 있는 성적(gpa.scale 키)
-  retake: { keep: 'latest' | 'best'; maxGrade: string; eligible: string[] };
+  // alt: 대응표에 없는 대체 과목(예전 학수번호 → 지금 학수번호, 학과 공지로 정한 것. 따로 신청). 졸업요건 판정에는 쓰지 않는다(ADR 0048)
+  retake: { keep: 'latest' | 'best'; maxGrade: string; eligible: string[]; alt?: Record<string, string> };
+  // 학점포기: minSem 이수한 정규학기 수 이상, maxCr 재학 중 최대 학점, codes 폐지되어 재수강할 수 없는 과목(대상 성적은 retake.eligible)
+  abandon?: { minSem: number; maxCr: number; codes: string[] };
   edition: 'term' | 'catalog';        // 지난 과목 속성을 읽을 판: 수강한 해 / 요건 연도
   noPlan: Filter[];                   // 하나라도 맞으면 추천하지 않음(교직, 다른 학과 전용 교양)
   intlOnly: Filter[];                 // 유학생에게만 추천

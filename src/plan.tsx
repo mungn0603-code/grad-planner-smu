@@ -1,10 +1,11 @@
-// 학점 플래너: 학점 추천(학기별 추천·바꾸기·담기)과 전공제도 계획(major.tsx). 조건을 바꾸면 바로 저장하고 다시 계산한다(확인 버튼 없음, 이슈 #42)
+// 학점 플래너: 학점 추천(학기별 추천·바꾸기·담기), 재수강 관리(retake.tsx), 전공제도 계획(major.tsx). 조건을 바꾸면 바로 저장하고 다시 계산한다(확인 버튼 없음, 이슈 #42)
 import { useEffect, useMemo, useState } from 'react';
 import { Check, RefreshCw, RotateCcw } from 'lucide-react';
 import type { PlanOpts } from '../engine/plan.ts';
 import type { Result, Univ } from '../engine/types.ts';
 import { tracksOf } from './data.ts';
-import { termOrd, termLabel, gpaText, OWN, modeOf, progName, type PageProps, type State } from './state.ts';
+import { termOrd, termLabel, OWN, modeOf, progName, semNo, type PageProps, type State } from './state.ts';
+import { RetakeBox } from './retake.tsx';
 import { runPlan, applySwaps, type PlanMsg } from './run.ts';
 import { Reqs } from './reqs.tsx';
 import { useWhatIf, wiOf, WhatIfFields, WhatIfBox, OwnBox, CompareBox, Opt, Kinds } from './major.tsx';
@@ -12,26 +13,15 @@ import { Page, Loading, Empty, Switch, Swipe, Box, Cat, CR, TermCard, stripe, cn
 import { TermSelect } from './record.tsx';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
-import { Input } from '@/components/ui/input';
 
-// 학점 추천 조건(계절학기·재수강·SM-CDR 트랙·전공제도). 초과 신청은 학기 카드마다 켠다. 바꾸면 바로 반영된다
-function RecSettings({ s, univ, dispatch, expect }: PageProps & { univ: Univ; expect?: number }) {
+// 학점 추천 조건(계절학기·SM-CDR 트랙·전공제도). 재수강은 '재수강 관리' 메뉴에서. 초과 신청은 학기 카드마다 켠다. 바꾸면 바로 반영된다
+function RecSettings({ s, univ, dispatch }: PageProps & { univ: Univ }) {
   const tracks = tracksOf(univ, s.me.program), wi = s.whatif ?? { ext: s.me.ext, mds: [] };
-  const opt = (v: Partial<Pick<State, 'season' | 'whatif' | 'retake'>>) => dispatch({ t: 'opt', v });
-  const rt = s.retake ?? { on: false }, setRt = (v: Partial<NonNullable<State['retake']>>) => opt({ retake: { ...rt, ...v } });
-  // 숫자 칸: 비우면 undefined(엔진 기본값), 0~4.5 밖은 무시
-  const gpaIn = (v: string) => { const n = parseFloat(v); return v.trim() === '' || !(n >= 0 && n <= 4.5) ? undefined : n; };
+  const opt = (v: Partial<Pick<State, 'season' | 'whatif'>>) => dispatch({ t: 'opt', v });
   const tg = 'inline-flex items-center gap-2.5 text-[15px]';
   return <Box className="py-1 max-sm:py-1">
     <Opt label="학기"><div className="flex flex-wrap gap-x-7 gap-y-2.5 pt-1">
       <label className={tg}><Switch on={s.season} set={v => opt({ season: v })} label="계절학기 포함" />계절학기 포함</label>
-    </div></Opt>
-    <Opt label="재수강"><div className="flex flex-wrap items-end gap-x-6 gap-y-3 pt-1">
-      <label className={tg}><Switch on={rt.on} set={v => setRt({ on: v })} label="재수강 추천" />재수강 추천</label>
-      {rt.on && <>
-        <label className="grid gap-1 text-[13px] text-muted-foreground">목표 평점<Input className="h-9 w-28" type="number" inputMode="decimal" step="0.01" min="0" max="4.5" placeholder="선택" defaultValue={rt.target ?? ''} onChange={e => setRt({ target: gpaIn(e.target.value) })} /></label>
-        <label className="grid gap-1 text-[13px] text-muted-foreground">앞으로 예상 평균<Input className="h-9 w-28" type="number" inputMode="decimal" step="0.01" min="0" max="4.5" placeholder={expect != null ? gpaText(expect) : ''} defaultValue={rt.expect ?? ''} onChange={e => setRt({ expect: gpaIn(e.target.value) })} /></label>
-      </>}
     </div></Opt>
     {!!tracks.length && <Opt label="SM-CDR 트랙"><Kinds label="SM-CDR 트랙" items={tracks.map(t => [t.id, t.name])} on={id => s.me.tracks.includes(id)}
       set={id => dispatch({ t: 'me', v: { tracks: s.me.tracks.includes(id) ? s.me.tracks.filter(x => x !== id) : [...s.me.tracks, id] } })} /></Opt>}
@@ -44,8 +34,11 @@ export function PlanPage(props: PageProps) {
   // 전공제도 계획을 반영했으면 추천·졸업요건을 그 사본으로 계산한다
   const w = useWhatIf(props, s.whatif), pf = w?.profile ?? profile, es = w?.es ?? s.es, cx = w?.ctx ?? ctx, a = w?.a ?? a0;
   const [res, setRes] = useState<PlanMsg | null>(null), [busy, setBusy] = useState(false);
+  const [openKey, setOpenKey] = useState(''), [sub, setSub] = useState<'rec' | 'retake' | 'whatif'>('rec');
   const opts: PlanOpts = { season: s.season, overload: s.overload, tracks: s.me.tracks };
-  const retake = s.retake?.on ? { target: s.retake.target, expect: s.retake.expect } : undefined;
+  // 재수강은 '재수강 관리'를 열었거나 학기 계획에 넣기를 켰을 때 계산한다
+  const rt = s.retake;
+  const retake = sub === 'retake' || rt?.on ? { target: rt?.target, expect: rt?.expect, grade: rt?.grade, grades: rt?.grades, sem: semNo(s.me), abandon: rt?.abandon } : undefined;
   const ready = !!(univ && ctx && profile && ctx.univ === univ && s.es.length && (!s.whatif || w));
   useEffect(() => {
     if (!ready) return; let off = false;
@@ -60,8 +53,8 @@ export function PlanPage(props: PageProps) {
     for (const c of Object.values(cx?.catalogs ?? {})) for (const ed of Object.keys(c.editions).sort()) for (const r of c.editions[ed]) m.set(r.c, r.t);
     return (code: string) => m.get(code) || ''; }, [cx]);
   const P = res?.plan;
-  // 재수강 추천(켰을 때만, 풀이기가 없으면 결과가 오지 않아 숨겨진다)과 학기별 초과 신청(예전 저장값 true는 바로 다음 학기만)
-  const R = s.retake?.on ? res?.retake : undefined, ov = univ?.policy.overload, top = univ?.policy.retake.maxGrade;
+  // 학기 카드의 재수강 과목(학기 계획에 넣기를 켰을 때만, 풀이기가 없으면 결과가 오지 않아 숨겨진다)과 학기별 초과 신청(예전 저장값 true는 바로 다음 학기만)
+  const R = s.retake?.on ? res?.retake : undefined, ov = univ?.policy.overload;
   const overOn = (t: string) => (Array.isArray(s.overload) ? s.overload.includes(t) : s.overload && t === P?.fut[0]);
   const setOver = (t: string, v: boolean) => { const cur = (P?.fut ?? []).filter(overOn); dispatch({ t: 'opt', v: { overload: v ? [...cur, t] : cur.filter(x => x !== t) } }); };
   // 추천을 반영한 뒤의 요건 칸(요약 막대의 기준 학점)
@@ -72,7 +65,6 @@ export function PlanPage(props: PageProps) {
   // 담은 과목이 재수강인가(같은 과목의 예전 기록이 재수강으로 빠졌다)
   const isRe = (it: { term?: string; ids: Set<string> }) => !!a?.items.some(o => o.out === 'retake' && termOrd(o.term) < termOrd(it.term) && [...o.ids].some(c => it.ids.has(c)));
   // 바꾸기: 고른 대체 과목을 추천 행에 덮어쓴다(후보는 엔진이 같은 요건을 채우는 과목만 준다). 지금 계획에 없는 바꾸기는 무시한다
-  const [openKey, setOpenKey] = useState(''), [sub, setSub] = useState<'rec' | 'whatif'>('rec');
   const swaps = s.swaps ?? {};
   const shown = P ? applySwaps(P, swaps) : [];
   const usedCodes = new Set(shown.map(r => r.code));
@@ -83,13 +75,13 @@ export function PlanPage(props: PageProps) {
   // 빼기: 담은 과목을 수강 기록에서 지운다
   const drop = (it: { i: number; name: string }) => { dispatch({ t: 'del', i: it.i }); setOpenKey(''); toast(`'${it.name}' 뺐어요.`); };
   if (!s.es.length) return <Page title="학점 플래너" narrow><Empty /></Page>;
-  const SUB = [['rec', '학점 추천'], ['whatif', '전공제도 계획']] as const;
+  const SUB = [['rec', '학점 추천'], ['retake', '재수강 관리'], ['whatif', '전공제도 계획']] as const;
   const own = [...s.me.ext, ...(s.whatif?.ext ?? [])].some(g => g.id === OWN) || !!s.me.own?.length;
   // 지금 계산 중인 전공제도 한 줄(예: 심화전공 / 다전공 · 경영공학과)
   const now = pf && univ ? [modeOf(pf, s.me), ...pf.programs.filter(g => g.role === 'second' || g.role === 'minor').map(g => progName(univ, g))].join(' · ') : undefined;
   const stale = busy ? 'opacity-55' : '';
   return <Page title="학점 플래너" sub={now}><div className="grid gap-4 md:grid-cols-[200px_minmax(0,1fr)] md:items-start md:gap-8">
-    {/* 두 메뉴: 넓은 화면은 왼쪽 세로, 휴대폰은 위 가로 */}
+    {/* 세 메뉴: 넓은 화면은 왼쪽 세로, 휴대폰은 위 가로 */}
     <nav className="flex gap-1.5 overflow-x-auto md:sticky md:top-[calc(var(--nav)+16px)] md:flex-col" aria-label="학점 플래너 메뉴">{SUB.map(([k, l]) =>
       <button key={k} aria-current={k === sub ? 'page' : undefined} onClick={() => setSub(k)}
         className="h-11 shrink-0 rounded-xl px-4 text-left text-base text-foreground transition hover:bg-white aria-[current=page]:bg-brand-50 aria-[current=page]:font-bold aria-[current=page]:text-brand">{l}</button>)}</nav>
@@ -99,8 +91,9 @@ export function PlanPage(props: PageProps) {
       {own && univ && <OwnBox {...props} univ={univ} />}
       {!ready || !a || !pf || !cx ? <Loading /> : <Reqs props={props} a={a} profile={pf} ctx={cx} es={es} plan={res} />}
       {univ && <CompareBox {...props} univ={univ} />}
-    </> : <>
-    {univ && <RecSettings {...props} univ={univ} expect={res?.retake?.expect} />}
+    </> : sub === 'retake' ? (!univ || !ready ? <Loading /> :
+      <RetakeBox s={s} dispatch={dispatch} toast={toast} univ={univ} R={res?.retake} busy={busy} failed={!!res && (!!res.error || res.solver === false)} expect={res?.retake?.expect} />) : <>
+    {univ && <RecSettings {...props} univ={univ} />}
     {!ready ? <Loading /> : res?.error ? <Box className="border-l-4 border-l-bad">추천을 계산하지 못했어요. 새로고침해 주세요.</Box> : !P ? <Loading /> : <>
       {/* 요약: 더 들을 학점 + 핵심 KPI(남은 학기·최대 수강 가능·여유 학점) + 수강 여력 미니 도넛, 아래는 부족 요건 막대 */}
       <Box className={cn('grid gap-4 p-5 transition-opacity max-sm:p-4', stale)}>
@@ -139,16 +132,6 @@ export function PlanPage(props: PageProps) {
             {need > 0 && <Progress value={pct} aria-hidden="true" className="col-span-2 h-2" />}</li>; })}</ul>
           : <p className="flex items-center gap-2 font-semibold text-ok"><Check className="size-4" />추천대로 들으면 졸업 요건을 모두 채울 수 있어요.</p>}
       </Box>
-      {R && <Box className={cn('grid gap-3 p-5 transition-opacity max-sm:p-4', stale)}>
-        <div className="grid gap-0.5"><span className="text-sm font-semibold text-muted-foreground">재수강하면 예상 평점</span>
-          <b className="text-[28px] leading-tight font-extrabold tracking-[-0.03em] text-retake tabular-nums">{gpaText(R.final[0])} ~ {gpaText(R.final[2])}</b>
-          <span className="text-sm text-muted-foreground tabular-nums">앞으로 평균 {gpaText(R.expect)}일 때 {gpaText(R.final[1])} · 재수강 {R.rows.length + R.held.length}과목 {[...R.rows, ...R.held].reduce((x, r) => x + r.cr, 0)}학점{R.held.length > 0 && ` (담은 ${R.held.length}과목 포함)`}</span></div>
-        {R.target != null && (R.met ? <p className="flex items-center gap-2 text-sm font-semibold text-ok"><Check className="size-4" />목표 {gpaText(R.target)} 이상이 될 수 있어요.</p>
-          : <p className="text-sm font-semibold text-bad">목표 {gpaText(R.target)}까지는 어려워요. 평점을 가장 많이 올리는 과목으로 골랐어요.</p>)}
-        {!R.rows.length && <p className="text-sm text-muted-foreground">남은 학기에 넣을 재수강 과목이 없어요.</p>}
-        {!!R.skipped.length && <ul className="grid gap-1 text-sm text-muted-foreground">{R.skipped.map(x => <li key={x.code + x.why}>{x.name}({x.grade}): {x.why === 'gone' ? '교육과정에서 없어졌어요. 대체 과목은 학과에 문의해 주세요.' : '남은 학기에 열리지 않아요.'}</li>)}</ul>}
-        <p className="text-[13px] text-muted-foreground">개설 학기는 수강신청 때 확인해 주세요. 공식 평점은 샘물에서 확인해 주세요.</p>
-      </Box>}
       {!terms.length ? <Box className="text-muted-foreground">남은 학기가 없어요. 마이페이지 → 정보 수정에서 현재 학기와 휴학 학기를 확인해 주세요.</Box> :
         <>{swapN > 0 && <Button variant="link" className="h-auto self-start px-1 text-sm" onClick={() => dispatch({ t: 'opt', v: { swaps: {} } })}><RotateCcw className="size-3.5" />처음 추천으로 되돌리기({swapN}개 바꿈)</Button>}
         <div className={cn('grid gap-4 transition-opacity md:grid-cols-2 md:gap-6', stale)}>{terms.map(t => { const rows = shown.filter(r => r.term === t), fx = fixed(t);
@@ -179,7 +162,7 @@ export function PlanPage(props: PageProps) {
             {rr.map(x => { const k = `r${t}|${x.code}`, open = openKey === k;
               return <Swipe key={k} label="담기" tone="add" onAct={() => take({ code: x.code, name: x.name, term: t })}><div className={cn(CR.row, open && CR.open, 'shadow-[inset_3px_0_0_var(--color-retake)]')}>
               <button className={CR.btn} aria-expanded={open} onClick={() => setOpenKey(open ? '' : k)}><span className={CR.name}>{x.name}</span><span className={CR.cr}>{x.cr}</span>
-              <small className={CR.meta}><span className="inline-flex h-[22px] items-center rounded-full bg-retake-bg px-2 text-xs font-semibold text-retake">재수강</span>{x.grade} → {top}</small></button>
+              <small className={CR.meta}><span className="inline-flex h-[22px] items-center rounded-full bg-retake-bg px-2 text-xs font-semibold text-retake">재수강</span>{x.grade} → {x.want}</small></button>
               {open && <div className={CR.alts} role="group" aria-label={`${x.name} 담기`}><Button size="sm" onClick={() => take({ code: x.code, name: x.name, term: t })}>이수 예정으로 담기</Button></div>}</div></Swipe>; })}
             {!rows.length && !fx.length && !rr.length && <div className="px-5 pb-4 text-sm text-muted-foreground">추천 과목 없음</div>}</TermCard>; })}</div></>}
     </>}

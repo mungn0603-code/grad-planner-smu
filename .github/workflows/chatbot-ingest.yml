@@ -1,0 +1,48 @@
+# 관리자 업로드 PDF 파싱(OCR) 및 초대형 문서 공개 처리 (ADR 0036 · 0046 결정 3)
+# 관리자 화면에서 업로드 시 /api/admin/chatbot이 workflow_dispatch로 호출한다.
+name: Chatbot Upload Ingest
+
+on:
+  workflow_dispatch:
+    inputs:
+      doc_id:
+        description: 'chatbot_documents.id'
+        required: true
+        type: string
+      mode:
+        description: 'ocr (미리보기 텍스트 추출) | publish (초대형 문서 공개)'
+        required: true
+        default: 'ocr'
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  ingest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Tesseract OCR (kor) & Python deps
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y tesseract-ocr tesseract-ocr-kor poppler-utils
+          pip install pypdf pdf2image pytesseract psycopg[binary] numpy
+
+      - name: Run single-document OCR or publish
+        env:
+          DATABASE_URL: ${{ secrets.SUPABASE_DATABASE_URL }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          CF_ACCOUNT: ${{ secrets.CF_ACCOUNT_ID }}
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          DOC_ID: ${{ inputs.doc_id }}
+          MODE: ${{ inputs.mode }}
+        run: |
+          python etl/smu-cheonan/process_upload.py --doc-id "$DOC_ID" --mode "$MODE"

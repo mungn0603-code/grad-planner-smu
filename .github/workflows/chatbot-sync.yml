@@ -1,0 +1,56 @@
+# 학사 챗봇 주간 자동 수집 + SHA-256 변경분 증분 적재 (ADR 0036 · 0046)
+# 매주 월요일 03:00 KST(일요일 18:00 UTC) 실행 + 관리자 화면 '지금 수집' 버튼(workflow_dispatch)
+name: Chatbot Weekly Sync
+
+on:
+  schedule:
+    - cron: '0 18 * * 0'
+  workflow_dispatch:
+    inputs:
+      force:
+        description: '변경 여부와 무관하게 전체 재적재'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Tesseract OCR (kor) & Python deps
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y tesseract-ocr tesseract-ocr-kor poppler-utils
+          pip install -r etl/requirements.txt psycopg[binary] numpy rank_bm25
+
+      - name: Collect latest school rules & notices
+        run: |
+          python etl/smu-cheonan/collect_rules.py
+
+      - name: Extract ontology concepts for changed docs (Gemini, optional)
+        if: ${{ secrets.GEMINI_API_KEY != '' }}
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          python etl/smu-cheonan/extract_ontology_llm.py
+
+      - name: Ingest changed documents & ontology graph to Supabase
+        env:
+          DATABASE_URL: ${{ secrets.SUPABASE_DATABASE_URL }}
+          CF_ACCOUNT: ${{ secrets.CF_ACCOUNT_ID }}
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+        run: |
+          if [ "${{ inputs.force }}" = "true" ]; then
+            python etl/smu-cheonan/ingest_chatbot.py --force
+          else
+            python etl/smu-cheonan/ingest_chatbot.py
+          fi

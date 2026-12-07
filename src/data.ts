@@ -10,17 +10,38 @@ const URLS = import.meta.glob<string>(['../data/smu-cheonan/rules.json', '../dat
 
 export const UNIVS = Object.entries(NAMES).map(([p, name]) => ({ id: p.split('/')[2], name }));
 
+// 실패하면 상태 코드를 status에 붙인다(화면은 ui.tsx oopsOf가 원인·해결 문장으로 바꾼다). 경로는 개발자 콘솔에만
 async function get(path: string) {
-  const u = URLS[path]; if (!u) throw new Error(`데이터 파일 없음: ${path}`);
-  const r = await fetch(u); if (!r.ok) throw new Error(`불러오기 실패 ${r.status}: ${path}`);
+  const u = URLS[path]; if (!u) { console.error('데이터 파일 없음', path); throw Object.assign(new Error('데이터 파일 없음'), { status: 404 }); }
+  const r = await fetch(u); if (!r.ok) { console.error('불러오기 실패', r.status, path); throw Object.assign(new Error('불러오기 실패'), { status: r.status }); }
   return r;
+}
+
+// 관리자 서버(grad-planner-admin) 공개 매핑 JSON을 선택적으로 병합한다. 미설정·오프라인 시 정적 rules.json 그대로 사용
+async function mergeRemoteRetakeMap(univ: Univ): Promise<Univ> {
+  const url = (import.meta.env.VITE_ADMIN_MAP_URL as string | undefined)?.trim();
+  if (!url) return univ;
+  try {
+    const r = await fetch(url, { signal: AbortSignal.timeout(2500) });
+    if (!r.ok) return univ;
+    const j = await r.json() as { campus?: string; alt?: Record<string, string>; abolished?: string[] };
+    if (j.campus && j.campus !== univ.id) return univ;
+    if (j.alt && typeof j.alt === 'object') {
+      univ.policy.retake.alt = { ...(univ.policy.retake.alt ?? {}), ...j.alt };
+    }
+    if (Array.isArray(j.abolished) && univ.policy.abandon) {
+      const altSet = new Set(Object.keys(univ.policy.retake.alt ?? {}));
+      univ.policy.abandon.codes = [...new Set(j.abolished.filter((c): c is string => typeof c === 'string' && !altSet.has(c)))];
+    }
+  } catch { /* 오프라인·미실행 시 정적 데이터 폴백 */ }
+  return univ;
 }
 
 const univCache = new Map<string, Promise<Univ>>();
 export function loadUniv(id: string): Promise<Univ> {
   let p = univCache.get(id);
   if (!p) univCache.set(id, p = Promise.all([get(`../data/${id}/rules.json`).then(r => r.json()), get(`../data/${id}/sets.csv`).then(r => r.text())])
-    .then(([rules, csv]) => assemble(rules, csv)));
+    .then(([rules, csv]) => mergeRemoteRetakeMap(assemble(rules, csv))));
   return p;
 }
 

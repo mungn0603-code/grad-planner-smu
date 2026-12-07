@@ -26,11 +26,12 @@ export const nudge = {
 async function post(body: object, at?: string) {
   const r = await fetch('/api/account', { method: 'POST', headers: { 'content-type': 'application/json', ...(at ? { authorization: `Bearer ${at}` } : {}) }, body: JSON.stringify(body) });
   const j = await r.json().catch(() => ({}));
+  // 화면에는 ui.tsx oopsOf가 status로 원인·해결 문장을 고른다(서버 오류 원문·숫자는 보이지 않는다)
   if (!r.ok) throw Object.assign(new Error(j.error ?? '지금은 저장할 수 없어요.'), { status: r.status });
   return j;
 }
-// 만료 1분 전이면 갱신. 갱신이 거절되면 로그아웃
-async function access(): Promise<string | null> {
+// 만료 1분 전이면 갱신. 갱신이 거절되면 로그아웃 (관리자 API에서도 JWT 전달용으로 재사용)
+export async function access(): Promise<string | null> {
   let s: Session | null = null; try { s = JSON.parse(get(localStorage, SK) || 'null'); } catch { /* 깨진 값 */ }
   if (!s) return null;
   if (s.exp - 60 > Date.now() / 1000) return s.at;

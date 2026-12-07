@@ -2,7 +2,7 @@
 // 카드, 상태·이수구분 뱃지, 입력 칸 묶음, 탭 고르기, 스위치, 아이콘, 불러오는 중, 빈 화면, 접기, 화면 틀, 창, 로그인 버튼, 밀어서 담기·빼기
 import { useRef, useState, type ComponentProps, type ReactNode } from 'react';
 import { cn } from 'cn';
-import { ArrowLeftRight, Calculator, CalendarRange, Check, ChevronRight, ListChecks, UserRound, X, type LucideIcon } from 'lucide-react';
+import { ArrowLeftRight, Calculator, CalendarRange, Check, ChevronRight, ListChecks, MessageSquare, UserRound, X, type LucideIcon } from 'lucide-react';
 import type { Univ } from '../engine/types.ts';
 import { grp } from './state.ts';
 import { login } from './account.ts';
@@ -109,7 +109,7 @@ export const Switch = ({ on, set, label }: { on: boolean; set: (v: boolean) => v
   <SwitchBase checked={on} onCheckedChange={set} aria-label={label} />;
 
 // 아이콘은 lucide 하나로. 탭바·메뉴는 화면 이름(result·plan·record·my)으로 부른다
-const ICONS: Record<string, LucideIcon> = { x: X, check: Check, right: ChevronRight, swap: ArrowLeftRight, result: Calculator, plan: CalendarRange, record: ListChecks, my: UserRound };
+const ICONS: Record<string, LucideIcon> = { x: X, check: Check, right: ChevronRight, swap: ArrowLeftRight, result: Calculator, plan: CalendarRange, chat: MessageSquare, record: ListChecks, my: UserRound };
 export const Icon = ({ id, className }: { id: string; className?: string }) => { const I = ICONS[id] ?? X; return <I className={className} aria-hidden="true" />; };
 
 // 기다리는 동안 요약 카드 모양(큰 숫자·막대·줄)을 미리 그려 둔다
@@ -150,6 +150,26 @@ export const Confirm = ({ trigger, title, desc, action, onAction, danger }: { tr
   <AlertDialog><AlertDialogTrigger asChild>{trigger}</AlertDialogTrigger>
     <AlertDialogContent><AlertDialogHeader><AlertDialogTitle className="text-lg font-bold">{title}</AlertDialogTitle><AlertDialogDescription className="text-[15px]">{desc}</AlertDialogDescription></AlertDialogHeader>
       <AlertDialogFooter><AlertDialogCancel>취소</AlertDialogCancel><AlertDialogAction className={danger ? 'bg-bad hover:bg-bad/90' : undefined} onClick={onAction}>{action}</AlertDialogAction></AlertDialogFooter></AlertDialogContent>
+  </AlertDialog>;
+
+// 오류 창(ADR 0048): 숫자 코드·파일 경로 대신 원인 한 줄 + 해결 한 줄 + 바로 해결 버튼. act: login 다시 로그인, reload 새로고침, retry 다시 시도
+export type Oops = { why: string; fix: string; act: 'login' | 'reload' | 'retry' };
+export function oopsOf(x: unknown): Oops {
+  const st = (x as { status?: number } | null)?.status ?? 0;
+  if (st === 401) return { why: '로그인 시간이 지나서 작업이 멈췄어요.', fix: '다시 로그인하면 방금 보던 화면으로 돌아갈 수 있어요.', act: 'login' };
+  if (st === 403) return { why: '이 계정으로는 할 수 없는 작업이에요.', fix: '다른 계정으로 로그인해 주세요.', act: 'login' };
+  if (st === 404) return { why: '찾으려는 정보가 지금 목록에 없어요.', fix: '새로고침한 뒤 다시 찾아 주세요.', act: 'reload' };
+  if (x instanceof TypeError || st >= 500) return { why: '일시적인 서버 연결 문제로 작업하지 못했어요.', fix: '인터넷 연결을 확인한 뒤 잠시 후 다시 눌러 주세요.', act: 'retry' };
+  return { why: '작업을 끝내지 못했어요.', fix: '잠시 후 다시 시도해 주세요.', act: 'retry' };
+}
+// retry가 없으면 다시 시도 = 새로고침
+export const OopsDialog = ({ oops, onClose, retry }: { oops: Oops | null; onClose: () => void; retry?: () => void }) =>
+  <AlertDialog open={!!oops} onOpenChange={o => { if (!o) onClose(); }}>
+    <AlertDialogContent>{oops && <>
+      <AlertDialogHeader><AlertDialogTitle className="text-lg font-bold">{oops.why}</AlertDialogTitle><AlertDialogDescription className="text-[15px]">{oops.fix}</AlertDialogDescription></AlertDialogHeader>
+      <AlertDialogFooter><AlertDialogCancel>닫기</AlertDialogCancel>
+        {oops.act === 'login' ? <LoginButtons /> : <AlertDialogAction onClick={() => { onClose(); if (oops.act === 'retry' && retry) retry(); else location.reload(); }}>{oops.act === 'retry' ? '다시 시도' : '새로고침'}</AlertDialogAction>}
+      </AlertDialogFooter></>}</AlertDialogContent>
   </AlertDialog>;
 
 // 구글·카카오 로그인 버튼(ADR 0029). 마이페이지 계정 칸·시작 화면·계산기 위 권유에서 같이 쓴다
