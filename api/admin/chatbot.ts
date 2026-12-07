@@ -429,6 +429,7 @@ export default {
       if (status === 401 || status === 403) {
         return json(status, { error: '권한이 없어요. 담당 범위를 확인해 주세요.' });
       }
+      if (status === 409) return json(409, { error: '그 사이 문서가 바뀌었어요. 다시 열어 확인해 주세요.' });
       console.error('admin chatbot fail', b.op, (err as Error).message);
       return json(503, { error: '요청을 처리하지 못했어요. 잠시 후 다시 시도해 주세요.' });
     }

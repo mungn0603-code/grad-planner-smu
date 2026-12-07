@@ -182,10 +182,16 @@ export async function publishDocumentInline(
 
   if (chunks.length > MAX_INLINE_CHUNKS) {
     // 승인한 내용 그대로 공개되게 '처리 중'으로 잠근다(운영자 수정은 DB 트리거가 막고, Actions는 처리 중일 때만 공개)
-    await rls(`/rest/v1/chatbot_documents?id=eq.${docId}`, {
-      method: 'PATCH',
-      body: JSON.stringify({ status: 'processing', updated_at: new Date().toISOString() }),
-    });
+    // 읽은 그대로일 때만 잠근다: 읽은 뒤 내용·상태가 바뀌었으면 0행 → 중단
+    const locked = (await rls(
+      `/rest/v1/chatbot_documents?id=eq.${docId}&updated_at=eq.${encodeURIComponent(String(doc.updated_at))}&status=in.(preview,review,published)`,
+      {
+        method: 'PATCH',
+        headers: { prefer: 'return=representation' },
+        body: JSON.stringify({ status: 'processing', updated_at: new Date().toISOString() }),
+      },
+    )) as unknown[];
+    if (!locked?.length) throw Object.assign(new Error('changed before lock'), { status: 409 });
     await triggerWorkflow(e, 'chatbot-ingest.yml', { doc_id: String(docId), mode: 'publish' });
     return { mode: 'actions', chunks: chunks.length };
   }

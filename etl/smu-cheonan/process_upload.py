@@ -49,7 +49,8 @@ def run_ocr(dsn: str, doc_id: int):
         pdf_bytes = download_storage_pdf(sb_url, sb_key, row[0])
         text = extract_pdf_text(pdf_bytes)
         cur.execute(
-            "update public.chatbot_documents set parsed_text = %s, status = 'preview', updated_at = now() where id = %s",
+            "update public.chatbot_documents set parsed_text = %s, status = 'preview', updated_at = now() "
+            "where id = %s and status = 'processing'",
             (text, doc_id),
         )
         con.commit()

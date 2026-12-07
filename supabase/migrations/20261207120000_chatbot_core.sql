@@ -316,9 +316,9 @@ begin
   if old.status = 'processing' and not public.chatbot_can('publish', old.category, old.dept) then
     raise exception '처리 중인 문서는 끝난 뒤 고칠 수 있어요.' using errcode = '42501';
   end if;
-  if new.status in ('published', 'archived') and new.status is distinct from old.status
+  if new.status in ('published', 'archived', 'processing') and new.status is distinct from old.status
      and not public.chatbot_can('publish', new.category, new.dept) then
-    raise exception '공개·보관은 담당자 이상만 할 수 있어요.' using errcode = '42501';
+    raise exception '공개·보관·공개 처리 잠금은 담당자 이상만 할 수 있어요.' using errcode = '42501';
   end if;
   if old.status = 'published' and new.status = 'published'
      and not public.chatbot_can('publish', new.category, new.dept) then

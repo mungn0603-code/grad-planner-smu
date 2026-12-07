@@ -212,6 +212,11 @@ begin
   insert into public.chatbot_documents (doc_key, title, category, college, dept, storage_path)
   values ('upload/00000000-0000-0000-0000-000000000002', '내 PDF', '15_학과공지', '공과대학', '그린화학공학과',
           'upload/00000000-0000-0000-0000-000000000002/original.pdf');
+  blocked := false;
+  begin
+    update public.chatbot_documents set status = 'processing' where id = d_gc;
+  exception when insufficient_privilege then blocked := true; end;
+  assert blocked, 'FAIL 5s: operator must not set the publish lock';
   update public.chatbot_curated_answers set answer = '바꿔치기' where question = 'q';
   get diagnostics cnt = row_count;
   assert cnt = 0, 'FAIL 5r: operator must not edit a pending curated answer';
