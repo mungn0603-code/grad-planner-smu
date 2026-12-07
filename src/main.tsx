@@ -14,6 +14,8 @@ import { ResultPage } from './reqs.tsx';
 import { PlanPage } from './plan.tsx';
 import { RecordPage } from './record.tsx';
 import { MyPage } from './my.tsx';
+import { ChatPage } from './chat.tsx';
+import { AdminPage } from './admin.tsx';
 import { start, push, nudge, type Acct } from './account.ts';
 
 const KEY = 'credit-planner.v1';
@@ -47,10 +49,10 @@ function reduce(s: State, a: Action): State {
   }
 }
 
-const PAGES = { '': '홈', join: '샘물 가져오기', result: '학점 계산기', plan: '학점 플래너', record: '이수 현황', my: '마이페이지', terms: '이용안내' } as const;
+const PAGES = { '': '홈', join: '샘물 가져오기', result: '학점 계산기', plan: '학점 플래너', chat: '학사 챗봇', record: '이수 현황', my: '마이페이지', admin: '학사 문서 관리', terms: '이용안내' } as const;
 type Page = keyof typeof PAGES;
-const MENU: Page[] = ['plan', 'result', 'record', 'my'];
-const TAB: Record<string, string> = { result: '계산기', plan: '플래너', record: '이수 현황', my: '내 정보' }; // 탭바 글자(짧게)
+const MENU: Page[] = ['plan', 'result', 'chat', 'record', 'my'];
+const TAB: Record<string, string> = { result: '계산기', plan: '플래너', chat: '챗봇', record: '이수 현황', my: '내 정보' }; // 탭바 글자(짧게)
 const pageOf = (): Page => { const h = location.hash.replace(/^#\/?/, ''); return h in PAGES ? (h as Page) : ''; };
 
 function App() {
@@ -132,8 +134,8 @@ function App() {
         <span className="min-w-[200px] flex-1 max-sm:pr-8">로그인하면 다른 기기에서도 이어서 볼 수 있어요.</span><LoginButtons className="max-sm:w-full" />
         <Button variant="ghost" size="icon-sm" className="text-muted-foreground max-sm:absolute max-sm:top-2 max-sm:right-2" aria-label="닫기" onClick={() => { nudge.off(); setSkip(true); }}><Icon id="x" className="size-4" /></Button></div>}
       {page === '' ? <HomePage start={s.es.length ? '#/result' : '#/join'} />
-        : page === 'join' ? <JoinPage {...props} acct={acct} /> : page === 'result' ? <ResultPage {...props} /> : page === 'plan' ? <PlanPage {...props} /> : page === 'record' ? <RecordPage {...props} />
-        : page === 'my' ? <MyPage {...props} acct={acct} setAcct={setAcct} /> : <TermsPage />}
+        : page === 'join' ? <JoinPage {...props} acct={acct} /> : page === 'result' ? <ResultPage {...props} /> : page === 'plan' ? <PlanPage {...props} /> : page === 'chat' ? <ChatPage {...props} /> : page === 'record' ? <RecordPage {...props} />
+        : page === 'my' ? <MyPage {...props} acct={acct} setAcct={setAcct} /> : page === 'admin' ? <AdminPage toast={toast} /> : <TermsPage />}
     </main>
     {/* 휴대폰: 주 메뉴를 아래 탭바로(Material 내비게이션 바·iOS 탭바, 3~5개 목적지) */}
     <nav className="fixed inset-x-0 bottom-0 z-30 flex h-[calc(var(--tab)+env(safe-area-inset-bottom))] border-t border-line bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden" aria-label="주 메뉴">

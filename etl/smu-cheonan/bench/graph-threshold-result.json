@@ -1,0 +1,349 @@
+{
+  "graph_stats": {
+    "build_ms": 137.9,
+    "nodes_total": 882,
+    "edges_total": 2248,
+    "nodes_by_type": {
+      "dept": 216,
+      "college": 5,
+      "concept": 23,
+      "document": 629,
+      "year_band": 9
+    },
+    "edges_by_rel": {
+      "belongs_to": 40,
+      "applies_to": 1177,
+      "covers": 791,
+      "supersedes": 171,
+      "references": 69
+    }
+  },
+  "main_108": {
+    "summary": {
+      "dense_only": {
+        "n": 108,
+        "R@1": 0.8148,
+        "R@5": 0.963,
+        "R@20": 1.0,
+        "MRR@10": 0.8765
+      },
+      "bm25_only": {
+        "n": 108,
+        "R@1": 0.6574,
+        "R@5": 0.8519,
+        "R@20": 0.963,
+        "MRR@10": 0.7397
+      },
+      "hybrid_rrf": {
+        "n": 108,
+        "R@1": 0.75,
+        "R@5": 0.9537,
+        "R@20": 1.0,
+        "MRR@10": 0.8382
+      },
+      "ontology_hybrid_rrf": {
+        "n": 108,
+        "R@1": 0.7222,
+        "R@5": 0.9722,
+        "R@20": 1.0,
+        "MRR@10": 0.8336
+      }
+    },
+    "graph_query_ms": 0.121
+  },
+  "relation_10": {
+    "summary": {
+      "dense_only": {
+        "n": 10,
+        "R@1": 0.6,
+        "R@5": 0.9,
+        "R@20": 1.0,
+        "MRR@10": 0.7417
+      },
+      "bm25_only": {
+        "n": 10,
+        "R@1": 0.5,
+        "R@5": 0.9,
+        "R@20": 1.0,
+        "MRR@10": 0.675
+      },
+      "hybrid_rrf": {
+        "n": 10,
+        "R@1": 0.5,
+        "R@5": 1.0,
+        "R@20": 1.0,
+        "MRR@10": 0.7333
+      },
+      "ontology_hybrid_rrf": {
+        "n": 10,
+        "R@1": 0.7,
+        "R@5": 1.0,
+        "R@20": 1.0,
+        "MRR@10": 0.8333
+      }
+    },
+    "graph_query_ms": 0.284
+  },
+  "cos_distributions": {
+    "in_domain_108": {
+      "min": 0.5232,
+      "p05": 0.5993,
+      "p25": 0.6582,
+      "p50": 0.6979,
+      "max": 0.8274
+    },
+    "ood_30": {
+      "min": 0.4047,
+      "p50": 0.4779,
+      "p90": 0.6233,
+      "p95": 0.6351,
+      "max": 0.6914
+    },
+    "ambiguous_10": {
+      "min": 0.5836,
+      "p50": 0.6359,
+      "max": 0.7405
+    }
+  },
+  "threshold_sweep": [
+    {
+      "threshold": 0.4,
+      "in_domain_keep_rate": 1.0,
+      "ood_refuse_rate": 0.0,
+      "false_refuse_count": 0,
+      "ood_leak_count": 30
+    },
+    {
+      "threshold": 0.42,
+      "in_domain_keep_rate": 1.0,
+      "ood_refuse_rate": 0.0667,
+      "false_refuse_count": 0,
+      "ood_leak_count": 28
+    },
+    {
+      "threshold": 0.44,
+      "in_domain_keep_rate": 1.0,
+      "ood_refuse_rate": 0.1667,
+      "false_refuse_count": 0,
+      "ood_leak_count": 25
+    },
+    {
+      "threshold": 0.46,
+      "in_domain_keep_rate": 1.0,
+      "ood_refuse_rate": 0.4,
+      "false_refuse_count": 0,
+      "ood_leak_count": 18
+    },
+    {
+      "threshold": 0.48,
+      "in_domain_keep_rate": 1.0,
+      "ood_refuse_rate": 0.5333,
+      "false_refuse_count": 0,
+      "ood_leak_count": 14
+    },
+    {
+      "threshold": 0.5,
+      "in_domain_keep_rate": 1.0,
+      "ood_refuse_rate": 0.5667,
+      "false_refuse_count": 0,
+      "ood_leak_count": 13
+    },
+    {
+      "threshold": 0.52,
+      "in_domain_keep_rate": 1.0,
+      "ood_refuse_rate": 0.6333,
+      "false_refuse_count": 0,
+      "ood_leak_count": 11
+    },
+    {
+      "threshold": 0.54,
+      "in_domain_keep_rate": 0.9907,
+      "ood_refuse_rate": 0.6667,
+      "false_refuse_count": 1,
+      "ood_leak_count": 10
+    },
+    {
+      "threshold": 0.56,
+      "in_domain_keep_rate": 0.9815,
+      "ood_refuse_rate": 0.7,
+      "false_refuse_count": 2,
+      "ood_leak_count": 9
+    },
+    {
+      "threshold": 0.58,
+      "in_domain_keep_rate": 0.9722,
+      "ood_refuse_rate": 0.7667,
+      "false_refuse_count": 3,
+      "ood_leak_count": 7
+    },
+    {
+      "threshold": 0.6,
+      "in_domain_keep_rate": 0.9444,
+      "ood_refuse_rate": 0.8,
+      "false_refuse_count": 6,
+      "ood_leak_count": 6
+    },
+    {
+      "threshold": 0.62,
+      "in_domain_keep_rate": 0.8981,
+      "ood_refuse_rate": 0.8667,
+      "false_refuse_count": 11,
+      "ood_leak_count": 4
+    },
+    {
+      "threshold": 0.64,
+      "in_domain_keep_rate": 0.8611,
+      "ood_refuse_rate": 0.9667,
+      "false_refuse_count": 15,
+      "ood_leak_count": 1
+    },
+    {
+      "threshold": 0.66,
+      "in_domain_keep_rate": 0.7407,
+      "ood_refuse_rate": 0.9667,
+      "false_refuse_count": 28,
+      "ood_leak_count": 1
+    }
+  ],
+  "ood_top5_highest": [
+    {
+      "qid": 206,
+      "q": "고려대학교 조기졸업 평점 기준 알려줘",
+      "top_cos": 0.6914,
+      "gap_cos": 0.076,
+      "top_bm25": 24.23
+    },
+    {
+      "qid": 205,
+      "q": "연세대학교 복수전공 신청 학점 기준이 뭐야?",
+      "top_cos": 0.6363,
+      "gap_cos": 0.0113,
+      "top_bm25": 28.0
+    },
+    {
+      "qid": 225,
+      "q": "국가장학금 한국장학재단 소득분위 기준표 알려줘",
+      "top_cos": 0.6337,
+      "gap_cos": 0.0159,
+      "top_bm25": 88.01
+    },
+    {
+      "qid": 213,
+      "q": "교수님한테 성적 정정 메일 어떻게 써야 안 혼나?",
+      "top_cos": 0.6222,
+      "gap_cos": 0.0288,
+      "top_bm25": 27.0
+    },
+    {
+      "qid": 202,
+      "q": "천안캠퍼스 내일 날씨 알려줘",
+      "top_cos": 0.6091,
+      "gap_cos": 0.0052,
+      "top_bm25": 23.93
+    }
+  ],
+  "in_domain_top5_lowest": [
+    {
+      "qid": 41,
+      "top_cos": 0.5232,
+      "gap_cos": 0.0045,
+      "top_bm25": 61.71
+    },
+    {
+      "qid": 52,
+      "top_cos": 0.5581,
+      "gap_cos": 0.01,
+      "top_bm25": 43.78
+    },
+    {
+      "qid": 61,
+      "top_cos": 0.5772,
+      "gap_cos": 0.046,
+      "top_bm25": 28.71
+    },
+    {
+      "qid": 62,
+      "top_cos": 0.5893,
+      "gap_cos": 0.0274,
+      "top_bm25": 47.25
+    },
+    {
+      "qid": 55,
+      "top_cos": 0.5941,
+      "gap_cos": 0.0825,
+      "top_bm25": 66.64
+    }
+  ],
+  "ambiguous_rows": [
+    {
+      "qid": 301,
+      "q": "신청 기간 언제야?",
+      "top_cos": 0.6343,
+      "gap_cos": 0.0099,
+      "top_bm25": 20.4
+    },
+    {
+      "qid": 302,
+      "q": "학점 기준 알려줘",
+      "top_cos": 0.6924,
+      "gap_cos": 0.0054,
+      "top_bm25": 12.44
+    },
+    {
+      "qid": 303,
+      "q": "그거 취소할 수 있어?",
+      "top_cos": 0.5836,
+      "gap_cos": 0.0061,
+      "top_bm25": 18.22
+    },
+    {
+      "qid": 304,
+      "q": "성적 어떻게 처리돼?",
+      "top_cos": 0.6501,
+      "gap_cos": 0.0041,
+      "top_bm25": 22.61
+    },
+    {
+      "qid": 305,
+      "q": "졸업 요건 뭐야?",
+      "top_cos": 0.7405,
+      "gap_cos": 0.0529,
+      "top_bm25": 10.09
+    },
+    {
+      "qid": 306,
+      "q": "전공 바꾸고 싶어",
+      "top_cos": 0.6072,
+      "gap_cos": 0.0019,
+      "top_bm25": 14.08
+    },
+    {
+      "qid": 307,
+      "q": "학교 쉬려면 어떻게 해?",
+      "top_cos": 0.5968,
+      "gap_cos": 0.0135,
+      "top_bm25": 26.03
+    },
+    {
+      "qid": 308,
+      "q": "장학금 조건",
+      "top_cos": 0.7212,
+      "gap_cos": 0.0138,
+      "top_bm25": 22.06
+    },
+    {
+      "qid": 309,
+      "q": "인증 뭐 받아야 해?",
+      "top_cos": 0.6375,
+      "gap_cos": 0.0275,
+      "top_bm25": 13.03
+    },
+    {
+      "qid": 310,
+      "q": "수업 빠지면 어떻게 돼?",
+      "top_cos": 0.6278,
+      "gap_cos": 0.0022,
+      "top_bm25": 24.36
+    }
+  ]
+}

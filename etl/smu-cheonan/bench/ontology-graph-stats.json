@@ -1,0 +1,19 @@
+{
+  "build_ms": 137.9,
+  "nodes_total": 882,
+  "edges_total": 2248,
+  "nodes_by_type": {
+    "dept": 216,
+    "college": 5,
+    "concept": 23,
+    "document": 629,
+    "year_band": 9
+  },
+  "edges_by_rel": {
+    "belongs_to": 40,
+    "applies_to": 1177,
+    "covers": 791,
+    "supersedes": 171,
+    "references": 69
+  }
+}

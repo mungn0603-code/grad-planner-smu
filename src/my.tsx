@@ -1,5 +1,5 @@
 // 마이페이지: 내 정보·정보 수정·직접 입력 항목·계정. 과목 목록·추가·삭제는 이수 현황(record.tsx)
-import { useMemo, useState, type ComponentProps, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ComponentProps, type ReactNode } from 'react';
 import type { Ctx } from '../engine/audit.ts';
 import type { Enrollment, Row, Univ } from '../engine/types.ts';
 import { primaries, yearsOf, collegesOf } from './data.ts';
@@ -7,9 +7,9 @@ import { termOrd, termLabel, termOptions, isPlanned, blank, modeOf, progName, ro
 import { useChecks } from './checks.tsx';
 import { MajorRows } from './join.tsx';
 import { ExtFields } from './major.tsx';
-import { ChevronRight, ClipboardCheck, Cloud, LogOut, Pencil, UserRound, type LucideIcon } from 'lucide-react';
+import { ChevronRight, ClipboardCheck, Cloud, LogOut, Pencil, Shield, UserRound, type LucideIcon } from 'lucide-react';
 import { Page, Seg, Switch, Loading, LoginButtons, Modal, Box, InfoTable, Field, PillToggle, Confirm, cn } from './ui.tsx';
-import { logout, quit, type Acct } from './account.ts';
+import { access, logout, quit, type Acct } from './account.ts';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
@@ -33,6 +33,19 @@ export function MyPage(p: PageProps & AcctProps) {
   const prog = univ?.programs[me.program];
   const checks = useChecks(p);
   const [edit, setEdit] = useState<'' | 'info' | 'checks'>('');
+  const [adminRole, setAdminRole] = useState<string | null>(null);
+  useEffect(() => {
+    if (!p.acct) { setAdminRole(null); return; }
+    let off = false;
+    access().then(jwt => jwt ? fetch('/api/admin/chatbot', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', authorization: `Bearer ${jwt}` },
+      body: JSON.stringify({ op: 'me' }),
+    }).then(r => (r.ok ? r.json() : null)) : null)
+      .then(j => { if (!off) setAdminRole(j?.role?.role ?? null); })
+      .catch(() => { if (!off) setAdminRole(null); });
+    return () => { off = true; };
+  }, [p.acct]);
   // 샘물에서 가져왔으면 학적의 다전공 이름 그대로, 아니면 직접 고른 다전공·부전공
   const majors = me.majors ?? (univ ? me.ext.map(g => ({ kind: roleText(univ, g), name: progName(univ, g) })) : []);
   const empty = !me.sno && !s.es.length;
@@ -53,6 +66,7 @@ export function MyPage(p: PageProps & AcctProps) {
     <List>
       <RowButton I={Pencil} t="정보 수정" sub={me.sno ? '학과·현재 학기·휴학' : '학과·다전공·편입·휴학'} onClick={() => setEdit('info')} />
       {!!checks.count && <RowButton I={ClipboardCheck} t="직접 입력 항목" sub={`평점·인증 등 ${checks.count}개`} onClick={() => setEdit('checks')} />}
+      {adminRole && <RowButton I={Shield} t="학사 문서 관리" sub="챗봇 규정·미해결 질문·권한 관리" onClick={() => { location.hash = '#/admin'; }} />}
     </List>
     <Account {...p} />
     <Modal open={edit === 'info'} onClose={() => setEdit('')} title="정보 수정"><ProfileForm {...p} /></Modal>

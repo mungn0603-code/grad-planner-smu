@@ -2,7 +2,7 @@
 // 카드, 상태·이수구분 뱃지, 입력 칸 묶음, 탭 고르기, 스위치, 아이콘, 불러오는 중, 빈 화면, 접기, 화면 틀, 창, 로그인 버튼, 밀어서 담기·빼기
 import { useRef, useState, type ComponentProps, type ReactNode } from 'react';
 import { cn } from 'cn';
-import { ArrowLeftRight, Calculator, CalendarRange, Check, ChevronRight, ListChecks, UserRound, X, type LucideIcon } from 'lucide-react';
+import { ArrowLeftRight, Calculator, CalendarRange, Check, ChevronRight, ListChecks, MessageSquare, UserRound, X, type LucideIcon } from 'lucide-react';
 import type { Univ } from '../engine/types.ts';
 import { grp } from './state.ts';
 import { login } from './account.ts';
@@ -109,7 +109,7 @@ export const Switch = ({ on, set, label }: { on: boolean; set: (v: boolean) => v
   <SwitchBase checked={on} onCheckedChange={set} aria-label={label} />;
 
 // 아이콘은 lucide 하나로. 탭바·메뉴는 화면 이름(result·plan·record·my)으로 부른다
-const ICONS: Record<string, LucideIcon> = { x: X, check: Check, right: ChevronRight, swap: ArrowLeftRight, result: Calculator, plan: CalendarRange, record: ListChecks, my: UserRound };
+const ICONS: Record<string, LucideIcon> = { x: X, check: Check, right: ChevronRight, swap: ArrowLeftRight, result: Calculator, plan: CalendarRange, chat: MessageSquare, record: ListChecks, my: UserRound };
 export const Icon = ({ id, className }: { id: string; className?: string }) => { const I = ICONS[id] ?? X; return <I className={className} aria-hidden="true" />; };
 
 // 기다리는 동안 요약 카드 모양(큰 숫자·막대·줄)을 미리 그려 둔다
