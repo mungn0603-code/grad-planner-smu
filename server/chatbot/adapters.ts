@@ -46,8 +46,8 @@ export function createWorkersAiEmbedder(e: Env): Embedder {
 
 /** 2. LLM 어댑터 — Gemini 하위 모델(1차 기본) 또는 OpenRouter(대체) OpenAI 호환 호출 */
 const DEFAULT_GEMINI_MODELS = [
-  'gemini-2.5-flash-lite',
-  'gemini-2.5-flash',
+  'gemini-3.5-flash-lite',
+  'gemini-3.5-flash',
 ];
 
 const DEFAULT_OPENROUTER_MODELS = [

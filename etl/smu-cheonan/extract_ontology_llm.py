@@ -2,13 +2,13 @@
 
 설계 원리 (ADR 0046 C안):
   - 사람은 '틀(스키마: concepts, related_regulations, years_hint, summary)'만 고정한다.
-  - 그 안의 의미 분류·개념 추출·관계 연결은 Gemini 하위 모델(gemini-2.5-flash-lite)이 수행한다.
+  - 그 안의 의미 분류·개념 추출·관계 연결은 Gemini 하위 모델(gemini-3.5-flash-lite)이 수행한다.
   - 문서 본문 SHA-256 해시로 로컬 캐시(.harness/ontology-llm-cache.json)에 저장하므로,
     최초 1회(또는 내용이 바뀐 문서만) 호출하고 실시간 질문 시 추가 비용·지연은 0원·0ms다.
 
 실행:
   set GEMINI_API_KEY=...
-  python etl/smu-cheonan/extract_ontology_llm.py [--limit 50] [--model gemini-2.5-flash-lite]
+  python etl/smu-cheonan/extract_ontology_llm.py [--limit 50] [--model gemini-3.5-flash-lite]
 """
 import argparse, hashlib, json, os, pathlib, re, time, urllib.request
 
@@ -58,7 +58,7 @@ def call_gemini(api_key: str, model: str, title: str, category: str, body: str) 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--model', default=os.environ.get('GEMINI_INDEX_MODEL', 'gemini-2.5-flash-lite'))
+    ap.add_argument('--model', default=os.environ.get('GEMINI_INDEX_MODEL', 'gemini-3.5-flash-lite'))
     ap.add_argument('--limit', type=int, default=0, help='테스트용 최대 호출 문서 수 (0=전체 변경분)')
     ap.add_argument('--delay', type=float, default=0.35, help='무료/저가 티어 분당 호출 한도 완화 대기(초)')
     args = ap.parse_args()

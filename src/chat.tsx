@@ -8,9 +8,9 @@
  * - 브라우저에서 계산한 audit() 결과에서 학번·이름·과목 목록을 뺀 익명 요약(StudentSummary)만 전송한다.
  */
 import { useEffect, useRef, useState } from 'react';
-import { ExternalLink, MessageSquare, Send, ShieldCheck, ThumbsDown, ThumbsUp, RotateCcw } from 'lucide-react';
+import { ChevronDown, ExternalLink, MessageSquare, Send, ShieldCheck, ThumbsDown, ThumbsUp, RotateCcw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Box, Modal, Page, cn } from './ui.tsx';
+import { Box, Modal, Page, Switch, cn } from './ui.tsx';
 import { access } from './account.ts';
 import { modeOf, progName, type PageProps } from './state.ts';
 import type {
@@ -107,6 +107,7 @@ export function ChatPage(p: PageProps) {
   const [consent, setConsent] = useState<ConsentState | null>(loadConsent);
   const [modalOpen, setModalOpen] = useState(() => !loadConsent()?.hideModal);
   const [dontShow, setDontShow] = useState(() => loadConsent()?.hideModal ?? false);
+  const [detailsOpen, setDetailsOpen] = useState(false);
 
   const [turns, setTurns] = useState<ChatTurn[]>([]);
   const [input, setInput] = useState('');
@@ -123,6 +124,15 @@ export function ChatPage(p: PageProps) {
     saveConsent(next);
     setModalOpen(false);
   };
+
+  const toggleShare = (on: boolean) => {
+    const next: ConsentState = { mode: on ? 'full' : 'rules_only', hideModal: consent?.hideModal ?? true };
+    setConsent(next);
+    saveConsent(next);
+    p.toast(on ? '내 졸업현황 요약을 포함해 답변해요.' : '규정만 질문 모드로 전환했어요.');
+  };
+
+  const previewSummary = modalOpen && detailsOpen ? buildAnonymousSummary(p) : null;
 
   const ask = async (questionText: string, selectedDocId?: number) => {
     const q = questionText.trim();
@@ -204,14 +214,25 @@ export function ChatPage(p: PageProps) {
   return (
     <Page title="학사 챗봇" narrow>
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2 px-1">
-        <span className="inline-flex items-center gap-1.5 text-sm text-muted-foreground">
-          <ShieldCheck className="size-4 text-brand" />
-          {consent?.mode === 'full'
-            ? '내 졸업현황 요약 포함 · 학번·이름은 전송되지 않아요'
-            : '규정만 질문 모드 · 내 졸업현황은 전송되지 않아요'}
-        </span>
+        <label className="inline-flex cursor-pointer items-center gap-2 text-sm text-muted-foreground">
+          <ShieldCheck className="size-4 shrink-0 text-brand" />
+          <span className="font-medium text-ink">내 졸업현황 포함</span>
+          <Switch on={consent?.mode === 'full'} set={toggleShare} label="내 졸업현황 포함" />
+          <span className="text-xs text-muted-foreground max-sm:hidden">
+            {consent?.mode === 'full' ? '학번·이름 제외' : '규정만 질문'}
+          </span>
+        </label>
         <div className="flex items-center gap-2">
-          <Button variant="outline" size="sm" onClick={() => setModalOpen(true)}>공유 설정</Button>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => {
+              setDetailsOpen(true);
+              setModalOpen(true);
+            }}
+          >
+            공유 설정
+          </Button>
           {turns.length > 0 && (
             <Button variant="ghost" size="sm" onClick={() => setTurns([])}>
               <RotateCcw className="mr-1 size-3.5" />새 대화
@@ -366,27 +387,55 @@ export function ChatPage(p: PageProps) {
         </form>
       </Box>
 
-      {/* 첫 진입 동의 팝업 (ADR 0035 · 개인정보 보호법 제28조의8 국외 이전 고지 · ADR 0046 결정 5) */}
-      <Modal open={modalOpen} onClose={() => { if (consent) setModalOpen(false); }} title="AI에게 학적 정보가 공유됩니다">
+      {/* 첫 진입 동의 팝업 · 공유 설정 상세 (ADR 0035 · 개인정보 보호법 제28조의8 국외 이전 고지 · ADR 0046 결정 5) */}
+      <Modal open={modalOpen} onClose={() => { if (consent) setModalOpen(false); }} title="내 졸업현황에 맞춰 답변해 드릴까요?">
         <div className="space-y-3 text-sm leading-relaxed text-ink">
           <p>
-            내 졸업현황에 맞춘 답변을 받으려면 아래 요약 정보가 국외 AI 서비스로 전송돼요.
-            <strong> 학번·이름·과목별 성적표 원문은 전송되지 않고 서버에도 저장되지 않아요.</strong>
+            정확한 안내를 위해 <strong>입학년도·학과·학점 요약·평점</strong>을 AI가 볼 수 있어요.
+            학번·이름·성적표 원문은 보내지 않으며, 답변이 끝나면 바로 지워져요.
           </p>
-          <ul className="space-y-1 rounded-xl bg-slate-50 p-3 text-[13px] text-muted-foreground">
-            <li>• <b>이전 항목:</b> 입학년도, 학과, 전공제도, 영역별 이수·부족 학점 요약, 평점</li>
-            <li>• <b>이전 받는 자 및 국가:</b> OpenRouter 및 모델 제공사(미국), Cloudflare(글로벌)</li>
-            <li>• <b>이전 시기·방법:</b> 질문할 때 HTTPS 암호화 통신으로 실시간 전송</li>
-            <li>• <b>보유·이용 기간:</b> 답변 생성 후 즉시 폐기 (서버 미저장)</li>
-            <li>• <b>거부 권리:</b> 동의를 거부해도 &lsquo;규정만 질문하기&rsquo;로 학교 규정 챗봇을 이용할 수 있어요.</li>
-          </ul>
+
+          <div>
+            <button
+              type="button"
+              onClick={() => setDetailsOpen(v => !v)}
+              aria-expanded={detailsOpen}
+              className="inline-flex items-center gap-1 text-[13px] font-semibold text-muted-foreground hover:text-brand"
+            >
+              <span>자세히 보기</span>
+              <ChevronDown className={cn('size-4 transition-transform duration-200', detailsOpen && 'rotate-180')} />
+            </button>
+
+            {detailsOpen && (
+              <div className="mt-2 space-y-2 rounded-xl bg-slate-50 p-3 text-[13px] text-muted-foreground">
+                <ul className="space-y-1">
+                  <li>• <b>전달 항목:</b> 입학년도, 학과, 전공제도, 영역별 이수·부족 학점 요약, 평점</li>
+                  <li>• <b>전달되는 곳:</b> Google(미국), OpenRouter 및 AI 모델 제공사(미국), Cloudflare(글로벌)</li>
+                  <li>• <b>전달 방식·보관:</b> 질문 시 암호화하여 실시간 전달, 답변 후 즉시 삭제(서버 미저장)</li>
+                  <li>• <b>동의 거부 안내:</b> 동의하지 않아도 &lsquo;규정만 질문하기&rsquo;로 챗봇을 이용할 수 있어요.</li>
+                </ul>
+                {previewSummary && (
+                  <div className="border-t border-line-2 pt-2 text-xs text-ink">
+                    <div className="mb-1 font-semibold text-muted-foreground">현재 전달되는 내 요약 정보</div>
+                    <p>
+                      {previewSummary.catalogYear}학번 · {previewSummary.dept} · {previewSummary.majorSystem}
+                      {previewSummary.extraPrograms.length > 0 && ` (${previewSummary.extraPrograms.join(', ')})`}
+                      {typeof previewSummary.gpa === 'number' && ` · 평점 ${previewSummary.gpa.toFixed(2)}`}
+                      {previewSummary.requirements.length > 0 && ` · 영역별 학점 요약 ${previewSummary.requirements.length}개`}
+                    </p>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+
           <label className="flex cursor-pointer items-center gap-2 pt-1 text-[13px] text-muted-foreground">
             <input type="checkbox" checked={dontShow} onChange={e => setDontShow(e.target.checked)} className="size-4 rounded" />
             다시 보지 않기 (나중에 &lsquo;공유 설정&rsquo;에서 언제든 바꿀 수 있어요)
           </label>
           <div className="flex flex-col gap-2 pt-2 sm:flex-row">
-            <Button className="flex-1" onClick={() => chooseConsent('full')}>내 졸업현황 포함해 시작</Button>
-            <Button variant="outline" className="flex-1" onClick={() => chooseConsent('rules_only')}>규정만 질문하기</Button>
+            <Button className="flex-1" onClick={() => chooseConsent('full')}>동의하고 맞춤 질문하기</Button>
+            <Button variant="outline" className="flex-1" onClick={() => chooseConsent('rules_only')}>동의 없이 규정만 질문하기</Button>
           </div>
         </div>
       </Modal>
