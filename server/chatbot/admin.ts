@@ -4,7 +4,9 @@
  * 왜 service_role을 쓰지 않고 사용자 JWT를 그대로 넘기나:
  * - vercel.json의 CSP(connect-src 'self')를 유지해 브라우저에서 Supabase 주소를 숨기면서도,
  *   PostgREST에 apikey=SUPABASE_ANON_KEY + Authorization=Bearer <user_jwt>를 전달해
- *   Postgres의 3단계 RLS(super_admin / college_admin / dept_admin)가 DB 레벨에서 강제되게 한다.
+ *   Postgres RLS(관리자 admin / 담당자 manager / 운영자 operator, ADR 0047)가 DB 레벨에서 강제되게 한다.
+ * - 서버 비밀 키를 쓰는 경로(Actions 공개 위임, PDF 임시 링크)는 RLS를 건너뛰므로, 그 전에 DB 판정 함수
+ *   chatbot_can / chatbot_log_download를 사용자 JWT로 먼저 부른다(ADR 0047 '우회 경로').
  * - 관리자가 미리보기에서 오타를 고친 뒤 '공개'를 누르면 50청크 이하 문서는 여기서 2~3초 안에 즉시 청킹·임베딩·공개한다.
  */
 import type { Env } from '../smul/store.ts';
@@ -12,10 +14,21 @@ import { bigrams } from './gate.ts';
 
 const MAX_INLINE_CHUNKS = 50; // 5만 자 이하 문서는 공개 클릭 시 즉시 처리, 초과는 GitHub Actions로 위임
 
-export interface AdminRoleInfo {
-  role: 'super_admin' | 'college_admin' | 'dept_admin';
-  college: string | null;
+export type AdminRole = 'admin' | 'manager' | 'operator';
+
+export interface AdminGrant {
+  id: number;
+  role: AdminRole;
+  part_id: number | null;
+  part_name: string | null;
   dept: string | null;
+  expires_at: string | null;
+}
+
+/** 내 권한 행 중 가장 높은 등급 (화면 메뉴 표시용. 실제 판정은 DB의 chatbot_can이 한다) */
+export function topRole(grants: AdminGrant[]): AdminRole | null {
+  const order: AdminRole[] = ['admin', 'manager', 'operator'];
+  return order.find(r => grants.some(g => g.role === r)) ?? null;
 }
 
 /** 사용자 JWT로 PostgREST를 호출하는 RLS 강제 클라이언트 */
@@ -156,6 +169,12 @@ export async function publishDocumentInline(
   const docs = (await rls(`/rest/v1/chatbot_documents?id=eq.${docId}&select=*`)) as Record<string, unknown>[];
   const doc = docs?.[0];
   if (!doc) throw new Error('문서를 찾을 수 없거나 권한이 없어요.');
+  // Actions(비밀 키)로 넘기는 큰 문서는 DB 트리거 검사를 건너뛰므로 여기서 같은 판정 함수로 먼저 막는다
+  const allowed = await rls('/rest/v1/rpc/chatbot_can', {
+    method: 'POST',
+    body: JSON.stringify({ p_action: 'publish', p_category: doc.category, p_dept: doc.dept }),
+  });
+  if (allowed !== true) throw Object.assign(new Error('publish forbidden'), { status: 403 });
 
   const title = String(doc.title ?? '');
   const body = String(doc.parsed_text ?? '');
@@ -189,7 +208,31 @@ export async function publishDocumentInline(
   return { mode: 'inline', chunks: chunks.length };
 }
 
-/** 담당자 지정 답(curated_answers) 저장 시 질문 임베딩 생성 */
+/** 비공개 PDF 60초 임시 링크: DB가 판정·감사 기록을 남긴 저장 경로로만 서명한다 */
+export async function signDownload(e: Env, userJwt: string, docId: number): Promise<string> {
+  const rls = createRlsClient(e, userJwt);
+  const path = (await rls('/rest/v1/rpc/chatbot_log_download', {
+    method: 'POST',
+    body: JSON.stringify({ p_doc_id: docId }),
+  })) as string;
+  if (!e.SUPABASE_SERVICE_ROLE_KEY) throw new Error('SUPABASE_SERVICE_ROLE_KEY missing');
+  const objectPath = path.split('/').map(encodeURIComponent).join('/');
+  const r = await fetch(`${e.SUPABASE_URL}/storage/v1/object/sign/chatbot-uploads/${objectPath}`, {
+    method: 'POST',
+    signal: AbortSignal.timeout(5000),
+    headers: {
+      apikey: e.SUPABASE_SERVICE_ROLE_KEY,
+      authorization: `Bearer ${e.SUPABASE_SERVICE_ROLE_KEY}`,
+      'content-type': 'application/json',
+    },
+    body: JSON.stringify({ expiresIn: 60 }),
+  });
+  if (!r.ok) throw new Error(`storage_sign ${r.status}`);
+  const { signedURL } = (await r.json()) as { signedURL: string };
+  return signedURL.startsWith('http') ? signedURL : `${e.SUPABASE_URL}/storage/v1${signedURL}`;
+}
+
+/** 지정 답(curated_answers) 저장 시 질문 임베딩 생성 */
 export async function embedCuratedQuestion(e: Env, question: string, variants: string[]): Promise<string> {
   const combined = [question, ...variants].filter(Boolean).join('\n');
   const [vec] = await embedBatch(e, [combined || question]);

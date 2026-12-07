@@ -157,7 +157,7 @@ npm run build       # 배포용 빌드(dist/)
 | 이름 | 필수 | 뜻 |
 |---|---|---|
 | `SUPABASE_URL` | 예 | Supabase 프로젝트 URL |
-| `SUPABASE_ANON_KEY` | 챗봇 관리 | 관리자 API에서 사용자 JWT 기반 3단계 RLS를 적용할 때 쓰는 공개 키 |
+| `SUPABASE_ANON_KEY` | 챗봇 관리 | 관리자 API가 로그인 사용자 권한(관리자·담당자·운영자, ADR 0047) 그대로 DB를 부를 때 쓰는 공개 키 |
 | `SUPABASE_SERVICE_ROLE_KEY` | 예 | Supabase 비밀 키(service role). 서버 함수에서만 씁니다 |
 | `SMUL_KEY_SECRET` | 예 | 학번·IP를 HMAC으로 가리는 임의의 긴 문자열 |
 | `CF_ACCOUNT_ID` | 챗봇 | Cloudflare Workers AI 계정 ID (`@cf/baai/bge-m3` 임베딩) |
