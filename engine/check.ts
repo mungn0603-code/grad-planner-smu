@@ -10,6 +10,11 @@ export function check(univ: Univ, catalogs: Record<string, Catalog>): string[] {
   for (const [id, p] of Object.entries(univ.programs)) for (const c of p.catalogs) if (!catalogs[c]) err.push(`프로그램 ${id}: 카탈로그 ${c} 없음`);
   for (const x of univ.policy.extra ?? []) { if (!univ.blocks[x.use]) err.push(`덧붙이는 블록 ${x.use} 없음`); for (const g of x.programs ?? []) if (!univ.programs[g]) err.push(`덧붙이는 블록 ${x.use}: 프로그램 ${g} 없음`); }
   for (const [id, p] of Object.entries(univ.programs)) if (p.kind && !univ.policy.assign?.by[p.kind]) err.push(`프로그램 ${id}: 배정 종류 ${p.kind} 없음`);
+  // 재수강·학점포기(ADR 0045·0048): 성적은 평점 척도에 있어야 하고, 대체 과목은 어느 카탈로그에 있어야 한다
+  const { retake, abandon, gpa } = univ.policy;
+  if (gpa) for (const g of [retake.maxGrade, ...retake.eligible]) if (!(g in gpa.scale)) err.push(`재수강 성적 ${g}가 평점 척도에 없음`);
+  for (const [from, to] of Object.entries(retake.alt ?? {})) if (!codes.has(to)) err.push(`재수강 대체 과목 ${from}→${to}: 학수번호 ${to}가 어느 카탈로그에도 없음`);
+  if (abandon && !(abandon.minSem > 0 && abandon.maxCr > 0)) err.push('학점포기 학기·학점 한도는 0보다 커야 함');
   const filt = (f: Filter, where: string) => { for (const c of f.codes || []) if (!codes.has(c)) err.push(`${where}: 학수번호 ${c}가 어느 카탈로그에도 없음`); if (f.not) filt(f.not, where); };
   // 규칙을 따라가며 블록·변수 확인. vars = 지금까지 받은 변수
   const walk = (r: Rule, vars: Set<string>, where: string, seen: string[]) => {

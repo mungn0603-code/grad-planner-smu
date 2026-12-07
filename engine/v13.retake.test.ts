@@ -1,4 +1,5 @@
 // 재수강 추천(ADR 0045 검증 케이스 1~9). 평점 표시 절사(케이스 10)는 v6.gpa.test.ts
+// 예상 최종 평점은 범위(±0.3)에서 숫자 하나로 바뀌었다(ADR 0048). 기대값은 그대로, final[1] → final
 // 졸업 계획 결과는 남은 학기·학점 자리만 쓰므로 케이스마다 직접 만든다(9번만 실제 plan). 성적은 모두 가상 데이터
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -32,7 +33,7 @@ test('3. B+ 3학점, 자리 충분 → 추천, 이득 1.5. 재수강은 평점 �
   const r = planRetake(p, [e('HBHA1011', '2023-2', 'B+'), e('HBHA1021', '2023-2', 'A+')], ctx, room({ '2025-2': 19 }), { expect: 4 });
   assert.deepEqual(codes(r), ['HBHA1011']);
   assert.equal(r!.gain, 1.5);
-  assert.equal(r!.final[1], (3.5 * 3 + 4.5 * 3 + 1.5) / 6); // 앞으로 들을 과목 없음 → 예상 평균과 무관
+  assert.equal(r!.final, (3.5 * 3 + 4.5 * 3 + 1.5) / 6); // 앞으로 들을 과목 없음 → 예상 평균과 무관
 });
 
 test('4. 1학기 개설 과목, 남은 학기가 2학기뿐(계절 끔) → 개설 학기 없음', () => {
@@ -59,7 +60,7 @@ test('6-1. 학수번호가 바뀐 과목(대응표 변경) → 지금 과목으�
   const r = planRetake(g, [e('HBMA1016', '2022-2', 'D0'), e('HBEC0010', '2023-1', 'A+')], ctx, room({ '2025-2': 19, '2026-1': 19 }), { expect: 4 });
   assert.deepEqual(r!.rows.map(x => [x.code, x.cr, x.dcr]), [['HBEC0034', 2, -1]]);
   assert.equal(r!.gain, 2 * 4 - 3 * 1);
-  assert.equal(r!.final[1], (1 * 3 + 4.5 * 3 + 5) / 5);
+  assert.equal(r!.final, (1 * 3 + 4.5 * 3 + 5) / 5);
   assert.deepEqual(r!.skipped, []);
 });
 
@@ -70,14 +71,14 @@ test('7. 목표 3.6: 2과목(3.625)으로 넘고 3과목이면 더 높음 → 2�
   const r = planRetake(p, four, ctx, room({ '2025-2': 19 }), { target: 3.6 });
   assert.equal(r!.rows.length, 2);
   assert.equal(r!.met, true);
-  assert.equal(r!.final[1], 3.625);
+  assert.equal(r!.final, 3.625);
 });
 
 test('8. 목표가 최대(4.125)보다 높음 → 최대 조합과 목표 미달', () => {
   const r = planRetake(p, four, ctx, room({ '2025-2': 19 }), { target: 4.4 });
   assert.equal(r!.rows.length, 3);
   assert.equal(r!.met, false);
-  assert.equal(r!.final[1], 4.125);
+  assert.equal(r!.final, 4.125);
 });
 
 test('9. 재수강 추천을 돌려도 졸업 계획 결과는 그대로', () => {
@@ -101,5 +102,5 @@ test('담은 재수강: 성적이 나오기 전에는 예전 성적이 평점에
   assert.deepEqual(r!.held, [{ code: 'HBHA1011', cr: 3 }]);
   assert.ok(!codes(r).includes('HBHA1011'));
   assert.equal(r!.rows.length, 2);
-  assert.equal(r!.final[1], 4.125); // 담은 1과목 + 추천 2과목, 담은 과목 학점은 분모에 넣지 않는다
+  assert.equal(r!.final, 4.125); // 담은 1과목 + 추천 2과목, 담은 과목 학점은 분모에 넣지 않는다
 });
