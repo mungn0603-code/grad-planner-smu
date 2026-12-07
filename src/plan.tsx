@@ -92,7 +92,7 @@ export function PlanPage(props: PageProps) {
       {!ready || !a || !pf || !cx ? <Loading /> : <Reqs props={props} a={a} profile={pf} ctx={cx} es={es} plan={res} />}
       {univ && <CompareBox {...props} univ={univ} />}
     </> : sub === 'retake' ? (!univ || !ready ? <Loading /> :
-      <RetakeBox s={s} dispatch={dispatch} univ={univ} R={res?.retake} busy={busy} failed={!!res && (!!res.error || res.solver === false)} expect={res?.retake?.expect} />) : <>
+      <RetakeBox s={s} dispatch={dispatch} toast={toast} univ={univ} R={res?.retake} busy={busy} failed={!!res && (!!res.error || res.solver === false)} expect={res?.retake?.expect} />) : <>
     {univ && <RecSettings {...props} univ={univ} />}
     {!ready ? <Loading /> : res?.error ? <Box className="border-l-4 border-l-bad">추천을 계산하지 못했어요. 새로고침해 주세요.</Box> : !P ? <Loading /> : <>
       {/* 요약: 더 들을 학점 + 핵심 KPI(남은 학기·최대 수강 가능·여유 학점) + 수강 여력 미니 도넛, 아래는 부족 요건 막대 */}
