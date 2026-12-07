@@ -26,6 +26,7 @@ export const nudge = {
 async function post(body: object, at?: string) {
   const r = await fetch('/api/account', { method: 'POST', headers: { 'content-type': 'application/json', ...(at ? { authorization: `Bearer ${at}` } : {}) }, body: JSON.stringify(body) });
   const j = await r.json().catch(() => ({}));
+  // 화면에는 ui.tsx oopsOf가 status로 원인·해결 문장을 고른다(서버 오류 원문·숫자는 보이지 않는다)
   if (!r.ok) throw Object.assign(new Error(j.error ?? '지금은 저장할 수 없어요.'), { status: r.status });
   return j;
 }
