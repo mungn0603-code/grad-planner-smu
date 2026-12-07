@@ -1,6 +1,6 @@
 # 0045. 재수강 추천: 졸업 계획 뒤에 남은 자리로 푸는 2단계 정수계획
 
-- 상태: 채택 (2026-12-06 제안, 사용자 요청 "목표 평점을 위해 어떤 과목을 재수강할지 추천"). 계산은 `engine/retake.ts` `planRetake`, 검증 케이스 1~9는 `engine/v13.retake.test.ts`. 화면은 [핸드오프](../handoff/2026-12-06-retake-and-gpa.md) 4번
+- 상태: 채택, 결정 4(대체 과목 모르는 과목 제외)·6(예상 평균 ±0.3 범위)은 [0048](0048-retake-manage.md)로 바뀜 (2026-12-06 제안, 사용자 요청 "목표 평점을 위해 어떤 과목을 재수강할지 추천"). 계산은 `engine/retake.ts` `planRetake`, 검증 케이스 1~9는 `engine/v13.retake.test.ts`. 화면은 [핸드오프](../handoff/2026-12-06-retake-and-gpa.md) 4번
 - 관련: [재수강·평점 학칙 확인 보고서](../reports/retake-gpa-rules.md), [0003](0003-ilp-recommendation.md), [0014](0014-gpa-auto.md), `engine/plan.ts`, `engine/audit.ts`, `engine/types.ts` `Policy`, 이슈 #132
 
 ## 맥락
