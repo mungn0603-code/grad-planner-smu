@@ -1,7 +1,8 @@
 // 학점 플래너 > 재수강 관리(ADR 0048): 목표 성적(일괄·과목별), 예상 평점, 바로 재수강·대체 과목 묶음 비교, 과목별 효과, 학점포기.
 // 계산은 engine/retake.ts. 대체 과목을 모르는 과목(ask)은 예전 학점으로 계산하지만 화면에는 그렇게 쓰지 않는다(ADR 0018)
 import type { ReactNode } from 'react';
-import { Check } from 'lucide-react';
+import { Check, Copy } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import type { Retake, RetakeCand } from '../engine/retake.ts';
 import type { Univ } from '../engine/types.ts';
 import { gpaText, type PageProps, type State } from './state.ts';
@@ -28,7 +29,7 @@ function gradesOf(u: Univ) {
   return [...by].sort((x, y) => y[0] - x[0]).map(([, g]) => g);
 }
 
-export function RetakeBox({ s, dispatch, univ, R, busy, failed, expect }: Pick<PageProps, 's' | 'dispatch'> & { univ: Univ; R?: Retake; busy: boolean; failed: boolean; expect?: number }) {
+export function RetakeBox({ s, dispatch, toast, univ, R, busy, failed, expect }: Pick<PageProps, 's' | 'dispatch' | 'toast'> & { univ: Univ; R?: Retake; busy: boolean; failed: boolean; expect?: number }) {
   const rt: Rt = s.retake ?? { on: false }, set = (v: Partial<Rt>) => dispatch({ t: 'opt', v: { retake: { ...rt, ...v } } });
   const top = univ.policy.retake.maxGrade, all = rt.grade ?? top, scale = univ.policy.gpa?.scale ?? {}, grades = gradesOf(univ);
   // 숫자 칸: 비우면 undefined(엔진 기본값), 척도 밖은 무시
@@ -52,7 +53,7 @@ export function RetakeBox({ s, dispatch, univ, R, busy, failed, expect }: Pick<P
       {R.cands.length > 0 && <Bundles R={R} stale={stale} />}
       {R.cands.length > 0 && <Box className={cn('grid gap-1 transition-opacity', stale)}>
         <BoxTitle>과목별로 보기</BoxTitle>
-        <ul className="grid">{R.cands.map(c => <Course key={c.code} c={c} all={all} grades={grades} scale={scale} own={!!rt.grades?.[c.code]} setOne={setOne} />)}</ul>
+        <ul className="grid">{R.cands.map(c => <Course key={c.code} c={c} all={all} grades={grades} scale={scale} own={!!rt.grades?.[c.code]} setOne={setOne} year={s.me.year} toast={toast} />)}</ul>
       </Box>}
       {R.skipped.some(x => x.why === 'noTerm') && <Box className="grid gap-1 text-sm text-muted-foreground">
         {R.skipped.filter(x => x.why === 'noTerm').map(x => <p key={x.code}>{x.name}({x.grade}): 남은 학기에 열리지 않아요.</p>)}</Box>}
@@ -90,8 +91,12 @@ function Bundles({ R, stale }: { R: Retake; stale: string }) {
   </Box>;
 }
 
-function Course({ c, all, grades, scale, own, setOne }: { c: RetakeCand; all: string; grades: string[]; scale: Record<string, number>; own: boolean; setOne: (code: string, g: string) => void }) {
+function Course({ c, all, grades, scale, own, setOne, year, toast }: { c: RetakeCand; all: string; grades: string[]; scale: Record<string, number>; own: boolean; setOne: (code: string, g: string) => void; year: number; toast: (m: string) => void }) {
   const low = (scale[c.want] ?? 0) <= (scale[c.grade] ?? 0);
+  const copyAsk = () => {
+    const msg = `${year ? `${String(year).slice(-2)}학번 ` : ''}폐지 과목 '${c.name}(${c.code}, ${c.toCr}학점)'의 재수강 대체 과목을 알고 싶습니다.`;
+    navigator.clipboard?.writeText(msg).then(() => toast('학과 문의 내용을 복사했어요.')).catch(() => toast('복사하지 못했어요. 직접 입력해 주세요.'));
+  };
   return <li className="grid gap-1.5 border-t border-line-2 py-3 first:border-t-0">
     <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-3">
       <span className="font-semibold [overflow-wrap:anywhere]">{c.name}{c.set !== 'now' && c.toName && <small className="ml-1.5 font-medium text-muted-foreground">→ {c.toName}</small>}</span>
@@ -105,7 +110,10 @@ function Course({ c, all, grades, scale, own, setOne }: { c: RetakeCand; all: st
     {low && <p className="text-[13px] text-warn">이전 성적({c.grade})보다 높지 않아서 평점이 오르지 않아요.</p>}
     {c.dcr < 0 && <p className="text-[13px] text-warn">재수강하면 졸업학점이 {-c.dcr}학점 줄어요.</p>}
     {c.set === 'alt' && <p className="text-[13px] text-muted-foreground">대체 과목 재수강은 정해진 기간에 따로 신청해요.</p>}
-    {c.set === 'ask' && <p className="text-[13px] text-muted-foreground">대체 과목은 학과에 문의해 주세요.</p>}
+    {c.set === 'ask' && <div className="flex flex-wrap items-center gap-2 text-[13px] text-muted-foreground">
+      <span>대체 과목은 학과에 문의해 주세요.</span>
+      <Button type="button" variant="outline" size="sm" className="h-7 px-2 text-xs" onClick={copyAsk}><Copy className="size-3" />문의 내용 복사</Button>
+    </div>}
   </li>;
 }
 

@@ -66,9 +66,14 @@ test('묶음 비교: 대응표 과목·학과 공지 대체 과목·대체 모�
 
 test('학점포기: 정규학기 수를 채우면 고른 과목을 평점에서 빼고, 한도 학점까지만 반영', () => {
   // 현재 평점 (4.5 × 3 + 2 × 3 + 2 × 3 + 2 × 3) ÷ 12 = 2.625. 폐지 교양 3과목(각 3학점)은 재수강 후보가 아니다
-  const es = [e('HBHA4373', '2023-1', 'A+'), e('HBLA0061', '2023-1', 'C0'), e('HBLA0141', '2023-1', 'C0'), e('HBLA0171', '2023-1', 'C0')];
+  const es = [
+    e('HBHA4373', '2023-1', 'A+'),
+    { ...e('HBLA0321', '2023-1', 'C0'), credits: 3 },
+    { ...e('HBLA5005', '2023-1', 'C0'), credits: 3 },
+    { ...e('HBLA5015', '2023-1', 'C0'), credits: 3 },
+  ];
   const { minSem, maxCr } = ctx.univ.policy.abandon!;
-  const r = planRetake(p, es, ctx, room({ '2025-2': 0 }), { sem: minSem, abandon: ['HBLA0061', 'HBLA0141', 'HBLA0171'] })!;
+  const r = planRetake(p, es, ctx, room({ '2025-2': 0 }), { sem: minSem, abandon: ['HBLA0321', 'HBLA5005', 'HBLA5015'] })!;
   assert.ok(!r.cands.some(c => c.code.startsWith('HBLA')));
   assert.equal(r.abandon!.list.length, 3);
   assert.equal(r.abandon!.lost, Math.floor(maxCr / 3) * 3);
@@ -78,9 +83,9 @@ test('학점포기: 정규학기 수를 채우면 고른 과목을 평점에서 
 });
 
 test('학점포기: 정규학기 수가 모자라면 반영하지 않는다', () => {
-  const es = [e('HBHA4373', '2023-1', 'A+'), e('HBLA0061', '2023-1', 'C0')];
+  const es = [e('HBHA4373', '2023-1', 'A+'), { ...e('HBLA5044', '2023-1', 'C0'), credits: 2 }];
   const { minSem } = ctx.univ.policy.abandon!;
-  const r = planRetake(p, es, ctx, room({ '2025-2': 0 }), { sem: minSem - 1, abandon: ['HBLA0061'] })!;
+  const r = planRetake(p, es, ctx, room({ '2025-2': 0 }), { sem: minSem - 1, abandon: ['HBLA5044'] })!;
   assert.equal(r.abandon!.ok, false);
   assert.deepEqual(r.abandon!.on, []);
   assert.equal(r.abandon!.gpa, r.final);

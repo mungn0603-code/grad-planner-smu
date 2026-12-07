@@ -27800,7 +27800,7 @@
   "abandon": {
    "minSem": 6,
    "maxCr": 6,
-   "codes": ["HBLA0061", "HBLA0141", "HBLA0171", "HBLA0241", "HBLA0321", "HBLA0323", "HBLA5005", "HBLA5015", "HBLA5022", "HBLA5034", "HBLA5044", "HBLA5045", "HBLA5060", "HBLA5061", "HBLA5205", "HBLA5206", "HBLF0008", "HBLF0025"]
+   "codes": ["HBLA0321", "HBLA5005", "HBLA5015", "HBLA5044", "HBLA5061", "HBLA5206", "HBLF0025"]
   },
   "edition": "term",
   "transferUnknown": [

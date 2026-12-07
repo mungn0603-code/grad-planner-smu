@@ -8,7 +8,7 @@ import { useChecks } from './checks.tsx';
 import { MajorRows } from './join.tsx';
 import { ExtFields } from './major.tsx';
 import { ChevronRight, ClipboardCheck, Cloud, LogOut, Pencil, Shield, UserRound, type LucideIcon } from 'lucide-react';
-import { Page, Seg, Switch, Loading, LoginButtons, Modal, Box, InfoTable, Field, PillToggle, Confirm, cn } from './ui.tsx';
+import { Page, Seg, Switch, Loading, LoginButtons, Modal, Box, InfoTable, Field, PillToggle, Confirm, OopsDialog, oopsOf, cn, type Oops } from './ui.tsx';
 import { access, logout, quit, type Acct } from './account.ts';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -166,10 +166,12 @@ function DirectAdd({ univ, terms, now, add }: { univ: Univ; terms: string[]; now
 const NAME: Record<string, string> = { google: '구글', kakao: '카카오' };
 // 로그아웃 하나로 이 기기의 정보까지 지운다(초기화 버튼 없음). 로그인 안 했으면 로그인 버튼, 했으면 계정 상태·탈퇴
 function Account({ s, dispatch, toast, acct, setAcct }: PageProps & AcctProps) {
+  const [oops, setOops] = useState<Oops | null>(null);
   if (acct === undefined) return null;
   const out = () => { if (acct) logout(); dispatch({ t: 'load', s: blank() }); setAcct(null); };
-  const del = async () => { try { await quit(); setAcct(null); toast('탈퇴했어요.'); } catch (x) { toast((x as Error).message); } };
+  const del = async () => { try { await quit(); setAcct(null); toast('탈퇴했어요.'); } catch (x) { setOops(oopsOf(x)); } };
   return <>
+    <OopsDialog oops={oops} onClose={() => setOops(null)} retry={del} />
     <GroupTitle>계정</GroupTitle>
     <List>
       {acct ? <div className={rowCls}><RowIcon I={Cloud} /><RowText t={`${`${NAME[acct.provider] ?? ''} 계정`.trim()}에 저장 중`} /></div>
