@@ -18,7 +18,7 @@
 | 주제 | 결정 | 관련 코드 |
 |---|---|---|
 | ① 엔진·데이터 일반화 | **[0001](0001-one-engine-many-data.md)** 엔진 하나 + 데이터 · **[0002](0002-requirement-ir.md)** 요건 IR · [0004](0004-oracle-verification.md) 오라클 검증 · [0005](0005-data-versioning.md) 연도별 판 · [0016](0016-smul-source-of-truth.md) 샘물이 정답 · [0017](0017-what-if-mode-category.md) 가정해 보기 · **[0024](0024-major-system.md)** 전공제도 · [0007](0007-scope-smu-cheonan.md)·[0023](0023-scope-cheonan-only.md) 범위 | `engine/audit.ts`, `engine/types.ts`, `data/smu-cheonan/` |
-| ② 추천·재수강 알고리즘 | **[0003](0003-ilp-recommendation.md)** 정수계획 추천 · [0014](0014-gpa-auto.md) 평점 자동 계산 · [0028](0028-planner-instant-apply.md) 플래너 바로 반영 · **[0045](0045-retake-recommendation.md)** 2단계 재수강 추천 | `engine/plan.ts`, `engine/retake.ts` |
+| ② 추천·재수강 알고리즘 | **[0003](0003-ilp-recommendation.md)** 정수계획 추천 · [0014](0014-gpa-auto.md) 평점 자동 계산 · [0028](0028-planner-instant-apply.md) 플래너 바로 반영 · **[0045](0045-retake-recommendation.md)** 2단계 재수강 추천 · **[0048](0048-retake-manage.md)** 재수강 관리 | `engine/plan.ts`, `engine/retake.ts`, `src/retake.tsx` |
 | ③ 샘물 연동·보안 | [0008](0008-smul-import.md) 서버 중계 로그인 · **[0009](0009-data-minimization.md)** 데이터 최소화 · [0010](0010-abuse-limits.md) 시도 횟수 제한 · **[0013](0013-smul-failure-handling.md)** 장애 차단기 · [0025](0025-smul-split-and-profile.md) 함수 나누기 · [0033](0033-security-check-2026-11.md) 보안 점검 · [0012](0012-everytime-hold.md) 에브리타임 보류 | `server/smul/`, `api/smul.ts` |
 | ④ 회원제·배포·앱 | [0006](0006-web-stack-and-hosting.md) 웹 스택·호스팅 · **[0021](0021-stack-review.md)** 스택 재검토 · [0011](0011-accounts-supabase.md)·**[0029](0029-social-login.md)** 회원제 · [0027](0027-release-same-project.md) 첫 배포 · **[0030](0030-pwa-app-wrap.md)** PWA·앱 포장 | `api/account.ts`, `supabase/`, `android/` |
 | ⑤ 화면·문서·프로세스 | **[0018](0018-user-facing-copy.md)** 화면 문구 · [0015](0015-dashboard-layout.md)·[0026](0026-screens-major-plan.md)·[0034](0034-survey-feedback-fixes.md)·[0043](0043-requirement-sort.md) 화면 구성 · **[0038](0038-ui-redesign-tailwind.md)**~[0042](0042-campus-photo-brand-panel.md) 리디자인 · [0044](0044-unslop-polish.md) unslop(보류) · [0019](0019-stageshow-ui-elements.md) · [0031](0031-readme-structure.md)·[0032](0032-unofficial-branding.md) README·브랜딩 · **[0020](0020-submission-repo-and-workflow.md)**·[0022](0022-branch-records.md) 저장소·브랜치 규칙 | `src/` |
@@ -82,9 +82,10 @@
 | [0042](0042-campus-photo-brand-panel.md) | 캠퍼스 사진을 소개 판 바탕으로(남색 막 42~88%) | 채택 |
 | [0043](0043-requirement-sort.md) | 요건 목록 정렬 선택: 영역별(기본) / 부족한 순, 기기에 저장 | 채택 |
 | [0044](0044-unslop-polish.md) | AI 티 줄이기(unslop): 굵기·그림자·흐림·모서리·전환만 다듬기. 전후 차이가 거의 없어 병합하지 않음, 새 화면 규칙만 참고로 남김 | 보류 |
-| [0045](0045-retake-recommendation.md) | 재수강 추천: 졸업 계획(1단계) 뒤 남은 자리로 푸는 2단계 정수계획, 재수강 규정(B+ 이하·최고 A)은 데이터로, 평점 표시는 절사 | 채택 |
+| [0045](0045-retake-recommendation.md) | 재수강 추천: 졸업 계획(1단계) 뒤 남은 자리로 푸는 2단계 정수계획, 재수강 규정(B+ 이하·최고 A)은 데이터로, 평점 표시는 절사 | 채택(결정 4·6은 → 0048) |
 | [0046](0046-chatbot-architecture.md) | 학사 챗봇 통합 구조: Vercel BFF+Workers AI REST, 단일 DB 검색(BM25+pgvector+온톨로지 그래프 2표), 서버 경유 RLS·즉시 공개, 2중 환각 차단, 규정만 질문하기 | 채택 |
 | [0047](0047-chatbot-roles-and-audit.md) | 학사 챗봇 권한: 관리자·담당자(파트)·운영자(만료일), 단일 판정 함수 `chatbot_can`, 운영자 공개는 담당자 확인, 트리거 감사 기록 | 채택 |
+| [0048](0048-retake-manage.md) | 재수강 관리: 목표 성적 직접 고르기(숫자 하나), 바로 재수강·대체 과목 묶음 비교, 학점포기(평점·학점만), 오류 창 통일 | 채택 |
 
 > 0001~0019는 첫 버전 저장소(`grad-planner`, 비공개)에서 내린 결정을 그대로 옮긴 것이다. 본문 속 파일 경로는 이식하며 바뀔 수 있다.
 

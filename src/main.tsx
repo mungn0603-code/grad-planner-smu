@@ -6,7 +6,7 @@ import { audit, type Audit, type Ctx } from '../engine/audit.ts';
 import type { Univ } from '../engine/types.ts';
 import { loadUniv, loadCtx, primaries, yearsOf } from './data.ts';
 import { blank, toProfile, type State, type Action } from './state.ts';
-import { Icon, LoginButtons, AppMark, cn } from './ui.tsx';
+import { Icon, LoginButtons, AppMark, OopsDialog, oopsOf, cn, type Oops } from './ui.tsx';
 import { Button } from '@/components/ui/button';
 import { HomePage, TermsPage } from './home.tsx';
 import { JoinPage } from './join.tsx';
@@ -70,17 +70,21 @@ function App() {
     dispatch({ t: 'load', s: d });
     if (r.fresh && pageOf() === 'join') location.hash = '#/result'; // 시작 화면에서 불러오기를 눌렀으면 바로 결과로
   }); }, []); // eslint-disable-line
+  // 오류 창(원인·해결·바로 해결 버튼). retry: 다시 시도 버튼이 할 일(없으면 새로고침)
+  const [oops, setOops] = useState<{ o: Oops; retry?: () => void } | null>(null);
+  const save = (v: State) => push(v).catch(x => { if ((x as { status?: number }).status === 401) setAcct(null); setOops({ o: oopsOf(x), retry: () => save(v) }); });
   useEffect(() => {
     if (!acct || ask || !has(s)) return;
-    const t = setTimeout(() => push(s).catch(x => { if ((x as { status?: number }).status === 401) setAcct(null); else toast((x as Error).message); }), 1500);
+    const t = setTimeout(() => save(s), 1500);
     return () => clearTimeout(t);
-  }, [s, acct, ask]);
+  }, [s, acct, ask]); // eslint-disable-line
 
   // ── 데이터: 대학(상명 천안 고정) → 프로그램 카탈로그 ──
   const [univ, setUniv] = useState<Univ | null>(null), [ctx, setCtx] = useState<Ctx | null>(null), [err, setErr] = useState('');
+  const failed = (e: unknown) => { console.error(e); setErr(String(e)); setOops({ o: oopsOf(e) }); };
   useEffect(() => { let off = false; setUniv(null); setCtx(null); setErr('');
-    if (s.me.univ) loadUniv(s.me.univ).then(u => { if (!off) setUniv(u); }, e => { console.error(e); setErr(String(e)); });
-    return () => { off = true; }; }, [s.me.univ]);
+    if (s.me.univ) loadUniv(s.me.univ).then(u => { if (!off) setUniv(u); }, failed);
+    return () => { off = true; }; }, [s.me.univ]); // eslint-disable-line
   useEffect(() => { // 학과·연도 기본값(데이터에 있는 값으로)
     if (!univ) return;
     const ps = primaries(univ), program = ps.some(p => p.id === s.me.program) ? s.me.program : ps[0]?.id ?? '';
@@ -90,7 +94,7 @@ function App() {
   const profile = useMemo(() => (univ && s.me.program && univ.programs[s.me.program] ? toProfile(s.me, univ) : null), [univ, s.me]);
   const progKey = profile?.programs.map(p => p.id).join() ?? '';
   useEffect(() => { let off = false;
-    if (univ && profile) loadCtx(univ, profile.programs.map(p => p.id)).then(c => { if (!off) setCtx(c); }, e => { console.error(e); setErr(String(e)); });
+    if (univ && profile) loadCtx(univ, profile.programs.map(p => p.id)).then(c => { if (!off) setCtx(c); }, failed);
     return () => { off = true; }; }, [univ, progKey]); // eslint-disable-line
   const a = useMemo((): Audit | Error | null => {
     if (!ctx || !profile || ctx.univ !== univ) return null;
@@ -145,6 +149,7 @@ function App() {
       <a href="#/terms" className="underline underline-offset-2">이용안내</a> · 졸업요건 결과는 학교의 공식 판정이 아니에요. 졸업 사정은 학과 사무실과 샘물에서 확인해 주세요.</footer>
     <div role="status" aria-live="polite" className={cn('pointer-events-none fixed bottom-6 left-1/2 z-50 max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-xl bg-[#333B3D] px-4 py-2.5 text-sm text-white shadow-lift transition duration-300 ease-soft max-md:bottom-[calc(1rem+var(--tab)+env(safe-area-inset-bottom))]',
       msg ? 'translate-y-0 opacity-100' : 'translate-y-3 opacity-0')}>{msg}</div>
+    <OopsDialog oops={oops?.o ?? null} retry={oops?.retry} onClose={() => setOops(null)} />
   </>;
 }
 

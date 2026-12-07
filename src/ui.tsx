@@ -152,6 +152,26 @@ export const Confirm = ({ trigger, title, desc, action, onAction, danger }: { tr
       <AlertDialogFooter><AlertDialogCancel>취소</AlertDialogCancel><AlertDialogAction className={danger ? 'bg-bad hover:bg-bad/90' : undefined} onClick={onAction}>{action}</AlertDialogAction></AlertDialogFooter></AlertDialogContent>
   </AlertDialog>;
 
+// 오류 창(ADR 0048): 숫자 코드·파일 경로 대신 원인 한 줄 + 해결 한 줄 + 바로 해결 버튼. act: login 다시 로그인, reload 새로고침, retry 다시 시도
+export type Oops = { why: string; fix: string; act: 'login' | 'reload' | 'retry' };
+export function oopsOf(x: unknown): Oops {
+  const st = (x as { status?: number } | null)?.status ?? 0;
+  if (st === 401) return { why: '로그인 시간이 지나서 작업이 멈췄어요.', fix: '다시 로그인하면 방금 보던 화면으로 돌아갈 수 있어요.', act: 'login' };
+  if (st === 403) return { why: '이 계정으로는 할 수 없는 작업이에요.', fix: '다른 계정으로 로그인해 주세요.', act: 'login' };
+  if (st === 404) return { why: '찾으려는 정보가 지금 목록에 없어요.', fix: '새로고침한 뒤 다시 찾아 주세요.', act: 'reload' };
+  if (x instanceof TypeError || st >= 500) return { why: '일시적인 서버 연결 문제로 작업하지 못했어요.', fix: '인터넷 연결을 확인한 뒤 잠시 후 다시 눌러 주세요.', act: 'retry' };
+  return { why: '작업을 끝내지 못했어요.', fix: '잠시 후 다시 시도해 주세요.', act: 'retry' };
+}
+// retry가 없으면 다시 시도 = 새로고침
+export const OopsDialog = ({ oops, onClose, retry }: { oops: Oops | null; onClose: () => void; retry?: () => void }) =>
+  <AlertDialog open={!!oops} onOpenChange={o => { if (!o) onClose(); }}>
+    <AlertDialogContent>{oops && <>
+      <AlertDialogHeader><AlertDialogTitle className="text-lg font-bold">{oops.why}</AlertDialogTitle><AlertDialogDescription className="text-[15px]">{oops.fix}</AlertDialogDescription></AlertDialogHeader>
+      <AlertDialogFooter><AlertDialogCancel>닫기</AlertDialogCancel>
+        {oops.act === 'login' ? <LoginButtons /> : <AlertDialogAction onClick={() => { onClose(); if (oops.act === 'retry' && retry) retry(); else location.reload(); }}>{oops.act === 'retry' ? '다시 시도' : '새로고침'}</AlertDialogAction>}
+      </AlertDialogFooter></>}</AlertDialogContent>
+  </AlertDialog>;
+
 // 구글·카카오 로그인 버튼(ADR 0029). 마이페이지 계정 칸·시작 화면·계산기 위 권유에서 같이 쓴다
 export const LoginButtons = ({ className }: { className?: string }) => <span className={cn('flex gap-2', className)}>
   <Button variant="outline" className="flex-1 gap-2" onClick={() => login('google')}><GoogleMark />구글</Button>

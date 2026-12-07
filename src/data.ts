@@ -10,9 +10,10 @@ const URLS = import.meta.glob<string>(['../data/smu-cheonan/rules.json', '../dat
 
 export const UNIVS = Object.entries(NAMES).map(([p, name]) => ({ id: p.split('/')[2], name }));
 
+// 실패하면 상태 코드를 status에 붙인다(화면은 ui.tsx oopsOf가 원인·해결 문장으로 바꾼다). 경로는 개발자 콘솔에만
 async function get(path: string) {
-  const u = URLS[path]; if (!u) throw new Error(`데이터 파일 없음: ${path}`);
-  const r = await fetch(u); if (!r.ok) throw new Error(`불러오기 실패 ${r.status}: ${path}`);
+  const u = URLS[path]; if (!u) { console.error('데이터 파일 없음', path); throw Object.assign(new Error('데이터 파일 없음'), { status: 404 }); }
+  const r = await fetch(u); if (!r.ok) { console.error('불러오기 실패', r.status, path); throw Object.assign(new Error('불러오기 실패'), { status: r.status }); }
   return r;
 }
 
