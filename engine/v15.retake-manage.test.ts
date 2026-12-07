@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import path from 'node:path';
 import { loadUniv, ROOT } from './load.node.ts';
 import { planRetake } from './retake.ts';
+import { applyRetakeSwaps } from '../src/run.ts';
 import type { Enrollment, Profile } from './types.ts';
 import type { Ctx } from './audit.ts';
 
@@ -89,4 +90,21 @@ test('학점포기: 정규학기 수가 모자라면 반영하지 않는다', ()
   assert.equal(r.abandon!.ok, false);
   assert.deepEqual(r.abandon!.on, []);
   assert.equal(r.abandon!.gpa, r.final);
+});
+
+test('재수강 바꾸기 후보(alts)와 바꾸기 뒤 예상 평점 재계산(applyRetakeSwaps)', () => {
+  // 자리 3학점에 2학기 개설 전공 2개: HBHA3011(3학점 D0, 이득 9)과 HBHA1011(3학점 C0, 이득 6), 그리고 1학기 개설 HBHA4373(C0)
+  // 정수계획은 이득이 큰 HBHA3011을 고르고, 같은 2학기 자리에 들어가는 HBHA1011만 바꾸기 후보로 준다(1학기 과목 HBHA4373은 제외)
+  const es = [e('HBHA3011', '2023-2', 'D0'), e('HBHA1011', '2023-2', 'C0'), e('HBHA4373', '2023-1', 'C0'), e('HBHA1021', '2023-2', 'A+')];
+  const r = planRetake(p, es, ctx, room({ '2025-2': 3 }), { expect: 4 })!;
+  assert.deepEqual(r.rows.map(x => x.code), ['HBHA3011']);
+  const k = '2025-2|HBHA3011';
+  assert.deepEqual(r.alts[k].map(x => x.code), ['HBHA1011']);
+  // HBHA3011 대신 HBHA1011로 바꾸면 이득이 9 → 6으로 줄고 예상 평점도 즉시 다시 계산된다
+  const sw = applyRetakeSwaps(r, { [k]: 'HBHA1011' });
+  assert.equal(sw.rows[0].code, 'HBHA1011');
+  assert.equal(sw.rows[0].swapped, true);
+  assert.equal(sw.gain, 6);
+  const expectedFinal = (1 * 3 + 2 * 3 + 2 * 3 + 4.5 * 3 + 6) / 12;
+  assert.ok(Math.abs(sw.final - expectedFinal) < 1e-9);
 });

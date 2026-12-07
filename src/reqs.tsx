@@ -205,9 +205,9 @@ function CreditDonut({ done, have, need, pct }: { done: number; have: number; ne
   const gap = dAng > 0.04 && pAng > 0.04 ? Math.min(0.032, pAng * 0.25) : 0;
   const donePath = dAng > 0 ? arcPath(68, 68, rIn, rOut, TOP, TOP + dAng - gap / 2, 3) : '';
   const planPath = pAng > 0 ? arcPath(68, 68, rIn, rOut, TOP + dAng + gap / 2, TOP + dAng + pAng - (h >= need ? gap : 0), 3) : '';
-  return <div className="flex shrink-0 flex-col items-center">
-    <div className="relative size-[136px]">
-      <svg viewBox="0 0 136 136" className="size-full" role="img" aria-label={`졸업 학점 ${pct}% 달성 (${+have.toFixed(1)} / ${need}학점)`}>
+  return <div className="flex max-w-full shrink-0 flex-col items-center">
+    <div className="relative size-[136px] shrink-0">
+      <svg viewBox="0 0 136 136" width="136" height="136" className="block size-full overflow-visible" role="img" aria-label={`졸업 학점 ${pct}% 달성 (${+have.toFixed(1)} / ${need}학점)`}>
         <circle cx="68" cy="68" r="54" fill="none" stroke="#E8ECF4" strokeWidth="14" />
         {donePath && <path d={donePath} fill="var(--color-brand)" fillRule="evenodd" />}
         {planPath && <path d={planPath} fill="#8FA3F2" fillRule="evenodd" />}
