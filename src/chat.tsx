@@ -108,6 +108,7 @@ export function ChatPage(p: PageProps) {
   const [modalOpen, setModalOpen] = useState(() => !loadConsent()?.hideModal);
   const [dontShow, setDontShow] = useState(() => loadConsent()?.hideModal ?? false);
   const [detailsOpen, setDetailsOpen] = useState(false);
+  const [pendingAsk, setPendingAsk] = useState<{ q: string; docId?: number } | null>(null);
 
   const [turns, setTurns] = useState<ChatTurn[]>([]);
   const [input, setInput] = useState('');
@@ -123,6 +124,11 @@ export function ChatPage(p: PageProps) {
     setConsent(next);
     saveConsent(next);
     setModalOpen(false);
+    if (pendingAsk) {
+      const { q, docId } = pendingAsk;
+      setPendingAsk(null);
+      void ask(q, docId, next);
+    }
   };
 
   const toggleShare = (on: boolean) => {
@@ -134,10 +140,12 @@ export function ChatPage(p: PageProps) {
 
   const previewSummary = modalOpen && detailsOpen ? buildAnonymousSummary(p) : null;
 
-  const ask = async (questionText: string, selectedDocId?: number) => {
+  const ask = async (questionText: string, selectedDocId?: number, consentOverride?: ConsentState) => {
     const q = questionText.trim();
     if (!q || busy) return;
-    if (!consent) {
+    const activeConsent = consentOverride ?? consent;
+    if (!activeConsent) {
+      setPendingAsk({ q, docId: selectedDocId });
       setModalOpen(true);
       return;
     }
@@ -148,7 +156,7 @@ export function ChatPage(p: PageProps) {
     setBusy(true);
 
     try {
-      const studentSummary = consent.mode === 'full' ? buildAnonymousSummary(p) : null;
+      const studentSummary = activeConsent.mode === 'full' ? buildAnonymousSummary(p) : null;
       const jwt = await access().catch(() => null);
       const r = await fetch('/api/chat', {
         method: 'POST',
@@ -411,7 +419,7 @@ export function ChatPage(p: PageProps) {
                 <ul className="space-y-1">
                   <li>• <b>전달 항목:</b> 입학년도, 학과, 전공제도, 영역별 이수·부족 학점 요약, 평점</li>
                   <li>• <b>전달되는 곳:</b> Google(미국), OpenRouter 및 AI 모델 제공사(미국), Cloudflare(글로벌)</li>
-                  <li>• <b>전달 방식·보관:</b> 질문 시 암호화하여 실시간 전달, 답변 후 즉시 삭제(서버 미저장)</li>
+                  <li>• <b>전달 방식·보관:</b> 질문 시 암호화하여 실시간 전달, 답변 후 즉시 삭제(학적 요약 서버 미저장)</li>
                   <li>• <b>동의 거부 안내:</b> 동의하지 않아도 &lsquo;규정만 질문하기&rsquo;로 챗봇을 이용할 수 있어요.</li>
                 </ul>
                 {previewSummary && (
