@@ -26,3 +26,26 @@ jobs:
       - run: npm run oracle
       - run: cd oracle/expected && sha256sum -c ../expected.sha256
       - run: npm test
+
+  # 학사 챗봇 DB 권한 시험(ADR 0047): 마이그레이션을 빈 Postgres+pgvector에 두 번 적용하고 등급×행위 단언을 돌린다.
+  db:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_PASSWORD: ci
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PGHOST: localhost
+      PGUSER: postgres
+      PGPASSWORD: ci
+    steps:
+      - uses: actions/checkout@v7
+      - run: psql -v ON_ERROR_STOP=1 -q -f supabase/tests/supabase_mock.sql
+      - run: psql -v ON_ERROR_STOP=1 -q -f supabase/migrations/20261207120000_chatbot_core.sql
+      - run: psql -v ON_ERROR_STOP=1 -q -f supabase/migrations/20261207120000_chatbot_core.sql
+      - run: psql -v ON_ERROR_STOP=1 -f supabase/tests/chatbot_rls_and_rpc.sql 2>&1 | tee out.txt && grep -q 'ASSERTIONS PASSED' out.txt

@@ -25,56 +25,21 @@ import ingest_chatbot as ing  # noqa: E402
 from chunk_bench import bigrams  # noqa: E402
 from graph_bench import CONCEPTS, extract_query_entities, build_ontology_graph, load_docs  # noqa: E402
 
-# 로컬 순수 Postgres에 Supabase auth 스키마/롤 최소 모의 객체 생성 (마이그레이션 원문 무수정 검증용)
-SUPABASE_MOCK_SQL = """
-do $$ begin create role anon nologin; exception when duplicate_object then null; end $$;
-do $$ begin create role authenticated nologin; exception when duplicate_object then null; end $$;
-do $$ begin create role service_role nologin bypassrls; exception when duplicate_object then null; end $$;
-do $$ begin create role supabase_auth_admin nologin; exception when duplicate_object then null; end $$;
-
-create schema if not exists auth;
-create table if not exists auth.users (
-  id uuid primary key,
-  email text
-);
-
-create or replace function auth.jwt() returns jsonb language sql stable as $$
-  select coalesce(nullif(current_setting('request.jwt.claims', true), ''), '{}')::jsonb;
-$$;
-
-create or replace function auth.uid() returns uuid language sql stable as $$
-  select nullif(auth.jwt() ->> 'sub', '')::uuid;
-$$;
-
-grant usage on schema public, auth to anon, authenticated, service_role, supabase_auth_admin;
-grant all on all tables in schema public to authenticated, service_role;
-grant all on all sequences in schema public to authenticated, service_role;
-grant select on all tables in schema public to anon;
-"""
+# 로컬 순수 Postgres에 Supabase 역할·auth·기본 권한 모의 객체 생성 (마이그레이션 원문 무수정 검증용, CI와 같은 파일)
+SUPABASE_MOCK_SQL = (REPO / 'supabase/tests/supabase_mock.sql').read_text(encoding='utf-8')
 
 
 def main():
     dsn = os.environ.get('DATABASE_URL', 'postgresql://postgres:bench@localhost:55433/postgres')
 
-    # 1. Mock + 마이그레이션 원문 적용 + 권한 재부여 + RLS 5주체 통합 테스트
+    # 1. Mock + 마이그레이션 원문 적용 + 권한·감사 통합 테스트
     with psycopg.connect(dsn, autocommit=True) as con:
         cur = con.cursor()
         cur.execute(SUPABASE_MOCK_SQL)
         cur.execute(MIGRATION.read_text(encoding='utf-8'))
-        # 마이그레이션 생성 테이블에 대해 anon/authenticated 기본 테이블 권한 부여 (RLS가 행 단위 제어)
-        cur.execute("""
-            grant select on public.chatbot_documents, public.chatbot_chunks, public.chatbot_chunk_terms,
-              public.chatbot_graph_nodes, public.chatbot_graph_edges,
-              public.chatbot_curated_answers to anon, authenticated;
-            grant insert, update, delete on public.chatbot_documents, public.chatbot_chunks, public.chatbot_chunk_terms,
-              public.chatbot_graph_nodes, public.chatbot_graph_edges,
-              public.chatbot_curated_answers, public.chatbot_admin_roles to authenticated;
-            grant select, update on public.chatbot_logs to authenticated;
-            grant usage, select on all sequences in schema public to authenticated;
-        """)
         print('[1/4] Migration applied cleanly.', flush=True)
 
-        # RLS 7개 단언 테스트 실행 (notices 캡처)
+        # 권한·감사·RPC 단언 테스트 실행 (notices 캡처)
         notices = []
         con.add_notice_handler(lambda diag: notices.append(diag.message_primary))
         cur.execute(RLS_TEST.read_text(encoding='utf-8'))
