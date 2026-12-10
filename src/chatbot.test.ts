@@ -15,6 +15,12 @@ import {
 } from '../server/chatbot/gate.ts';
 import { handleChatAsk, type ChatServiceDeps } from '../server/chatbot/service.ts';
 import {
+  extractUserLabel,
+  publishDocumentInline,
+  resolveUserLabels,
+  signDownload,
+} from '../server/chatbot/admin.ts';
+import {
   DEFAULT_THRESHOLDS,
   sanitizeStudentSummary,
   type ChatLogEntry,
@@ -240,5 +246,137 @@ describe('handleChatAsk() end-to-end service flows', () => {
     assert.equal(res.citations.length, 2);
     assert.equal(logs[0].question, '[학번] 학번 재수강 몇 등급까지 가능해?');
     assert.equal(logs[0].model, 'fallback:links');
+  });
+});
+
+// ── 관리자 서버 경로 (비밀 키를 쓰는 지점) ── 모두 가짜 fetch, 네트워크 호출 없음
+type FakeCall = { url: string; method: string; body: string | undefined };
+type FakeHandler = (call: FakeCall) => Response | Promise<Response>;
+
+async function withFakeFetch<T>(handler: FakeHandler, fn: (calls: FakeCall[]) => Promise<T>): Promise<T> {
+  const original = globalThis.fetch;
+  const calls: FakeCall[] = [];
+  globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+    const call = { url: String(input), method: init?.method ?? 'GET', body: init?.body as string | undefined };
+    calls.push(call);
+    return handler(call);
+  }) as typeof fetch;
+  try {
+    return await fn(calls);
+  } finally {
+    globalThis.fetch = original;
+  }
+}
+
+const jsonRes = (v: unknown, status = 200) => new Response(JSON.stringify(v), { status });
+const ADMIN_ENV = {
+  SUPABASE_URL: 'https://db.example',
+  SUPABASE_ANON_KEY: 'anon',
+  SUPABASE_SERVICE_ROLE_KEY: 'service',
+  GITHUB_ACTIONS_TOKEN: 'gh',
+};
+const U = (n: number) => `${String(n).repeat(8)}-${String(n).repeat(4)}-${String(n).repeat(4)}-${String(n).repeat(4)}-${String(n).repeat(12)}`;
+const statusIs = (status: number) => (err: unknown) => (err as { status?: number }).status === status;
+
+describe('admin: 사용자 이름 표시', () => {
+  it('extractUserLabel()은 full_name → nickname → 이메일 앞부분 순으로 고른다', () => {
+    assert.equal(extractUserLabel({ email: 'a@x.kr', user_metadata: { full_name: ' 가짜이름 ', nickname: 'nick' } }), '가짜이름');
+    assert.equal(extractUserLabel({ email: 'a@x.kr', user_metadata: { full_name: '  ', nickname: 'nick' } }), 'nick');
+    assert.equal(extractUserLabel({ email: 'tester@x.kr', user_metadata: {} }), 'tester');
+    assert.equal(extractUserLabel({}), null);
+    assert.equal(extractUserLabel(null), null);
+  });
+
+  it('resolveUserLabels()는 중복을 한 번만 조회하고 일부 실패는 건너뛴다', async () => {
+    const users: Record<string, unknown> = {
+      [U(1)]: { email: 'one@x.kr', user_metadata: { full_name: '가짜일' } },
+      [U(2)]: { email: 'two@x.kr', user_metadata: { nickname: '둘닉' } },
+      [U(3)]: { email: 'three@x.kr' },
+    };
+    await withFakeFetch(({ url }) => {
+      const id = url.split('/').pop()!;
+      if (id === U(5)) throw new Error('timeout');
+      return users[id] ? jsonRes(users[id]) : jsonRes({ msg: 'not found' }, 404);
+    }, async calls => {
+      const names = await resolveUserLabels(ADMIN_ENV, [U(1), U(1), null, 'not-a-uuid', U(2), U(3), U(4), U(5), undefined]);
+      assert.deepEqual(names, { [U(1)]: '가짜일', [U(2)]: '둘닉', [U(3)]: 'three' });
+      assert.equal(calls.filter(c => c.url.endsWith(U(1))).length, 1);
+      assert.equal(calls.length, 5);
+      assert.ok(calls.every(c => c.url.startsWith('https://db.example/auth/v1/admin/users/')));
+    });
+  });
+
+  it('resolveUserLabels()는 비밀 키가 없으면 조회하지 않고 {}를 돌려준다', async () => {
+    await withFakeFetch(() => jsonRes({}), async calls => {
+      assert.deepEqual(await resolveUserLabels({ SUPABASE_URL: 'https://db.example' }, [U(1)]), {});
+      assert.equal(calls.length, 0);
+    });
+  });
+});
+
+describe('admin: 큰 문서 공개 (Actions 위임)', () => {
+  const updatedAt = '2026-12-01T00:00:00.123+00:00';
+  const bigDoc = { id: 7, title: '큰 문서', parsed_text: '가'.repeat(55_000), category: '15_학과공지', dept: '전체', updated_at: updatedAt };
+
+  const handler = (opts: { can: boolean; locked: unknown[] }): FakeHandler => ({ url, method }) => {
+    if (url.includes('/rest/v1/chatbot_documents') && method === 'GET') return jsonRes([bigDoc]);
+    if (url.endsWith('/rest/v1/rpc/chatbot_can')) return jsonRes(opts.can);
+    if (url.includes('/rest/v1/chatbot_documents') && method === 'PATCH') return jsonRes(opts.locked);
+    if (url.includes('api.github.com')) return new Response(null, { status: 204 });
+    throw new Error(`unexpected ${method} ${url}`);
+  };
+
+  it('chatbot_can이 false면 403으로 막는다', async () => {
+    await withFakeFetch(handler({ can: false, locked: [bigDoc] }), async calls => {
+      await assert.rejects(publishDocumentInline(ADMIN_ENV, 'jwt', 7), statusIs(403));
+      assert.ok(!calls.some(c => c.method === 'PATCH' || c.url.includes('api.github.com')));
+    });
+  });
+
+  it('조건부 잠금이 0행이면 409로 막고 Actions를 부르지 않는다', async () => {
+    await withFakeFetch(handler({ can: true, locked: [] }), async calls => {
+      await assert.rejects(publishDocumentInline(ADMIN_ENV, 'jwt', 7), statusIs(409));
+      const patch = calls.find(c => c.method === 'PATCH');
+      assert.ok(patch?.url.includes(`updated_at=eq.${encodeURIComponent(updatedAt)}`));
+      assert.ok(!calls.some(c => c.url.includes('api.github.com')));
+    });
+  });
+
+  it('잠금이 1행이면 chatbot-ingest.yml을 실행하고 actions 모드를 돌려준다', async () => {
+    await withFakeFetch(handler({ can: true, locked: [bigDoc] }), async calls => {
+      const res = await publishDocumentInline(ADMIN_ENV, 'jwt', 7);
+      assert.deepEqual(res, { mode: 'actions', chunks: 55 });
+      const dispatch = calls.find(c => c.url.includes('api.github.com'));
+      assert.ok(dispatch?.url.endsWith('/actions/workflows/chatbot-ingest.yml/dispatches'));
+      assert.deepEqual(JSON.parse(dispatch!.body!).inputs, { doc_id: '7', mode: 'publish' });
+    });
+  });
+});
+
+describe('admin: 비공개 PDF 임시 링크', () => {
+  const uuid = U(1);
+  const handler = (path: string): FakeHandler => ({ url }) => {
+    if (url.endsWith('/rest/v1/rpc/chatbot_log_download')) return jsonRes(path);
+    if (url.includes('/storage/v1/object/sign/')) return jsonRes({ signedURL: `/object/sign/chatbot-uploads/${path}?token=t` });
+    throw new Error(`unexpected ${url}`);
+  };
+
+  for (const bad of [`upload/${uuid}/../../secret.pdf`, `other/${uuid}/original.pdf`]) {
+    it(`허용 밖 경로(${bad.slice(0, 12)}…)는 403으로 막고 서명하지 않는다`, async () => {
+      await withFakeFetch(handler(bad), async calls => {
+        await assert.rejects(signDownload(ADMIN_ENV, 'jwt', 3), statusIs(403));
+        assert.ok(!calls.some(c => c.url.includes('/storage/v1/object/sign/')));
+      });
+    });
+  }
+
+  it('정상 경로는 60초로 서명하고 전체 URL을 돌려준다', async () => {
+    const path = `upload/${uuid}/original.pdf`;
+    await withFakeFetch(handler(path), async calls => {
+      const url = await signDownload(ADMIN_ENV, 'jwt', 3);
+      assert.equal(url, `https://db.example/storage/v1/object/sign/chatbot-uploads/${path}?token=t`);
+      const sign = calls.find(c => c.url.includes('/storage/v1/object/sign/'));
+      assert.deepEqual(JSON.parse(sign!.body!), { expiresIn: 60 });
+    });
   });
 });

@@ -34,6 +34,7 @@ import {
   createRlsClient,
   embedCuratedQuestion,
   publishDocumentInline,
+  resolveUserLabels,
   signDownload,
   toPgYearRange,
   topRole,
@@ -319,8 +320,10 @@ export default {
         }
 
         case 'roles.list': {
-          const rows = await rls('/rest/v1/chatbot_admin_roles?select=id,user_id,role,part_id,dept,expires_at,created_at&order=created_at.desc');
-          return json(200, { roles: rows });
+          const rows = ((await rls('/rest/v1/chatbot_admin_roles?select=id,user_id,role,part_id,dept,expires_at,created_at&order=created_at.desc')) ?? []) as { user_id: string | null }[];
+          // RLS가 보여 준 행의 ID만 이름으로 바꾼다
+          const names = await resolveUserLabels(e, rows.map(r => r.user_id));
+          return json(200, { roles: rows.map(row => ({ ...row, user_name: row.user_id ? (names[row.user_id] ?? null) : null })) });
         }
 
         case 'roles.add': {
@@ -408,7 +411,10 @@ export default {
           const to = str(b.to);
           if (from && !Number.isNaN(Date.parse(from))) params.append('created_at', `gte.${new Date(from).toISOString()}`);
           if (to && !Number.isNaN(Date.parse(to))) params.append('created_at', `lt.${new Date(to).toISOString()}`);
-          return json(200, { items: await rls(`/rest/v1/chatbot_audit_log?${params}`) });
+          const items = ((await rls(`/rest/v1/chatbot_audit_log?${params}`)) ?? []) as { actor_id: string | null }[];
+          // RLS가 보여 준 행의 ID만 이름으로 바꾼다
+          const names = await resolveUserLabels(e, items.map(i => i.actor_id));
+          return json(200, { items: items.map(item => ({ ...item, actor_name: item.actor_id ? (names[item.actor_id] ?? null) : null })) });
         }
 
         case 'sync.trigger': {
