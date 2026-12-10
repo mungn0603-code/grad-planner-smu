@@ -245,6 +245,48 @@ export async function signDownload(e: Env, userJwt: string, docId: number): Prom
   return signedURL.startsWith('http') ? signedURL : `${e.SUPABASE_URL}/storage/v1${signedURL}`;
 }
 
+/** Supabase Auth 사용자 객체에서 화면 표시용 이름을 고른다 (메타데이터 이름 → 이메일 앞부분) */
+export function extractUserLabel(
+  user: { email?: string; user_metadata?: Record<string, unknown> } | null | undefined,
+): string | null {
+  const meta = user?.user_metadata ?? {};
+  for (const k of ['full_name', 'name', 'nickname', 'preferred_username']) {
+    const v = meta[k];
+    if (typeof v === 'string' && v.trim()) return v.trim();
+  }
+  return user?.email?.split('@')[0]?.trim() || null;
+}
+
+/**
+ * 사용자 ID → 표시 이름. 보안: 반드시 RLS로 열람 권한이 검증된 결과(감사 기록·권한 목록)에
+ * 등장한 사용자 ID만 넘긴다. 비밀 키로 Auth Admin API를 부르므로 임의 ID 조회 경로로 쓰면 안 된다.
+ * 개별 실패는 무시한다(화면은 축약 ID로 표시).
+ */
+export async function resolveUserLabels(
+  e: Env,
+  userIds: readonly (string | null | undefined)[],
+): Promise<Record<string, string>> {
+  const url = e.SUPABASE_URL;
+  const key = e.SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !key) return {};
+  const ids = [...new Set(userIds.filter((id): id is string => !!id && /^[0-9a-f-]{36}$/i.test(id)))].slice(0, 50);
+  const out: Record<string, string> = {};
+  await Promise.all(ids.map(async id => {
+    try {
+      const r = await fetch(`${url}/auth/v1/admin/users/${id}`, {
+        signal: AbortSignal.timeout(4000),
+        headers: { apikey: key, authorization: `Bearer ${key}` },
+      });
+      if (!r.ok) return;
+      const label = extractUserLabel(await r.json());
+      if (label) out[id] = label;
+    } catch {
+      // 이름을 못 찾으면 축약 ID로 표시한다
+    }
+  }));
+  return out;
+}
+
 /** 지정 답(curated_answers) 저장 시 질문 임베딩 생성 */
 export async function embedCuratedQuestion(e: Env, question: string, variants: string[]): Promise<string> {
   const combined = [question, ...variants].filter(Boolean).join('\n');
