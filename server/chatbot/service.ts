@@ -174,8 +174,11 @@ export async function handleChatAsk(
   let llmRes: { text: string; model: string } | null = null;
   try {
     llmRes = await deps.llm.generate(systemPrompt, userPrompt);
-  } catch {
+  } catch (err) {
     llmRes = null;
+    // 불변식(ADR 0009·0035): 질문 원문·학적 요약·개인정보는 로그에 넣지 않는다. 사유는 어댑터가 만든 모델·상태·시간만.
+    const reason = err instanceof Error ? err.message : String(err);
+    console.warn('chat llm fallback', reason, `${Math.round(performance.now() - tLlm)}ms`);
   }
   const llmMs = Math.round(performance.now() - tLlm);
 

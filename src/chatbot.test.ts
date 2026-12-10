@@ -14,6 +14,7 @@ import {
   verifyLlmOutput,
 } from '../server/chatbot/gate.ts';
 import { handleChatAsk, type ChatServiceDeps } from '../server/chatbot/service.ts';
+import { createLlmClient } from '../server/chatbot/adapters.ts';
 import {
   DEFAULT_THRESHOLDS,
   sanitizeStudentSummary,
@@ -240,5 +241,102 @@ describe('handleChatAsk() end-to-end service flows', () => {
     assert.equal(res.citations.length, 2);
     assert.equal(logs[0].question, '[학번] 학번 재수강 몇 등급까지 가능해?');
     assert.equal(logs[0].model, 'fallback:links');
+  });
+
+  it('AI 실패 사유를 서버 로그에 남기되 질문 원문·학번은 남기지 않는다', async () => {
+    const { deps } = makeDeps({
+      llm: {
+        async generate() { throw new Error('llm all failed [m1:http429:5ms, m2:timeout:10000ms]'); },
+      },
+    });
+    const warned: unknown[][] = [];
+    const origWarn = console.warn;
+    console.warn = (...args: unknown[]) => { warned.push(args); };
+    try {
+      const res = await handleChatAsk({ question: '202421210 학번 재수강 몇 등급까지 가능해?' }, deps);
+      assert.equal(res.fallbackLinksOnly, true);
+    } finally {
+      console.warn = origWarn;
+    }
+    assert.equal(warned.length, 1);
+    const line = warned[0].map(String).join(' ');
+    assert.match(line, /chat llm fallback/);
+    assert.match(line, /http429/);
+    assert.match(line, /timeout/);
+    assert.equal(line.includes('202421210'), false);
+    assert.equal(line.includes('재수강'), false);
+  });
+});
+
+describe('createLlmClient() 요청 본문과 실패 사유', () => {
+  const okJson = (body: unknown, status = 200) =>
+    new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
+
+  const withFetch = async (
+    fake: (url: string, init: RequestInit) => Promise<Response>,
+    run: () => Promise<void>,
+  ) => {
+    const orig = globalThis.fetch;
+    globalThis.fetch = ((input: RequestInfo | URL, init?: RequestInit) => fake(String(input), init ?? {})) as typeof fetch;
+    try {
+      await run();
+    } finally {
+      globalThis.fetch = orig;
+    }
+  };
+
+  const okAnswer = { choices: [{ message: { content: '답변' }, finish_reason: 'stop' }] };
+
+  it('Gemini에만 reasoning_effort=low·max_tokens=2048을 보내고 OpenRouter에는 보내지 않는다', async () => {
+    const bodies: Record<string, unknown>[] = [];
+    await withFetch(
+      async (_url, init) => { bodies.push(JSON.parse(String(init.body))); return okJson(okAnswer); },
+      async () => {
+        await createLlmClient({ LLM_PROVIDER: 'gemini', GEMINI_API_KEY: 'fake-gemini' }).generate('sys', 'user');
+        await createLlmClient({ LLM_PROVIDER: 'openrouter', OPENROUTER_API_KEY: 'fake-or' }).generate('sys', 'user');
+      },
+    );
+    assert.equal(bodies.length, 2);
+    assert.equal(bodies[0].reasoning_effort, 'low');
+    assert.equal(bodies[0].max_tokens, 2048);
+    assert.equal('reasoning_effort' in bodies[1], false);
+    assert.equal(bodies[1].max_tokens, 1024);
+  });
+
+  it('두 모델의 실패 사유(HTTP 상태, 빈 응답 finish_reason)를 모두 에러에 담는다', async () => {
+    let call = 0;
+    await withFetch(
+      async () => {
+        call += 1;
+        if (call === 1) return okJson({ error: 'secret-body' }, 429);
+        return okJson({ choices: [{ message: { content: '' }, finish_reason: 'length' }] });
+      },
+      async () => {
+        await assert.rejects(
+          createLlmClient({ LLM_PROVIDER: 'gemini', GEMINI_API_KEY: 'fake-gemini', GEMINI_MODELS: 'm1,m2' }).generate('sys', 'user'),
+          (err: unknown) => {
+            const msg = (err as Error).message;
+            assert.match(msg, /^llm all failed \[/);
+            assert.match(msg, /m1:http429:\d+ms/);
+            assert.match(msg, /m2:empty\(finish=length\):\d+ms/);
+            assert.equal(msg.includes('secret-body'), false);
+            assert.equal(msg.includes('fake-gemini'), false);
+            return true;
+          },
+        );
+      },
+    );
+  });
+
+  it('fetch 시간 초과는 timeout으로 기록한다', async () => {
+    await withFetch(
+      async () => { throw new DOMException('timed out', 'TimeoutError'); },
+      async () => {
+        await assert.rejects(
+          createLlmClient({ LLM_PROVIDER: 'gemini', GEMINI_API_KEY: 'fake-gemini', GEMINI_MODELS: 'm1,m2' }).generate('sys', 'user'),
+          /m1:timeout:\d+ms, m2:timeout:\d+ms/,
+        );
+      },
+    );
   });
 });

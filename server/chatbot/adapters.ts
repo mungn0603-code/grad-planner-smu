@@ -55,21 +55,32 @@ const DEFAULT_OPENROUTER_MODELS = [
   'meta-llama/llama-3.3-70b-instruct:free',
 ];
 
+interface OpenAiCompatOptions {
+  extraHeaders?: Record<string, string>;
+  /** 요청 본문에 그대로 합칠 공급자별 파라미터 (예: Gemini의 reasoning_effort) */
+  extraBody?: Record<string, unknown>;
+  timeoutMs?: number;
+  maxTokens?: number;
+}
+
 function createOpenAiCompatLlm(
   baseUrl: string,
   apiKey: string,
   chain: string[],
-  extraHeaders: Record<string, string> = {},
+  { extraHeaders = {}, extraBody = {}, timeoutMs = 10_000, maxTokens = 1024 }: OpenAiCompatOptions = {},
 ): LlmClient {
   const endpoint = `${baseUrl.replace(/\/$/, '')}/chat/completions`;
   return {
     async generate(systemPrompt: string, userPrompt: string): Promise<LlmResult> {
-      let lastErr: Error | null = null;
+      // 실패 사유는 모델명·HTTP 상태·finish_reason·소요시간만 남긴다 (응답 본문·프롬프트·키 금지)
+      const fails: string[] = [];
       for (const model of chain.slice(0, 2)) {
+        const t0 = performance.now();
+        const elapsed = () => Math.round(performance.now() - t0);
         try {
           const r = await fetch(endpoint, {
             method: 'POST',
-            signal: AbortSignal.timeout(7000),
+            signal: AbortSignal.timeout(timeoutMs),
             headers: {
               authorization: `Bearer ${apiKey}`,
               'content-type': 'application/json',
@@ -78,7 +89,8 @@ function createOpenAiCompatLlm(
             body: JSON.stringify({
               model,
               temperature: 0.1,
-              max_tokens: 600,
+              max_tokens: maxTokens,
+              ...extraBody,
               messages: [
                 { role: 'system', content: systemPrompt },
                 { role: 'user', content: userPrompt },
@@ -86,21 +98,26 @@ function createOpenAiCompatLlm(
             }),
           });
           if (!r.ok) {
-            lastErr = new Error(`llm ${model} ${r.status}`);
+            fails.push(`${model}:http${r.status}:${elapsed()}ms`);
             continue;
           }
-          const j = (await r.json()) as { choices?: { message?: { content?: string } }[] };
+          const j = (await r.json()) as {
+            choices?: { message?: { content?: string }; finish_reason?: string }[];
+          };
           const text = j.choices?.[0]?.message?.content?.trim();
           if (!text) {
-            lastErr = new Error(`llm ${model} empty`);
+            const finishReason = j.choices?.[0]?.finish_reason;
+            fails.push(`${model}:empty(finish=${finishReason ?? 'none'}):${elapsed()}ms`);
             continue;
           }
           return { text, model };
         } catch (err) {
-          lastErr = err as Error;
+          const name = (err as { name?: string } | null)?.name;
+          const reason = name === 'TimeoutError' || name === 'AbortError' ? 'timeout' : name || 'Error';
+          fails.push(`${model}:${reason}:${elapsed()}ms`);
         }
       }
-      throw lastErr ?? new Error('all llm models failed');
+      throw new Error(`llm all failed [${fails.join(', ')}]`);
     },
   };
 }
@@ -117,6 +134,8 @@ export function createLlmClient(e: Env): LlmClient {
       'https://generativelanguage.googleapis.com/v1beta/openai',
       e.GEMINI_API_KEY,
       models.length > 0 ? models : DEFAULT_GEMINI_MODELS,
+      // 실측(#180): 미지정 시 내부 추론이 600토큰 중 573을 써 본문이 잘림. 'none'은 400 INVALID_ARGUMENT.
+      { maxTokens: 2048, extraBody: { reasoning_effort: 'low' } },
     );
   }
 
@@ -132,8 +151,10 @@ export function createOpenRouterLlm(e: Env): LlmClient {
     apiKey,
     models.length > 0 ? models : DEFAULT_OPENROUTER_MODELS,
     {
-      'http-referer': 'https://grad-planner-dusky.vercel.app',
-      'x-title': 'grad-planner-smu-chatbot',
+      extraHeaders: {
+        'http-referer': 'https://grad-planner-dusky.vercel.app',
+        'x-title': 'grad-planner-smu-chatbot',
+      },
     },
   );
 }
