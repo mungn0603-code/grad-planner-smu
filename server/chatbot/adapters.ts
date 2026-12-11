@@ -55,52 +55,106 @@ const DEFAULT_OPENROUTER_MODELS = [
   'meta-llama/llama-3.3-70b-instruct:free',
 ];
 
+interface OpenAiCompatOptions {
+  extraHeaders?: Record<string, string>;
+  /** 공급자별 요청 본문 파라미터 (예: Gemini reasoning_effort, response_format) */
+  extraBody?: Record<string, unknown>;
+  /** 요청 1회 최대 시간 */
+  timeoutMs?: number;
+  /** 체인 전체(모델 2개 + 400 재시도) 공용 마감 시간. 함수가 먼저 끊겨 원문 링크 대체 응답을 못 보내는 일을 막는다 */
+  totalTimeoutMs?: number;
+  maxTokens?: number;
+}
+
+/** 남은 예산이 이보다 적으면 다음 모델·재시도를 시작하지 않는다 */
+const MIN_ATTEMPT_MS = 1_500;
+
 function createOpenAiCompatLlm(
   baseUrl: string,
   apiKey: string,
   chain: string[],
-  extraHeaders: Record<string, string> = {},
+  {
+    extraHeaders = {},
+    extraBody = {},
+    timeoutMs = 10_000,
+    totalTimeoutMs = 12_000,
+    maxTokens = 1024,
+  }: OpenAiCompatOptions = {},
 ): LlmClient {
   const endpoint = `${baseUrl.replace(/\/$/, '')}/chat/completions`;
   return {
     async generate(systemPrompt: string, userPrompt: string): Promise<LlmResult> {
-      let lastErr: Error | null = null;
+      // 실패 사유는 모델명·HTTP 상태·finish_reason·소요시간만 남긴다 (응답 본문·프롬프트·키 금지)
+      const fails: string[] = [];
+      const deadline = performance.now() + totalTimeoutMs;
+      const remaining = () => deadline - performance.now();
+      const post = (model: string, bodyExtras: Record<string, unknown>, budgetMs: number) =>
+        fetch(endpoint, {
+          method: 'POST',
+          signal: AbortSignal.timeout(Math.max(1, Math.round(Math.min(timeoutMs, budgetMs)))),
+          headers: {
+            authorization: `Bearer ${apiKey}`,
+            'content-type': 'application/json',
+            ...extraHeaders,
+          },
+          body: JSON.stringify({
+            model,
+            temperature: 0.1,
+            max_tokens: maxTokens,
+            ...bodyExtras,
+            messages: [
+              { role: 'system', content: systemPrompt },
+              { role: 'user', content: userPrompt },
+            ],
+          }),
+        });
+
       for (const model of chain.slice(0, 2)) {
+        if (remaining() < MIN_ATTEMPT_MS) {
+          fails.push(`${model}:budget_exceeded`);
+          break;
+        }
+        const t0 = performance.now();
+        const elapsed = () => Math.round(performance.now() - t0);
         try {
-          const r = await fetch(endpoint, {
-            method: 'POST',
-            signal: AbortSignal.timeout(7000),
-            headers: {
-              authorization: `Bearer ${apiKey}`,
-              'content-type': 'application/json',
-              ...extraHeaders,
-            },
-            body: JSON.stringify({
-              model,
-              temperature: 0.1,
-              max_tokens: 600,
-              messages: [
-                { role: 'system', content: systemPrompt },
-                { role: 'user', content: userPrompt },
-              ],
-            }),
-          });
+          let r = await post(model, extraBody, remaining());
+          // GEMINI_MODELS로 reasoning_effort 미지원 모델이 들어와 400이 나면 reasoning_effort를 빼고 1회 재시도한다
+          if (r.status === 400 && 'reasoning_effort' in extraBody) {
+            void r.body?.cancel();
+            if (remaining() < MIN_ATTEMPT_MS) {
+              fails.push(`${model}:http400:budget_exceeded:${elapsed()}ms`);
+              break;
+            }
+            fails.push(`${model}:http400:retry-no-effort:${elapsed()}ms`);
+            const { reasoning_effort: _omit, ...fallbackExtras } = extraBody;
+            r = await post(model, fallbackExtras, remaining());
+          }
           if (!r.ok) {
-            lastErr = new Error(`llm ${model} ${r.status}`);
+            void r.body?.cancel();
+            fails.push(`${model}:http${r.status}:${elapsed()}ms`);
             continue;
           }
-          const j = (await r.json()) as { choices?: { message?: { content?: string } }[] };
+          const j = (await r.json()) as {
+            choices?: { message?: { content?: string }; finish_reason?: string }[];
+          };
+          const finishReason = j.choices?.[0]?.finish_reason;
           const text = j.choices?.[0]?.message?.content?.trim();
+          if (finishReason === 'length') {
+            fails.push(`${model}:truncated:${elapsed()}ms`);
+            continue;
+          }
           if (!text) {
-            lastErr = new Error(`llm ${model} empty`);
+            fails.push(`${model}:empty(finish=${finishReason ?? 'none'}):${elapsed()}ms`);
             continue;
           }
           return { text, model };
         } catch (err) {
-          lastErr = err as Error;
+          const name = (err as { name?: string } | null)?.name;
+          const reason = name === 'TimeoutError' || name === 'AbortError' ? 'timeout' : name || 'Error';
+          fails.push(`${model}:${reason}:${elapsed()}ms`);
         }
       }
-      throw lastErr ?? new Error('all llm models failed');
+      throw new Error(`llm all failed [${fails.join(', ')}]`);
     },
   };
 }
@@ -117,6 +171,15 @@ export function createLlmClient(e: Env): LlmClient {
       'https://generativelanguage.googleapis.com/v1beta/openai',
       e.GEMINI_API_KEY,
       models.length > 0 ? models : DEFAULT_GEMINI_MODELS,
+      // 실측(2026-12-11): Gemini 3.5에서 'none'은 HTTP 400 미지원, 'minimal'이 내부 추론 0토큰으로 최저 지연.
+      // json_object 강제로 마크다운 코드펜스 낭비·JSON 파싱 실패를 방지한다.
+      {
+        maxTokens: 1536,
+        extraBody: {
+          reasoning_effort: 'minimal',
+          response_format: { type: 'json_object' },
+        },
+      },
     );
   }
 
@@ -132,8 +195,10 @@ export function createOpenRouterLlm(e: Env): LlmClient {
     apiKey,
     models.length > 0 ? models : DEFAULT_OPENROUTER_MODELS,
     {
-      'http-referer': 'https://grad-planner-dusky.vercel.app',
-      'x-title': 'grad-planner-smu-chatbot',
+      extraHeaders: {
+        'http-referer': 'https://grad-planner-dusky.vercel.app',
+        'x-title': 'grad-planner-smu-chatbot',
+      },
     },
   );
 }
