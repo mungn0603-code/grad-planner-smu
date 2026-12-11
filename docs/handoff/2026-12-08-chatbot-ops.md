@@ -2,7 +2,7 @@
 
 ## 지금 상태
 
-학사 챗봇이 운영(https://grad-planner-dusky.vercel.app/#/chat)에서 동작한다. 일부 질문은 AI 요약 없이 원문 링크만 보여 준다(#180).
+학사 챗봇이 운영(https://grad-planner-dusky.vercel.app/#/chat)에서 동작한다. 2026-12-11 실측 최적화(PR `#187` → `#188`)로 `#180` AI 요약 실패를 해결하고, 응답 속도(평균 1.04초)·문맥(-22%)·모바일 화면·스크롤 고정까지 반영 완료했다([성능 개선 보고서](../reports/chatbot-latency-context-optimization.md)).
 
 | 단계 | 결과 |
 |---|---|
@@ -39,8 +39,8 @@
 
 ## 다음 작업 (순서대로)
 
-1. **#180 AI 요약 실패**: `server/chatbot/adapters.ts` `createOpenAiCompatLlm`이 실패 사유를 버린다. 모델·HTTP 상태·timeout/empty를 로그에 남기고 원인을 고친다. 의심: 모델당 7초 대기, `max_tokens: 600`, 무료 한도.
-2. **#181 남은 일**: 시험 질문 로그(id 2~4) 정리, 파트·담당자 지정, 배포 전 체크(스크린샷·README·Obsidian), PDF 올리기 화면과 Storage 버킷, 감사 기록 이름 표시, CI `db` 필수 검사, 실측 보고서.
+1. ~~**#180 AI 요약 실패**~~: **완료 (2026-12-11, PR `#187` → `#188`, `#186` 함께 종료).** Gemini 3.5 추론 최소(`minimal`, 추론 0토큰)·`json_object` 강제·`finish_reason: length` 전환·공용 12초 마감·실패 사유 기록·문맥 5조각/단위 압축·모바일 `100dvh` 고정 레이아웃까지 반영 완료. 자세한 실측은 [챗봇 응답 속도·문맥 최적화 보고서](../reports/chatbot-latency-context-optimization.md).
+2. **#181 남은 일**: 시험 질문 로그(id 2~4) 정리, 파트·담당자 지정, 배포 전 체크(스크린샷·README·Obsidian), PDF 올리기 화면과 Storage 버킷, 감사 기록 이름 표시(PR `#185`), CI `db` 필수 검사.
 
 ## 참고
 
