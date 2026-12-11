@@ -190,7 +190,7 @@ GitHub Actions 비밀값 `ANDROID_KEYSTORE`·`ANDROID_KEYSTORE_PASSWORD`는 Andr
 | [작업명세서](docs/SPEC.md) | 무엇을, 왜, 어떤 순서로 만드는지. 전공제도 명세, 기능 범위, 개발 규칙, 이식 계획, 테스트 기준 |
 | [설계 결정 기록](docs/decisions/README.md) | 결정마다 근거와 검토한 대안 (ADR) |
 | [구현 기록](docs/ARCHITECTURE.md) | 첫 버전의 설계·검증 기록 |
-| [핸드오프](docs/handoff/2026-12-06-retake-and-gpa.md) | 최근 상태(평점 절사·재수강 추천·학점 이월제)와 다음 작업의 시작점 |
+| [핸드오프](docs/handoff/2026-12-08-chatbot-ops.md) | 최근 상태(학사 챗봇 운영 가동·키 위치)와 다음 작업의 시작점 |
 
 <details>
 <summary>이식 진행 (P0~P9 완료)</summary>
