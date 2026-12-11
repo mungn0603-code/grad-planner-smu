@@ -11,9 +11,12 @@ import {
   evaluateSearchGate,
   extractQueryHints,
   maskStudentNumbers,
+  stripCitationTags,
   verifyLlmOutput,
 } from '../server/chatbot/gate.ts';
 import { handleChatAsk, type ChatServiceDeps } from '../server/chatbot/service.ts';
+import { createLlmClient } from '../server/chatbot/adapters.ts';
+import { parseAnswerBlocks, parseInlineBold } from './chat-format.ts';
 import {
   DEFAULT_THRESHOLDS,
   sanitizeStudentSummary,
@@ -240,5 +243,333 @@ describe('handleChatAsk() end-to-end service flows', () => {
     assert.equal(res.citations.length, 2);
     assert.equal(logs[0].question, '[학번] 학번 재수강 몇 등급까지 가능해?');
     assert.equal(logs[0].model, 'fallback:links');
+  });
+
+  it('AI 실패 사유를 서버 로그에 남기되 질문 원문·학번은 남기지 않는다', async () => {
+    const { deps } = makeDeps({
+      llm: {
+        async generate() { throw new Error('llm all failed [m1:http429:5ms, m2:timeout:10000ms]'); },
+      },
+    });
+    const warned: unknown[][] = [];
+    const origWarn = console.warn;
+    console.warn = (...args: unknown[]) => { warned.push(args); };
+    try {
+      const res = await handleChatAsk({ question: '202421210 학번 재수강 몇 등급까지 가능해?' }, deps);
+      assert.equal(res.fallbackLinksOnly, true);
+    } finally {
+      console.warn = origWarn;
+    }
+    assert.equal(warned.length, 1);
+    const line = warned[0].map(String).join(' ');
+    assert.match(line, /chat llm fallback/);
+    assert.match(line, /http429/);
+    assert.equal(line.includes('202421210'), false);
+    assert.equal(line.includes('재수강'), false);
+  });
+});
+
+describe('컨텍스트 최적화 & createLlmClient() 설정', () => {
+  const okJson = (body: unknown, status = 200) =>
+    new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
+
+  const withFetch = async (
+    fake: (url: string, init: RequestInit) => Promise<Response>,
+    run: () => Promise<void>,
+  ) => {
+    const orig = globalThis.fetch;
+    globalThis.fetch = ((input: RequestInfo | URL, init?: RequestInit) => fake(String(input), init ?? {})) as typeof fetch;
+    try {
+      await run();
+    } finally {
+      globalThis.fetch = orig;
+    }
+  };
+
+  it('buildPrompts()는 최대 5청크·1000자 제한과 이수(done)/계획(have) 구분 압축 요약을 만든다', () => {
+    const many = Array.from({ length: 7 }, (_, i) =>
+      sampleChunk({ chunkId: i + 1, docId: i + 1, content: '가'.repeat(1200) }),
+    );
+    const { userPrompt } = buildPrompts('남은 학점 알려줘', many, {
+      catalogYear: 2024,
+      dept: '그린화학공학과',
+      majorSystem: '심화전공',
+      extraPrograms: [],
+      admission: 'freshman',
+      gpa: 3.65,
+      requirements: [
+        { label: '총 학점', have: 103, done: 88, need: 130, ok: false },
+        { label: '졸업인증', have: 0, done: 0, need: 0, ok: false },
+      ],
+    });
+    assert.match(userPrompt, /id="C5"/);
+    assert.equal(userPrompt.includes('id="C6"'), false);
+    assert.equal(userPrompt.includes('가'.repeat(1001)), false);
+    // 계획 과목(have=103)을 이수 완료(done=88)로 섞지 않고 부족 학점(42)을 정확히 계산한다
+    assert.match(userPrompt, /총 학점 이수 88\/130, 계획 포함 103\(42 부족\)/);
+    assert.match(userPrompt, /졸업인증 이수 0\/0\(미충족\)/);
+    assert.equal(userPrompt.includes('"catalogYear"'), false);
+  });
+
+  it('5조각 경계(C6 차단), 개인현황 단독 답변 허용, 줄바꿈 보존 인용 기호 제거를 검증한다', () => {
+    const many = Array.from({ length: 7 }, (_, i) => sampleChunk({ chunkId: i + 1, docId: i + 1 }));
+
+    const c6 = verifyLlmOutput(
+      '{"mode":"answer","answer":"6번째 조각 인용","citations":["C6"],"uses_student_summary":false}',
+      many,
+      false,
+    );
+    assert.equal(c6.mode, 'refuse');
+    assert.equal(c6.downgradedReason, 'hallucinated_citation:C6');
+
+    const personalOk = verifyLlmOutput(
+      '{"mode":"answer","answer":"현재 42학점이 부족합니다.","citations":[],"uses_student_summary":true}',
+      many,
+      true,
+    );
+    assert.equal(personalOk.mode, 'answer');
+    assert.equal(personalOk.citations.length, 0);
+
+    assert.equal(extractQueryHints('남은 학점 알려줘', [], null).asksPersonalStatus, true);
+    assert.equal(extractQueryHints('졸업하려면 몇 학점 더 들어야 해?', [], null).asksPersonalStatus, true);
+
+    const multiline = '첫 줄입니다 [C1].\n[C2] 둘째 줄입니다 (C1, C2)\n- 항목 [출처: C1]';
+    assert.equal(stripCitationTags(multiline), '첫 줄입니다.\n둘째 줄입니다\n- 항목');
+  });
+
+  it('Gemini에는 reasoning_effort=minimal과 json_object를 보내고 OpenRouter에는 보내지 않는다', async () => {
+    const bodies: Record<string, unknown>[] = [];
+    await withFetch(
+      async (_url, init) => {
+        bodies.push(JSON.parse(String(init.body)));
+        return okJson({ choices: [{ message: { content: '답변' }, finish_reason: 'stop' }] });
+      },
+      async () => {
+        await createLlmClient({ LLM_PROVIDER: 'gemini', GEMINI_API_KEY: 'fake-gemini' }).generate('sys', 'user');
+        await createLlmClient({ LLM_PROVIDER: 'openrouter', OPENROUTER_API_KEY: 'fake-or' }).generate('sys', 'user');
+      },
+    );
+    assert.equal(bodies.length, 2);
+    assert.equal(bodies[0].reasoning_effort, 'minimal');
+    assert.deepEqual(bodies[0].response_format, { type: 'json_object' });
+    assert.equal(bodies[0].max_tokens, 1536);
+    assert.equal('reasoning_effort' in bodies[1], false);
+    assert.equal('response_format' in bodies[1], false);
+  });
+
+  it('어댑터는 잘린 응답(finish_reason=length)·429 시 다음 모델로 전환하고, 400 시 reasoning_effort 없이 재시도한다', async () => {
+    // 1) 1차 모델이 length로 잘리면 2차 모델로 넘어간다
+    let call = 0;
+    await withFetch(
+      async () => {
+        call += 1;
+        if (call === 1) return okJson({ choices: [{ message: { content: '{"mode":"ans' }, finish_reason: 'length' }] });
+        return okJson({ choices: [{ message: { content: '{"mode":"answer"}' }, finish_reason: 'stop' }] });
+      },
+      async () => {
+        const res = await createLlmClient({
+          LLM_PROVIDER: 'gemini',
+          GEMINI_API_KEY: 'fake-gemini',
+          GEMINI_MODELS: 'm1,m2',
+        }).generate('sys', 'user');
+        assert.equal(res.model, 'm2');
+      },
+    );
+
+    // 2) HTTP 400(reasoning_effort 미지원 모델)이면 reasoning_effort를 빼고 같은 모델로 1회 재시도한다
+    const retryBodies: Record<string, unknown>[] = [];
+    await withFetch(
+      async (_url, init) => {
+        retryBodies.push(JSON.parse(String(init.body)));
+        if (retryBodies.length === 1) return okJson({ error: 'invalid' }, 400);
+        return okJson({ choices: [{ message: { content: '{"mode":"answer"}' }, finish_reason: 'stop' }] });
+      },
+      async () => {
+        const res = await createLlmClient({
+          LLM_PROVIDER: 'gemini',
+          GEMINI_API_KEY: 'fake-gemini',
+          GEMINI_MODELS: 'legacy-model',
+        }).generate('sys', 'user');
+        assert.equal(res.model, 'legacy-model');
+      },
+    );
+    assert.equal(retryBodies[0].reasoning_effort, 'minimal');
+    assert.equal('reasoning_effort' in retryBodies[1], false);
+
+    // 3) 실패 사유에 HTTP 상태·truncated·timeout을 담고 API 키와 응답 본문은 절대 남기지 않는다
+    let failCall = 0;
+    await withFetch(
+      async () => {
+        failCall += 1;
+        if (failCall === 1) return okJson({ error: 'secret-body' }, 429);
+        throw new DOMException('timed out', 'TimeoutError');
+      },
+      async () => {
+        await assert.rejects(
+          createLlmClient({
+            LLM_PROVIDER: 'gemini',
+            GEMINI_API_KEY: 'fake-gemini-secret',
+            GEMINI_MODELS: 'm1,m2',
+          }).generate('sys', 'user'),
+          (err: unknown) => {
+            const msg = (err as Error).message;
+            assert.match(msg, /m1:http429:\d+ms/);
+            assert.match(msg, /m2:timeout:\d+ms/);
+            assert.equal(msg.includes('secret-body'), false);
+            assert.equal(msg.includes('fake-gemini-secret'), false);
+            return true;
+          },
+        );
+      },
+    );
+  });
+
+  it('LLM 체인은 공용 마감 시간(12초) 안에서만 다음 모델·400 재시도를 시도한다', async () => {
+    // 실제 12초를 기다리지 않도록 performance.now를 가짜 시계로 바꾼다
+    const desc = Object.getOwnPropertyDescriptor(performance, 'now');
+    let clock = 0;
+    Object.defineProperty(performance, 'now', { value: () => clock, configurable: true, writable: true });
+    const gemini = () => createLlmClient({ LLM_PROVIDER: 'gemini', GEMINI_API_KEY: 'k', GEMINI_MODELS: 'm1,m2' });
+    try {
+      // 1) 1차 모델이 11초 뒤 429 → 남은 1초(<1.5초)라 2차 모델은 호출하지 않는다
+      let calls = 0;
+      await withFetch(
+        async () => { calls += 1; clock += 11_000; return okJson({ error: 'x' }, 429); },
+        async () => {
+          await assert.rejects(gemini().generate('s', 'u'), (err: unknown) => {
+            const msg = (err as Error).message;
+            assert.match(msg, /m1:http429:11000ms/);
+            assert.match(msg, /m2:budget_exceeded/);
+            return true;
+          });
+        },
+      );
+      assert.equal(calls, 1);
+
+      // 2) 400이 11초 뒤에 오면 reasoning_effort 없는 재시도도 생략한다
+      clock = 0;
+      calls = 0;
+      await withFetch(
+        async () => { calls += 1; clock += 11_000; return okJson({ error: 'x' }, 400); },
+        async () => {
+          await assert.rejects(gemini().generate('s', 'u'), (err: unknown) => {
+            assert.match((err as Error).message, /m1:http400:budget_exceeded:11000ms/);
+            return true;
+          });
+        },
+      );
+      assert.equal(calls, 1);
+
+      // 3) 예산이 남아 있으면 2차 모델로 정상 전환한다 (1차 5초 429 → 2차 성공)
+      clock = 0;
+      calls = 0;
+      await withFetch(
+        async () => {
+          calls += 1;
+          clock += 5_000;
+          return calls === 1
+            ? okJson({ error: 'x' }, 429)
+            : okJson({ choices: [{ message: { content: '{"mode":"answer"}' }, finish_reason: 'stop' }] });
+        },
+        async () => {
+          const res = await gemini().generate('s', 'u');
+          assert.equal(res.model, 'm2');
+        },
+      );
+      assert.equal(calls, 2);
+    } finally {
+      if (desc) Object.defineProperty(performance, 'now', desc);
+      else delete (performance as unknown as { now?: unknown }).now;
+    }
+  });
+
+  it('sanitizeStudentSummary()는 kind 4종만 통과시키고 잘못된 값·미지정은 생략한다', () => {
+    const req = (label: string, kind?: unknown) => ({ label, have: 1, done: 1, need: 1, ok: true, kind });
+    const clean = sanitizeStudentSummary({
+      catalogYear: 2024,
+      dept: '그린화학공학과',
+      majorSystem: '심화전공',
+      extraPrograms: [],
+      admission: 'freshman',
+      requirements: [
+        req('a', 'credits'), req('b', 'courses'), req('c', 'all'), req('d', 'check'),
+        req('e', 'bogus'), req('f'), req('g', 1), req('h', '<script>'),
+      ],
+    });
+    assert.ok(clean);
+    assert.deepEqual(
+      clean.requirements.map(r => r.kind),
+      ['credits', 'courses', 'all', 'check', undefined, undefined, undefined, undefined],
+    );
+    for (const r of clean.requirements.slice(4)) assert.equal('kind' in r, false);
+  });
+
+  it('buildPrompts()는 kind별 단위(학점·과목·상태)로 요약하고 kind 미지정은 기존 형식을 유지한다', () => {
+    const { userPrompt } = buildPrompts('남은 학점 알려줘', [sampleChunk()], {
+      catalogYear: 2024,
+      dept: '그린화학공학과',
+      majorSystem: '심화전공',
+      extraPrograms: [],
+      admission: 'freshman',
+      requirements: [
+        { label: '총 학점', have: 103, done: 88, need: 130, ok: false, kind: 'credits' },
+        { label: '전공필수', have: 4, done: 3, need: 4, ok: false, kind: 'courses' },
+        { label: '졸업인증', have: 0, done: 0, need: 1, ok: false, kind: 'check' },
+        { label: '영어인증', have: 1, done: 1, need: 1, ok: true, kind: 'check' },
+        { label: '봉사', have: 0, done: 0, need: 1, ok: null, kind: 'check' },
+        { label: '교양 영역', have: 2, done: 2, need: 3, ok: false, kind: 'all' },
+        { label: '기초 묶음', have: 0, done: 0, need: 0, ok: true, kind: 'all' },
+        { label: '구버전 항목', have: 0, done: 0, need: 0, ok: false },
+      ],
+    });
+    for (const expected of [
+      '총 학점 이수 88/130학점, 계획 포함 103학점(42학점 부족)',
+      '전공필수 이수 3/4과목, 계획 포함 4과목(1과목 부족)',
+      '졸업인증(미충족)',
+      '영어인증(충족)',
+      '봉사(확인필요)',
+      '교양 영역 이수 2/3(1 부족)',
+      '기초 묶음(충족)',
+      '구버전 항목 이수 0/0(미충족)',
+    ]) {
+      assert.ok(userPrompt.includes(expected), `missing: ${expected}`);
+    }
+    assert.equal(userPrompt.includes('졸업인증 이수'), false);
+  });
+});
+
+describe('chat-format 답변 파서 (BotAnswer)', () => {
+  const t = (text: string, bold = false) => ({ text, bold });
+
+  it('CRLF·빈 줄 연속·### 소제목·-/*/• 글머리·1. 번호 목록을 블록으로 나눈다', () => {
+    const blocks = parseAnswerBlocks(
+      '결론: **130학점** 이상\r\n\r\n\r\n### 조건\r\n- 전공 **60학점**\r\n* 교양 30학점\r\n• 졸업인증\r\n\r\n1. 신청\r\n2. 승인',
+    );
+    assert.deepEqual(blocks, [
+      { type: 'p', content: [t('결론: '), t('130학점', true), t(' 이상')] },
+      { type: 'heading', content: [t('조건')] },
+      { type: 'ul', items: [[t('전공 '), t('60학점', true)], [t('교양 30학점')], [t('졸업인증')]] },
+      { type: 'ol', items: [{ num: '1.', body: [t('신청')] }, { num: '2.', body: [t('승인')] }] },
+    ]);
+  });
+
+  it('"2024. 3. 1. 시행" 같은 날짜 줄은 번호 목록으로 오인하지 않는다', () => {
+    assert.deepEqual(parseAnswerBlocks('2024. 3. 1. 시행'), [{ type: 'p', content: [t('2024. 3. 1. 시행')] }]);
+  });
+
+  it('짝이 맞지 않는 **는 지우고 짝이 맞는 부분만 굵게 만든다', () => {
+    assert.deepEqual(parseInlineBold('**130학점 이상'), [t('130학점 이상')]);
+    assert.deepEqual(parseInlineBold('A **B** C **D'), [t('A '), t('B', true), t(' C D')]);
+    assert.deepEqual(parseInlineBold('****'), []);
+  });
+
+  it('[C1, C2]·(C1)·[출처: C1] 내부 인용 기호를 줄 구조를 유지한 채 제거한다', () => {
+    const blocks = parseAnswerBlocks('결론입니다 [C1, C2].\n[C2] 둘째 문단 (C1)\n- 항목 [출처: C1]\n- 다른 항목');
+    assert.deepEqual(blocks, [
+      { type: 'p', content: [t('결론입니다.')] },
+      { type: 'p', content: [t('둘째 문단')] },
+      { type: 'ul', items: [[t('항목')], [t('다른 항목')]] },
+    ]);
+    assert.equal(/C\d/.test(JSON.stringify(blocks)), false);
   });
 });

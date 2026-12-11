@@ -127,7 +127,15 @@ function App() {
         </ul>
       </div>
     </nav>
-    <main key={page} className="min-h-[60vh] animate-in duration-200 fade-in-0 max-md:pb-[calc(var(--tab)+env(safe-area-inset-bottom))]">
+    <main
+      key={page}
+      className={cn(
+        'min-h-[60vh] animate-in duration-200 fade-in-0',
+        page === 'chat'
+          ? 'max-md:flex max-md:h-[calc(100dvh-52px-var(--tab)-env(safe-area-inset-bottom))] max-md:min-h-0 max-md:flex-col max-md:overflow-hidden'
+          : 'max-md:pb-[calc(var(--tab)+env(safe-area-inset-bottom))]',
+      )}
+    >
       {(err || (a instanceof Error && s.es.length > 0)) && <div className={cn(notice, 'border-l-4 border-l-bad')} role="alert">{err ? '정보를 불러오지 못했어요. 새로고침해 주세요.' : '졸업요건을 계산하지 못했어요. 새로고침해 주세요.'}</div>}
       {ask && <div className={notice} role="alert">
         <span className="min-w-[200px] flex-1">계정에 저장된 기록이 있어요{ask.at ? `(${new Date(ask.at).toLocaleDateString('ko-KR', { month: 'long', day: 'numeric' })})` : ''}.</span>
@@ -145,7 +153,12 @@ function App() {
     <nav className="fixed inset-x-0 bottom-0 z-30 flex h-[calc(var(--tab)+env(safe-area-inset-bottom))] border-t border-line bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden" aria-label="주 메뉴">
       {MENU.map(k => <a key={k} href={`#/${k}`} aria-current={k === page ? 'page' : undefined}
         className="flex flex-1 flex-col items-center justify-center gap-0.5 text-[11px] font-medium text-[#8b95a1] aria-[current=page]:font-bold aria-[current=page]:text-brand"><Icon id={k} className="size-6" />{TAB[k]}</a>)}</nav>
-    <footer className="bg-[#2b2f33] px-4 pt-5 pb-5 text-center text-[13px] leading-relaxed text-[#aab0b8] max-md:pb-[calc(1.25rem+var(--tab)+env(safe-area-inset-bottom))]">
+    <footer
+      className={cn(
+        'bg-[#2b2f33] px-4 pt-5 pb-5 text-center text-[13px] leading-relaxed text-[#aab0b8] max-md:pb-[calc(1.25rem+var(--tab)+env(safe-area-inset-bottom))]',
+        page === 'chat' && 'max-md:hidden',
+      )}
+    >
       <a href="#/terms" className="underline underline-offset-2">이용안내</a> · 졸업요건 결과는 학교의 공식 판정이 아니에요. 졸업 사정은 학과 사무실과 샘물에서 확인해 주세요.</footer>
     <div role="status" aria-live="polite" className={cn('pointer-events-none fixed bottom-6 left-1/2 z-50 max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-xl bg-[#333B3D] px-4 py-2.5 text-sm text-white shadow-lift transition duration-300 ease-soft max-md:bottom-[calc(1rem+var(--tab)+env(safe-area-inset-bottom))]',
       msg ? 'translate-y-0 opacity-100' : 'translate-y-3 opacity-0')}>{msg}</div>

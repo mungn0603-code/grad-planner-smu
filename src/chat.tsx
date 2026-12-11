@@ -7,12 +7,13 @@
  *   "내 졸업현황 포함해 시작" / "규정만 질문하기(내 현황 미전송)" 두 경로를 제공한다.
  * - 브라우저에서 계산한 audit() 결과에서 학번·이름·과목 목록을 뺀 익명 요약(StudentSummary)만 전송한다.
  */
-import { useEffect, useRef, useState } from 'react';
-import { ChevronDown, ExternalLink, MessageSquare, Send, ShieldCheck, ThumbsDown, ThumbsUp, RotateCcw } from 'lucide-react';
+import { Fragment, useEffect, useRef, useState } from 'react';
+import { ChevronDown, ExternalLink, FileText, MessageSquare, Send, ShieldCheck, ThumbsDown, ThumbsUp, RotateCcw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Box, Modal, Page, Switch, cn } from './ui.tsx';
+import { Box, Modal, Switch, cn } from './ui.tsx';
 import { access } from './account.ts';
 import { modeOf, progName, type PageProps } from './state.ts';
+import { parseAnswerBlocks, type InlineSegment } from './chat-format.ts';
 import type {
   ChatAskResponse,
   CitationLink,
@@ -69,6 +70,7 @@ function buildAnonymousSummary(p: PageProps): StudentSummary | null {
       done: r.done,
       need: r.need,
       ok: r.ok,
+      kind: r.kind,
     })))
     .slice(0, 24);
 
@@ -102,6 +104,65 @@ const SAMPLE_QUESTIONS = [
   '학점포기 신청 자격이랑 최대 학점이 어떻게 돼?',
   '마이크로전공 2개 들으면 심화전공 대신 인정돼?',
 ];
+
+/**
+ * 챗봇 답변 본문 렌더러. 파싱(인용 기호 제거·목록·소제목·굵게)은 src/chat-format.ts가 맡고,
+ * 여기서는 텍스트 조각을 React 노드로만 그린다(HTML 해석 없음 → XSS 안전).
+ */
+function Inline({ segs }: { segs: InlineSegment[] }) {
+  return (
+    <>
+      {segs.map((s, i) =>
+        s.bold
+          ? <strong key={i} className="font-semibold text-foreground">{s.text}</strong>
+          : <Fragment key={i}>{s.text}</Fragment>,
+      )}
+    </>
+  );
+}
+
+function BotAnswer({ text }: { text: string }) {
+  const blocks = parseAnswerBlocks(text).map((b, bi) => {
+    switch (b.type) {
+      case 'ul':
+        return (
+          <ul key={bi} className="space-y-1.5 pl-0.5">
+            {b.items.map((item, idx) => (
+              <li key={idx} className="grid grid-cols-[12px_minmax(0,1fr)] items-baseline gap-x-1.5">
+                <span className="text-center text-brand/70" aria-hidden="true">•</span>
+                <span className="[overflow-wrap:anywhere]"><Inline segs={item} /></span>
+              </li>
+            ))}
+          </ul>
+        );
+      case 'ol':
+        return (
+          <ol key={bi} className="space-y-1.5 pl-0.5">
+            {b.items.map((item, idx) => (
+              <li key={idx} className="grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-2">
+                <span className="text-xs font-semibold tabular-nums text-brand">{item.num}</span>
+                <span className="[overflow-wrap:anywhere]"><Inline segs={item.body} /></span>
+              </li>
+            ))}
+          </ol>
+        );
+      case 'heading':
+        return (
+          <p key={bi} className="pt-1 text-[14px] font-bold text-foreground [overflow-wrap:anywhere]">
+            <Inline segs={b.content} />
+          </p>
+        );
+      default:
+        return (
+          <p key={bi} className="[overflow-wrap:anywhere]">
+            <Inline segs={b.content} />
+          </p>
+        );
+    }
+  });
+
+  return <div className="space-y-2 text-[14.5px] leading-[1.65] text-foreground/90 sm:text-[15px]">{blocks}</div>;
+}
 
 export function ChatPage(p: PageProps) {
   const [consent, setConsent] = useState<ConsentState | null>(loadConsent);
@@ -220,17 +281,10 @@ export function ChatPage(p: PageProps) {
   };
 
   return (
-    <Page title="학사 챗봇" narrow>
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2 px-1">
-        <label className="inline-flex cursor-pointer items-center gap-2 text-sm text-muted-foreground">
-          <ShieldCheck className="size-4 shrink-0 text-brand" />
-          <span className="font-medium text-ink">내 졸업현황 포함</span>
-          <Switch on={consent?.mode === 'full'} set={toggleShare} label="내 졸업현황 포함" />
-          <span className="text-xs text-muted-foreground max-sm:hidden">
-            {consent?.mode === 'full' ? '학번·이름 제외' : '규정만 질문'}
-          </span>
-        </label>
-        <div className="flex items-center gap-2">
+    <div className="mx-auto flex w-full max-w-2xl flex-col px-3 pt-3 pb-2.5 max-md:min-h-0 max-md:flex-1 md:px-5 md:pt-8 md:pb-16">
+      <header className="mb-2 flex shrink-0 items-center justify-between gap-2 px-0.5 md:mb-4">
+        <h1 className="text-xl font-extrabold tracking-[-0.03em] md:text-[28px]">학사 챗봇</h1>
+        <div className="flex items-center gap-1.5 sm:gap-2">
           <Button
             variant="outline"
             size="sm"
@@ -247,24 +301,35 @@ export function ChatPage(p: PageProps) {
             </Button>
           )}
         </div>
+      </header>
+
+      <div className="mb-2.5 flex shrink-0 items-center justify-between gap-2 px-0.5 md:mb-3">
+        <label className="inline-flex cursor-pointer items-center gap-2 text-sm text-muted-foreground">
+          <ShieldCheck className="size-4 shrink-0 text-brand" />
+          <span className="font-medium text-ink">내 졸업현황 포함</span>
+          <Switch on={consent?.mode === 'full'} set={toggleShare} label="내 졸업현황 포함" />
+          <span className="text-xs text-muted-foreground max-sm:hidden">
+            {consent?.mode === 'full' ? '학번·이름 제외' : '규정만 질문'}
+          </span>
+        </label>
       </div>
 
-      <Box className="flex min-h-[58vh] flex-col p-0 max-sm:p-0">
-        <div ref={listRef} className="flex-1 space-y-4 overflow-y-auto p-4 sm:p-5">
+      <Box className="flex min-h-0 flex-1 flex-col overflow-hidden p-0 max-sm:p-0 md:h-[min(68dvh,640px)] md:flex-none">
+        <div ref={listRef} className="min-h-0 flex-1 space-y-3.5 overflow-y-auto overscroll-contain p-3 sm:space-y-4 sm:p-5">
           {turns.length === 0 ? (
-            <div className="py-6 text-center">
+            <div className="px-1 py-5 text-center sm:py-6">
               <div className="mx-auto mb-3 grid size-12 place-items-center rounded-2xl bg-brand-50 text-brand">
                 <MessageSquare className="size-6" />
               </div>
-              <h2 className="text-lg font-bold text-ink">상명대 천안캠퍼스 학사 규정과 졸업요건을 물어보세요</h2>
+              <h2 className="text-[17px] font-bold tracking-tight text-foreground sm:text-lg">상명대 천안캠퍼스 학사 규정과 졸업요건을 물어보세요</h2>
               <p className="mt-1 text-sm text-muted-foreground">답변에는 학교 규정·공지 원문 링크가 함께 제공돼요.</p>
-              <div className="mt-5 flex flex-wrap justify-center gap-2">
+              <div className="mt-5 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:justify-center">
                 {SAMPLE_QUESTIONS.map(sq => (
                   <button
                     key={sq}
                     type="button"
                     onClick={() => ask(sq)}
-                    className="rounded-full border border-line bg-slate-50 px-3.5 py-2 text-left text-[13px] font-medium text-ink transition hover:border-brand/40 hover:bg-brand-50 hover:text-brand"
+                    className="rounded-xl border border-line bg-slate-50 px-3.5 py-2.5 text-left text-[13.5px] font-medium leading-snug text-ink transition hover:border-brand/40 hover:bg-brand-50 hover:text-brand sm:rounded-full sm:py-2 sm:text-[13px]"
                   >
                     {sq}
                   </button>
@@ -276,13 +341,17 @@ export function ChatPage(p: PageProps) {
               <div key={t.id} className={cn('flex', t.role === 'user' ? 'justify-end' : 'justify-start')}>
                 <div
                   className={cn(
-                    'max-w-[88%] rounded-2xl px-4 py-3 text-[15px] leading-relaxed',
+                    'rounded-2xl',
                     t.role === 'user'
-                      ? 'bg-brand text-white'
-                      : 'border border-line-2 bg-[#F7F9FC] text-ink',
+                      ? 'max-w-[86%] rounded-br-md bg-brand px-3.5 py-2.5 text-[14.5px] leading-relaxed text-white sm:max-w-[80%] sm:px-4 sm:py-3 sm:text-[15px]'
+                      : 'w-full border border-line bg-[#F8FAFC] px-3.5 py-3 sm:w-auto sm:max-w-[92%] sm:px-4 sm:py-3.5',
                   )}
                 >
-                  <p className="whitespace-pre-wrap">{t.text}</p>
+                  {t.role === 'user' ? (
+                    <p className="whitespace-pre-wrap [overflow-wrap:anywhere]">{t.text}</p>
+                  ) : (
+                    <BotAnswer text={t.text} />
+                  )}
 
                   {/* 되묻기 후보 버튼 (최대 3개 + 해당 없음) */}
                   {t.mode === 'clarify' && t.clarifyOptions && t.clarifyOptions.length > 0 && (
@@ -310,42 +379,53 @@ export function ChatPage(p: PageProps) {
                     </div>
                   )}
 
-                  {/* 공지·규정 원문 링크 칩 (ADR 0035: ADR 0018 예외) */}
+                  {/* 공지·규정 원문 링크 카드 (ADR 0035: ADR 0018 예외) */}
                   {t.citations && t.citations.length > 0 && (
-                    <div className="mt-3 flex flex-wrap gap-1.5 border-t border-line-2 pt-2.5">
-                      {t.citations.map(c => (
-                        c.url ? (
-                          <a
-                            key={`${t.id}-${c.docId}`}
-                            href={c.url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 rounded-full border border-line bg-white px-2.5 py-1 text-xs font-semibold text-brand hover:bg-brand-50"
-                          >
-                            <span>{c.title}</span>
-                            <ExternalLink className="size-3 shrink-0" />
-                          </a>
-                        ) : (
-                          <span
-                            key={`${t.id}-${c.docId}`}
-                            className="inline-flex items-center rounded-full border border-line bg-white px-2.5 py-1 text-xs font-medium text-muted-foreground"
-                          >
-                            {c.title}
-                          </span>
-                        )
-                      ))}
+                    <div className="mt-3 border-t border-line pt-2.5">
+                      <div className="mb-1.5 flex items-center gap-1 text-[11px] font-semibold text-muted-foreground">
+                        <FileText className="size-3 shrink-0" />
+                        <span>참고 규정·공지</span>
+                      </div>
+                      <div className="flex flex-col gap-1.5 sm:flex-row sm:flex-wrap">
+                        {t.citations.map(c => (
+                          /^https?:\/\//i.test(c.url) ? (
+                            <a
+                              key={`${t.id}-${c.docId}`}
+                              href={c.url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="flex items-center justify-between gap-2 rounded-xl border border-line bg-white px-3 py-2 text-xs font-semibold text-brand transition hover:border-brand/40 hover:bg-brand-50/60"
+                            >
+                              <span className="min-w-0 leading-snug [overflow-wrap:anywhere]">
+                                {c.title}
+                                {c.yearsLabel && c.yearsLabel !== '전체' && (
+                                  <span className="ml-1.5 font-normal text-muted-foreground">({c.yearsLabel}학번)</span>
+                                )}
+                              </span>
+                              <ExternalLink className="size-3.5 shrink-0 opacity-75" />
+                            </a>
+                          ) : (
+                            <span
+                              key={`${t.id}-${c.docId}`}
+                              className="inline-flex items-center rounded-xl border border-line bg-white px-3 py-2 text-xs font-medium leading-snug text-muted-foreground [overflow-wrap:anywhere]"
+                            >
+                              {c.title}
+                            </span>
+                          )
+                        ))}
+                      </div>
                     </div>
                   )}
 
                   {/* 👍/👎 피드백 (답변 품질 개선·미해결 질문 수집용) */}
                   {t.role === 'bot' && t.logId && t.logToken && (
-                    <div className="mt-2 flex items-center gap-1.5 text-xs text-muted-foreground">
+                    <div className="mt-2.5 flex items-center gap-1.5 border-t border-line-2 pt-2 text-xs text-muted-foreground">
                       <span>도움이 되었나요?</span>
                       <button
                         type="button"
                         aria-label="도움됨"
                         onClick={() => sendFeedback(t.id, t.logId!, t.logToken!, 1)}
-                        className={cn('rounded-md p-1 hover:bg-white', t.feedback === 1 && 'bg-brand-50 text-brand')}
+                        className={cn('rounded-md p-1.5 hover:bg-white', t.feedback === 1 && 'bg-brand-50 text-brand')}
                       >
                         <ThumbsUp className="size-3.5" />
                       </button>
@@ -353,7 +433,7 @@ export function ChatPage(p: PageProps) {
                         type="button"
                         aria-label="아쉬움"
                         onClick={() => sendFeedback(t.id, t.logId!, t.logToken!, -1)}
-                        className={cn('rounded-md p-1 hover:bg-white', t.feedback === -1 && 'bg-rose-50 text-rose-600')}
+                        className={cn('rounded-md p-1.5 hover:bg-white', t.feedback === -1 && 'bg-rose-50 text-rose-600')}
                       >
                         <ThumbsDown className="size-3.5" />
                       </button>
@@ -366,7 +446,7 @@ export function ChatPage(p: PageProps) {
 
           {busy && (
             <div className="flex justify-start">
-              <div className="rounded-2xl border border-line-2 bg-[#F7F9FC] px-4 py-3 text-sm text-muted-foreground">
+              <div className="rounded-2xl border border-line bg-[#F8FAFC] px-3.5 py-3 text-sm text-muted-foreground sm:px-4">
                 관련 학사 규정을 찾고 있어요...
               </div>
             </div>
@@ -374,7 +454,7 @@ export function ChatPage(p: PageProps) {
         </div>
 
         <form
-          className="flex items-center gap-2 border-t border-line p-3 sm:p-4"
+          className="flex shrink-0 items-center gap-2 border-t border-line bg-white p-2.5 sm:p-4"
           onSubmit={e => {
             e.preventDefault();
             ask(input);
@@ -385,10 +465,10 @@ export function ChatPage(p: PageProps) {
             value={input}
             onChange={e => setInput(e.target.value)}
             maxLength={500}
-            placeholder="학사 규정이나 내 졸업요건을 물어보세요..."
-            className="h-11 flex-1 rounded-xl border border-line bg-white px-3.5 text-[15px] outline-none focus:border-brand"
+            placeholder="학사 규정이나 졸업요건을 물어보세요"
+            className="h-11 min-w-0 flex-1 rounded-xl border border-line bg-white px-3.5 text-[15px] outline-none focus:border-brand"
           />
-          <Button type="submit" disabled={busy || input.trim().length < 2} className="h-11 px-4">
+          <Button type="submit" disabled={busy || input.trim().length < 2} className="h-11 shrink-0 px-3.5 sm:px-4">
             <Send className="size-4" />
             <span className="ml-1.5 max-sm:hidden">보내기</span>
           </Button>
@@ -423,14 +503,29 @@ export function ChatPage(p: PageProps) {
                   <li>• <b>동의 거부 안내:</b> 동의하지 않아도 &lsquo;규정만 질문하기&rsquo;로 챗봇을 이용할 수 있어요.</li>
                 </ul>
                 {previewSummary && (
-                  <div className="border-t border-line-2 pt-2 text-xs text-ink">
-                    <div className="mb-1 font-semibold text-muted-foreground">현재 전달되는 내 요약 정보</div>
-                    <p>
-                      {previewSummary.catalogYear}학번 · {previewSummary.dept} · {previewSummary.majorSystem}
-                      {previewSummary.extraPrograms.length > 0 && ` (${previewSummary.extraPrograms.join(', ')})`}
-                      {typeof previewSummary.gpa === 'number' && ` · 평점 ${previewSummary.gpa.toFixed(2)}`}
-                      {previewSummary.requirements.length > 0 && ` · 영역별 학점 요약 ${previewSummary.requirements.length}개`}
-                    </p>
+                  <div className="border-t border-line-2 pt-2.5 text-xs text-ink">
+                    <div className="mb-1.5 font-semibold text-muted-foreground">현재 전달되는 내 요약 정보</div>
+                    <dl className="grid grid-cols-[64px_minmax(0,1fr)] gap-x-2 gap-y-1 text-[12.5px]">
+                      <dt className="text-muted-foreground">학적</dt>
+                      <dd className="font-medium text-foreground">{previewSummary.catalogYear}학번 · {previewSummary.dept}</dd>
+                      <dt className="text-muted-foreground">전공제도</dt>
+                      <dd className="font-medium text-foreground">
+                        {previewSummary.majorSystem}
+                        {previewSummary.extraPrograms.length > 0 && ` (${previewSummary.extraPrograms.join(', ')})`}
+                      </dd>
+                      {typeof previewSummary.gpa === 'number' && (
+                        <>
+                          <dt className="text-muted-foreground">평점</dt>
+                          <dd className="font-medium tabular-nums text-foreground">{previewSummary.gpa.toFixed(2)}</dd>
+                        </>
+                      )}
+                      {previewSummary.requirements.length > 0 && (
+                        <>
+                          <dt className="text-muted-foreground">졸업요건</dt>
+                          <dd className="font-medium text-foreground">영역별 학점 요약 {previewSummary.requirements.length}개</dd>
+                        </>
+                      )}
+                    </dl>
                   </div>
                 )}
               </div>
@@ -447,6 +542,6 @@ export function ChatPage(p: PageProps) {
           </div>
         </div>
       </Modal>
-    </Page>
+    </div>
   );
 }
