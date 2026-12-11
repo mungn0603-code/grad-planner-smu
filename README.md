@@ -191,6 +191,7 @@ GitHub Actions 비밀값 `ANDROID_KEYSTORE`·`ANDROID_KEYSTORE_PASSWORD`는 Andr
 | [설계 결정 기록](docs/decisions/README.md) | 결정마다 근거와 검토한 대안 (ADR) |
 | [구현 기록](docs/ARCHITECTURE.md) | 첫 버전의 설계·검증 기록 |
 | [핸드오프](docs/handoff/2026-12-08-chatbot-ops.md) | 최근 상태(학사 챗봇 운영 가동·키 위치)와 다음 작업의 시작점 |
+| [챗봇 성능 개선 보고서](docs/reports/chatbot-latency-context-optimization.md) | Gemini 3.5 추론 강도·문맥 실측 비교, 응답 속도(1.04초)·모바일 화면 최적화 기록 |
 
 <details>
 <summary>이식 진행 (P0~P9 완료)</summary>
