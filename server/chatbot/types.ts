@@ -9,6 +9,10 @@
 
 export type ReplyMode = 'curated' | 'answer' | 'clarify' | 'refuse';
 
+/** 졸업요건 항목 단위 (engine/types.ts Result.kind 계약과 동일) */
+export type StudentReqKind = 'credits' | 'courses' | 'all' | 'check';
+export const STUDENT_REQ_KINDS: readonly StudentReqKind[] = ['credits', 'courses', 'all', 'check'];
+
 /** 브라우저가 계산한 졸업요건 요약 (개인식별정보·과목 목록 원천 배제) */
 export interface StudentReqSummary {
   label: string;
@@ -16,6 +20,8 @@ export interface StudentReqSummary {
   done: number;
   need: number;
   ok: boolean | null;
+  /** 단위 정보. 구 클라이언트는 보내지 않으므로 선택 필드 */
+  kind?: StudentReqKind;
 }
 
 export interface StudentSummary {
@@ -185,12 +191,14 @@ export function sanitizeStudentSummary(raw: unknown): StudentSummary | null {
   const requirements: StudentReqSummary[] = Array.isArray(r.requirements)
     ? r.requirements.slice(0, 24).map(item => {
         const o = (item && typeof item === 'object' ? item : {}) as Record<string, unknown>;
+        const kind = STUDENT_REQ_KINDS.find(k => k === o.kind);
         return {
           label: clip(o.label, 40),
           have: numOr(o.have, 0),
           done: numOr(o.done, 0),
           need: numOr(o.need, 0),
           ok: typeof o.ok === 'boolean' ? o.ok : null,
+          ...(kind ? { kind } : {}),
         };
       }).filter(x => x.label.length > 0)
     : [];
