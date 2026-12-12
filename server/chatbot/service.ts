@@ -11,6 +11,7 @@ import {
   evaluateSearchGate,
   extractQueryHints,
   maskStudentNumbers,
+  PERSONAL_REFUSE_MESSAGE,
   REFUSE_MESSAGE,
   verifyLlmOutput,
 } from './gate.ts';
@@ -52,8 +53,8 @@ export async function handleChatAsk(
   const collegeHint = hints.dept ? (deps.deptToCollege?.[hints.dept] ?? null) : null;
   const safeQuestionLog = maskStudentNumbers(question);
 
-  // 비동의 상태("규정만 질문하기")에서 내 개인 졸업현황을 직접 물으면 안내 반환
-  if (!studentSummary && hints.asksPersonalStatus && hints.conceptIds.length === 0) {
+  // 비동의 상태("규정만 질문하기")에서 내 개인 졸업현황만 직접 물으면 안내 반환(규정 질문이 섞이면 규정 검색으로 보낸다)
+  if (!studentSummary && hints.personalOnly && hints.conceptIds.length === 0) {
     return {
       mode: 'clarify',
       answer: NO_CONSENT_PERSONAL_MSG,
@@ -113,7 +114,13 @@ export async function handleChatAsk(
   });
   const searchMs = Math.round(performance.now() - tSearch);
 
-  const gate = evaluateSearchGate(question, chunks, th, input.selectedDocId);
+  // 동의 상태의 내 현황 질문은 규정 문서와 유사도가 낮아도 졸업현황 요약으로 답할 수 있으므로 1차 선차단·되묻기를 건너뛴다.
+  // (실측 2026-12-12: '사표 나 몇 학점이야'·'내 사고와 표현 성적 확인해줘'가 규정 검색 단계에서 거절·되묻기로 끝남)
+  const personalRoute = studentSummary !== null && hints.asksPersonalStatus;
+  const searched = evaluateSearchGate(question, chunks, th, input.selectedDocId);
+  const gate = personalRoute && searched.action !== 'generate'
+    ? { ...searched, action: 'generate' as const, clarifyOptions: undefined }
+    : searched;
   const chunkIds = chunks.map(c => c.chunkId);
   const docIds = [...new Set(chunks.map(c => c.docId))];
 
@@ -225,7 +232,11 @@ export async function handleChatAsk(
   }
 
   // 출처 0개 예외는 내 졸업현황이 있고 실제로 개인 현황을 물은 질문일 때만 허용
-  const verified = verifyLlmOutput(llmRes.text, chunks, studentSummary !== null && hints.asksPersonalStatus);
+  const checked = verifyLlmOutput(llmRes.text, chunks, personalRoute);
+  // 내 현황 질문의 거절은 규정 문의 안내 대신 무엇을 물을 수 있는지 알려 준다
+  const verified = personalRoute && checked.mode === 'refuse'
+    ? { ...checked, answer: PERSONAL_REFUSE_MESSAGE }
+    : checked;
   const total = Math.round(performance.now() - tStart);
 
   const logId = await deps.repo.insertLog({
