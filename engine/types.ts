@@ -80,8 +80,13 @@ export interface Policy {
   termMin: number[];                  // 학년-학기 순번별 최소
   overload?: { max: number; prevMin: number; gpaMin: number };
   // 학점 이월: 신청 가능 학점(termMax, 초과 신청분 제외)보다 적게 들으면 남은 학점을 바로 다음 정규학기로 max까지 넘긴다.
-  // from: 이월받는 첫 학기, min[학기 순번-1]: 넘길 수 있는 직전 학기 최소 신청학점. 휴학 등으로 정규학기가 이어지지 않으면 없다
-  carry?: { max: number; from: Term; min: number[] };
+  // from: 이월받는 첫 학기, min[학기 순번-1]: 넘길 수 있는 직전 학기 최소 신청학점, gpaMin: 학사경고 기준(직전 학기 평점이 미만이면 이월 제외). 휴학 등으로 정규학기가 이어지지 않으면 없다
+  carry?: { max: number; from: Term; min: number[]; gpaMin?: number };
+  // 원격수업(e-러닝) 제한: codes 해당 학수번호 목록, minOrd 교양 e-러닝 최소 학기 순번(1~2학년 불가 → 5),
+  // maxCr 학기당 최대 학점(6), exemptFromOrd 제한 면제 학기 순번(4학년 내국인 → 7)
+  elearning?: { codes: string[]; minOrd?: number; maxCr: number; exemptFromOrd?: number };
+  // 학사경고 수강신청 학점 제한: gpaMin 미만이면 학사경고, cut[연속 횟수-1]만큼 다음 학기 상한 차감, exemptFromOrd 이상(4학년)은 예외
+  warning?: { gpaMin: number; cut: number[]; exemptFromOrd?: number };
   season: { max: number; offered: Filter };
   // 재수강: keep 같은 과목 여러 기록 중 남길 것, maxGrade 재수강 최고 성적(gpa.scale 키), eligible 재수강할 수 있는 성적(gpa.scale 키)
   // alt: 대응표에 없는 대체 과목(예전 학수번호 → 지금 학수번호, 학과 공지로 정한 것. 따로 신청). 졸업요건 판정에는 쓰지 않는다(ADR 0048)

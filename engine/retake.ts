@@ -15,22 +15,23 @@
 // - 풀이기가 없으면 null을 돌려준다(탐욕 대체는 만들지 않는다, ADR 0045 대안 A·B).
 //
 // 모드
-// - 최대 모드: 이득 합 최대(같으면 재수강 학점 적게).
+// - 최대 모드: 예상 최종 평점 최대(Dinkelbach 반복, 같으면 재수강 학점 적게). 학점 변화가 없으면 이득 합 최대와 같다.
 // - 목표 모드: 예상 최종 평점 ≥ 목표에서 재수강 학점 최소(못 넘으면 최대 모드 + met: false).
 //
 // 파일 구성: 1. 이미 다시 듣는 재수강 / 2. 신청할 과목·남은 자리 / 3. 후보 고르기 / 4. 예상 최종 평점 / 5. 정수계획 / 6. 결과 / 7. 묶음 비교 / 8. 학점포기
-import type { Profile, Enrollment, Row, Term } from './types.ts';
-import { audit, catalogsOf, match, replaced, termOrd, type Ctx, type Item } from './audit.ts';
-import { solver, type Plan } from './plan.ts';
+import type { Profile, Enrollment, Row, Term, Univ } from './types.ts';
+import { audit, catalogsOf, match, replaced, termOrd, type Audit, type Ctx, type Item } from './audit.ts';
+import { solver, regTerms, type Plan } from './plan.ts';
 
 // expect: 앞으로 들을 과목의 예상 평균(없으면 최근 두 정규 학기 평균)
 // grade: 재수강 목표 성적 일괄(gpa.scale 키, 없으면 최고 성적), grades: 과목별 목표 성적(예전 학수번호 → 성적)
 // sem: 지금까지 다닌 정규학기 수(학점포기 조건), abandon: 학점포기로 고른 예전 학수번호
 export interface RetakeOpts { target?: number; expect?: number; grade?: string; grades?: Record<string, string>; sem?: number; abandon?: string[] }
 // code·name·cr: 지금 신청할 과목, grade·want: 예전 성적·목표 성적, dcr: 새 학점 − 옛 학점
-export interface RetakeRow { term: Term; code: string; name: string; cr: number; grade: string; want: string; gain: number; dcr: number }
+// cat: 예전 기록의 이수구분(담을 때 그대로 넣어 다전공 과목의 재수강이 주전공으로 바뀌지 않게)
+export interface RetakeRow { term: Term; code: string; name: string; cr: number; grade: string; want: string; gain: number; dcr: number; cat?: string }
 // 바꾸기 후보(취향별로 같은 학기 자리에 대신 들을 수 있는 다른 재수강 과목)
-export interface RetakeAlt { code: string; name: string; cr: number; grade: string; want: string; gain: number; dcr: number; up: number }
+export interface RetakeAlt { code: string; name: string; cr: number; grade: string; want: string; gain: number; dcr: number; up: number; cat?: string }
 export interface RetakeSkip { code: string; name: string; grade: string; why: 'gone' | 'noTerm' } // gone: 최신 교육과정에 학수번호·대응 과목 없음, noTerm: 남은 학기에 열리지 않음
 // 재수강할 수 있는 과목 하나(묶음 비교용). code·name·grade·cr: 예전 기록, to·toName·toCr: 지금 신청할 과목.
 // set: now 같은 학수번호로 바로 재수강, alt 대체 과목(학교 대응표·policy.retake.alt, 따로 신청), ask 대체 과목을 모름(학과 문의).
@@ -55,16 +56,12 @@ export interface Retake {
 const isSea = (t: Term) => /-[SW]$/.test(t), half = (t: Term) => +t.split('-')[1];
 const num = (v: number) => (Math.round(v * 1e6) / 1e6).toString();
 
-export function planRetake(
-  p: Profile, es: Enrollment[], ctx: Ctx,
-  plan: Pick<Plan, 'rows' | 'fut' | 'sea' | 'load' | 'lim'> & Partial<Pick<Plan, 'carry'>>,
-  opts: RetakeOpts = {},
-): Retake | null {
-  const { policy } = ctx.univ, scale = policy.gpa?.scale, highs = solver();
-  if (!scale || !highs) return null;
-  const base = audit(p, es, ctx), gpaNow = base.gpa;
-  if (!gpaNow) return null;
-  const top = scale[policy.retake.maxGrade], ok = new Set(policy.retake.eligible);
+// 재수강 없이 본 예상 최종 평점의 기준(풀이기 없이 계산). planRetake와 화면(재수강을 껐을 때)이 같은 값을 쓴다.
+// base: audit(p, es, ctx) 결과, rows: 졸업 계획 추천 행. 평점 척도나 현재 평점이 없으면 null
+export function gpaBaseline(base: Audit, es: Enrollment[], policy: Univ['policy'], rows: { cr: number }[], opts: RetakeOpts = {}) {
+  const scale = policy.gpa?.scale, gpaNow = base.gpa;
+  if (!scale || !gpaNow) return null;
+  const top = scale[policy.retake.maxGrade];
   const grade = (it: Item) => es[it.i]?.grade?.trim().toUpperCase() ?? '';
   // 같은 과목(학수번호·대응 과목)을 나중 학기에 또 들었는가(성적 유무와 상관없이)
   const later = (it: Item) => base.items.some(o =>
@@ -74,13 +71,39 @@ export function planRetake(
   const want = (it: Item) => opts.grades?.[it.code ?? ''] ?? opts.grade ?? policy.retake.maxGrade;
   const wantPt = (it: Item) => Math.min(scale[want(it)] ?? top, top);
 
-  // ── 1. 이미 다시 듣는 재수강 ──
-  // 담았거나 수강 중인 재수강: 예전 기록이 평점에 남아 있고 나중 시도는 성적이 없다.
-  // 이득은 추천과 같이 목표 성적으로 보고, 나중 시도 학점은 분모에 넣지 않는다(두 번 세면 예상 평점이 낮게 나온다)
+  // 이미 다시 듣는 재수강: 담았거나 수강 중인 재수강은 예전 기록이 평점에 남아 있고 나중 시도는 성적이 없다.
+  // 이득은 목표 성적으로 보고, 나중 시도 학점은 분모에 넣지 않는다(두 번 세면 예상 평점이 낮게 나온다)
   const held = base.items.filter(it =>
     !it.planned && it.cr > 0 && pt(it) != null && (it.out === 'retake' || it.out === 'fail') && !rep(it) && later(it));
   const heldGain = held.reduce((s, it) => s + it.cr * Math.max(0, wantPt(it) - pt(it)), 0);
   const attempt = (o: Item) => held.some(h => termOrd(o.term) > termOrd(h.term) && [...o.ids].some(c => h.ids.has(c)));
+
+  // 예상 최종 평점 = (현재 평점 × 현재 학점 + 예상 평균 × 앞으로 들을 학점 + 이득 합) ÷ (현재 학점 + 앞으로 들을 학점 + 학점 변화 합)
+  // ponytail: 앞으로 들을 학점 = 성적 없는 수강 중·계획 기록 + 졸업 계획 추천 학점. P/NP 과목도 들어간다(대개 1~2학점이라 오차 작음)
+  const fut = base.items.filter(it => !it.out && it.cr > 0 && !grade(it) && !attempt(it)).reduce((s, it) => s + it.cr, 0)
+    + rows.reduce((s, r) => s + r.cr, 0);
+  const regs = Object.keys(gpaNow.terms).filter(t => /-[12]$/.test(t))
+    .sort((x, y) => termOrd(x) - termOrd(y)).slice(-2).map(t => gpaNow.terms[t]);
+  const regCr = regs.reduce((s, x) => s + x.cr, 0);
+  const expect = opts.expect ?? (regCr ? regs.reduce((s, x) => s + x.gpa * x.cr, 0) / regCr : gpaNow.gpa);
+  const max = Math.max(...Object.values(scale));
+  // minus·lost: 학점포기로 빠지는 (평점 × 학점) 합과 학점 합
+  const final = (e: number, gain: number, dcr = 0, minus = 0, lost = 0) =>
+    Math.min(max, Math.max(0, (gpaNow.gpa * gpaNow.cr + e * fut + heldGain + gain - minus) / (gpaNow.cr + fut + dcr - lost)));
+  return { scale, top, max, gpaNow, grade, later, want, wantPt, held, heldGain, fut, expect, final, base: final(expect, 0) };
+}
+
+export function planRetake(
+  p: Profile, es: Enrollment[], ctx: Ctx,
+  plan: Pick<Plan, 'rows' | 'fut' | 'sea' | 'load' | 'lim'> & Partial<Pick<Plan, 'carry'>>,
+  opts: RetakeOpts = {},
+): Retake | null {
+  const { policy } = ctx.univ, highs = solver();
+  if (!highs) return null;
+  const base = audit(p, es, ctx), B = gpaBaseline(base, es, policy, plan.rows, opts);
+  if (!B) return null;
+  const { scale, top, gpaNow, grade, later, want, wantPt, held, heldGain, fut, expect, final } = B;
+  const ok = new Set(policy.retake.eligible);
 
   // ── 2. 신청할 과목·남은 자리 ──
   // 지금 신청할 과목: 내 교육과정 최신 판에서 같은 학수번호나 대응 과목(학교 대응표, it.ids)
@@ -112,36 +135,30 @@ export function planRetake(
   const cand: { it: Item; row: Row; g: string; gain: number; dcr: number; open: Term[]; ts: Term[] }[] = [];
   const skipped: RetakeSkip[] = [], seen = new Set<string>(), asks: { it: Item; g: string }[] = [];
   const abCodes = new Set(policy.abandon?.codes ?? []), abList: Abandon['list'] = [];
+  const eRule = policy.elearning, eSet = new Set(eRule?.codes ?? []);
+  const ordOf = new Map(regTerms(p).map(x => [x.term, x.ord]));
   for (const it of [...base.items].sort((x, y) => termOrd(y.term) - termOrd(x.term))) {
-    const g = grade(it);
-    if (it.planned || !(it.cr > 0) || !ok.has(g) || !(g in scale) || scale[g] >= top) continue;
+    const g = grade(it), src = es[it.i]?.src;
+    // 학점교류·편입 인정 과목은 재수강·학점포기 불가(국내대학 간 학점교류 시행세칙 제9조 ⑤⑥, 학점포기 안내)
+    if (it.planned || !(it.cr > 0) || !ok.has(g) || !(g in scale) || scale[g] >= top || src === 'exchange' || src === 'transfer') continue;
     if (it.out && !(it.out === 'fail' && !later(it))) continue;
     if (it.code && seen.has(it.code)) continue;
     if (it.code) seen.add(it.code);
-    if (it.code && abCodes.has(it.code)) { abList.push({ code: it.code, name: it.name, grade: g, cr: it.cr }); continue; }
+    // 현재 재수강 중인 과목은 학점포기 불가(학점포기 안내)
+    if (it.code && abCodes.has(it.code)) { if (!later(it)) abList.push({ code: it.code, name: it.name, grade: g, cr: it.cr }); continue; }
     const row = nowRow(it);
     if (!row) { skipped.push({ code: it.code ?? '', name: it.name, grade: g, why: 'gone' }); asks.push({ it, g }); continue; }
-    // 들을 수 있는 학기: 정규학기는 개설 학기(권장 학기·alt), 계절학기는 계절 허용 과목(전공 아님). plan.ts canIn과 같은 기준
+    // 들을 수 있는 학기: 정규학기는 개설 학기(권장 학기·alt) 및 교양 e-러닝 최소 학기 순번, 계절학기는 계절 허용 과목(전공 아님). plan.ts canIn과 같은 기준
     const halves = row.s ? new Set([row.s, ...String(row.alt || '').split(',').filter(Boolean).map(x => +x.split('-')[1])]) : null;
     const sea = !!policy.season.offered && match({ ...it, out: undefined }, policy.season.offered) && !it.tags.has('major');
-    const open = terms.filter(t => (isSea(t) ? sea : !halves || halves.has(half(t))));
+    const isElearnGe = eSet.has(row.c) && !it.tags.has('major');
+    const open = terms.filter(t => (isSea(t) ? sea : (!halves || halves.has(half(t))) && (!isElearnGe || eRule?.minOrd == null || (ordOf.get(t) ?? 99) >= eRule.minOrd)));
     if (!open.length) { skipped.push({ code: it.code ?? '', name: it.name, grade: g, why: 'noTerm' }); continue; }
     cand.push({ it, row, g, gain: row.cr * wantPt(it) - it.cr * scale[g], dcr: row.cr - it.cr, open, ts: open.filter(t => row.cr <= room(t)) });
   }
 
-  // ── 4. 예상 최종 평점 ──
-  // 예상 최종 평점 = (현재 평점 × 현재 학점 + 예상 평균 × 앞으로 들을 학점 + 이득 합) ÷ (현재 학점 + 앞으로 들을 학점 + 학점 변화 합)
-  // ponytail: 앞으로 들을 학점 = 성적 없는 수강 중·계획 기록 + 졸업 계획 추천 학점. P/NP 과목도 들어간다(대개 1~2학점이라 오차 작음)
-  const fut = base.items.filter(it => !it.out && it.cr > 0 && !grade(it) && !attempt(it)).reduce((s, it) => s + it.cr, 0)
-    + plan.rows.reduce((s, r) => s + r.cr, 0);
-  const regs = Object.keys(gpaNow.terms).filter(t => /-[12]$/.test(t))
-    .sort((x, y) => termOrd(x) - termOrd(y)).slice(-2).map(t => gpaNow.terms[t]);
-  const regCr = regs.reduce((s, x) => s + x.cr, 0);
-  const expect = opts.expect ?? (regCr ? regs.reduce((s, x) => s + x.gpa * x.cr, 0) / regCr : gpaNow.gpa);
-  const max = Math.max(...Object.values(scale));
-  // minus·lost: 학점포기로 빠지는 (평점 × 학점) 합과 학점 합
-  const final = (e: number, gain: number, dcr = 0, minus = 0, lost = 0) =>
-    Math.min(max, Math.max(0, (gpaNow.gpa * gpaNow.cr + e * fut + heldGain + gain - minus) / (gpaNow.cr + fut + dcr - lost)));
+  // ── 4. 예상 최종 평점 ── (gpaBaseline: 재수강을 켜지 않은 화면과 같은 기준)
+  const max = B.max;
 
   // ── 5. 정수계획 ──
   // 변수 x[후보, 학기] ∈ {0,1}. 제약: 학기마다 남은 자리, 과목당 한 번
@@ -150,18 +167,20 @@ export function planRetake(
   const solve = (mode: 'max' | 'target', need = 0, T = 0): number[] | null => {
     if (!vars.length) return mode === 'max' || need <= 0 ? [] : null;
     const cons: string[] = [];
-    cand.forEach((_, k) => {
-      const vs = vars.filter(x => x[0] === k).map(x => x[2]);
-      if (vs.length > 1) cons.push(`once${k}: ${vs.join(' + ')} <= 1`);
-    });
+    // 같은 신청 과목(row.c)은 한 번만 추천한다(두 예전 과목이 같은 대체 과목으로 가는 경우 포함)
+    const byTarget = new Map<string, string[]>();
+    vars.forEach(([k, , v]) => { const tc = cand[k].row.c; (byTarget.get(tc) || byTarget.set(tc, []).get(tc)!).push(v); });
+    let oi = 0;
+    for (const vs of byTarget.values()) if (vs.length > 1) cons.push(`once${oi++}: ${vs.join(' + ')} <= 1`);
     terms.forEach((t, i) => {
       const vs = vars.filter(x => x[1] === t);
       if (vs.length) cons.push(`cap${i}: ${vs.map(([k, , v]) => `+ ${num(cand[k].row.cr)} ${v}`).join(' ')} <= ${num(room(t))}`);
     });
-    // 동점 처리 계수 0.001: 이득은 0.5 단위, 학점은 1 단위라 주 목적을 뒤집지 않는다
+    // 동점 처리 계수 0.001: 이득은 0.5 단위, 학점은 1 단위라 주 목적을 뒤집지 않는다.
+    // 최대 모드의 T는 Dinkelbach 기준 평점 λ: 이득 − λ × 학점 변화를 최대로(학점 변화가 0이면 이득 최대와 같다)
     const obj = vars.map(([k, , v]) => {
       const c = cand[k];
-      return mode === 'max' ? `+ ${num(0.001 * c.row.cr - c.gain)} ${v}` : `+ ${num(c.row.cr - 0.001 * c.gain)} ${v}`;
+      return mode === 'max' ? `+ ${num(0.001 * c.row.cr - (c.gain - T * c.dcr))} ${v}` : `+ ${num(c.row.cr - 0.001 * c.gain)} ${v}`;
     });
     // 목표: (S + Σ이득) ÷ (D + Σ학점 변화) ≥ T  ⇔  Σ(이득 − T × 학점 변화) ≥ T × D − S = need.
     // 분수 제약을 양변에 분모를 곱해 선형으로 바꾼다(분모가 양수일 때 같은 뜻)
@@ -181,26 +200,47 @@ export function planRetake(
     pick = need <= 1e-9 ? vars.map(() => 0) : solve('target', need, target);
     met = !!pick;
   }
-  // 목표를 못 넘으면(또는 목표가 없으면) 최대 모드로 가장 많이 올리는 안을 보여 준다
-  pick ??= solve('max') ?? vars.map(() => 0);
+  // 목표를 못 넘으면(또는 목표가 없으면) 최대 모드로 평점을 가장 많이 올리는 안을 보여 준다.
+  // 평점은 (S + Σ이득) ÷ (D + Σ학점 변화)라 이득 합 최대가 평점 최대가 아니다(학점이 늘어난 과목은 이득이 있어도 평점을 내릴 수 있다).
+  // Dinkelbach: λ = 지금 안의 평점으로 두고 Σ(이득 − λ × 학점 변화)를 최대로 푼다. 값이 0보다 크면 평점이 오른 새 안으로 λ를 올려 다시 푼다.
+  // 빈 안(값 0)이 늘 가능하므로 고른 안의 평점은 재수강 없음보다 낮아지지 않는다
+  if (!pick) {
+    const S = gpaNow.gpa * gpaNow.cr + expect * fut + heldGain, D = gpaNow.cr + fut;
+    const ratio = (x: number[]) => {
+      const g = vars.reduce((s, [k], i) => s + (x[i] ? cand[k].gain : 0), 0), d = vars.reduce((s, [k], i) => s + (x[i] ? cand[k].dcr : 0), 0);
+      return D + d > 0 ? (S + g) / (D + d) : -Infinity;
+    };
+    let lam = D > 0 ? S / D : 0, best = vars.map(() => 0);
+    for (let it = 0; it < 8; it++) {
+      const x = solve('max', 0, lam); if (!x) break;
+      const r = ratio(x);
+      if (!(r > lam + 1e-12)) break; // 더 오르는 안이 없다(λ가 최적 평점)
+      best = x; lam = r;
+    }
+    pick = best;
+  }
   const rows: RetakeRow[] = vars.filter((_, i) => pick![i]).map(([k, t]) => {
     const c = cand[k];
-    return { term: t, code: c.row.c, name: c.row.n, cr: c.row.cr, grade: c.g, want: want(c.it), gain: c.gain, dcr: c.dcr };
+    return { term: t, code: c.row.c, name: c.row.n, cr: c.row.cr, grade: c.g, want: want(c.it), gain: c.gain, dcr: c.dcr, ...(c.it.cat ? { cat: c.it.cat } : {}) };
   }).sort((x, y) => terms.indexOf(x.term) - terms.indexOf(y.term) || y.gain - x.gain);
   const gain = rows.reduce((s, r) => s + r.gain, 0), dcr = rows.reduce((s, r) => s + r.dcr, 0);
 
   // ── 7. 묶음 비교·바꾸기 후보 ──
   // 남은 자리와 상관없이 그 묶음을 모두 재수강했을 때. 대체·문의 묶음은 바로 재수강 묶음 위에 더한 값으로 본다(ADR 0048)
-  const base0 = final(expect, 0);
-  // 바꾸기 후보: 추천된 각 재수강 과목 자리에 같은 학기 개설 + 남은 자리 안에 들어가는 다른 재수강 후보(오르는 폭 큰 순)
+  const base0 = B.base;
+  // 바꾸기 후보: 추천된 각 재수강 과목 자리에 같은 학기 개설 + 남은 자리 안에 들어가는 다른 재수강 후보(오르는 폭 큰 순).
+  // 평점을 실제로 올리는 후보만(이득이 있어도 학점이 늘어 평점이 내려가는 과목은 뺀다)
   const alts: Record<string, RetakeAlt[]> = {};
   for (const r of rows) {
     const used = rows.filter(x => x.term === r.term).reduce((s, x) => s + x.cr, 0);
     const avail = room(r.term) - used + r.cr;
+    const seenAlt = new Set<string>();
     alts[`${r.term}|${r.code}`] = cand
       .filter(c => c.row.c !== r.code && c.gain > 0 && c.open.includes(r.term) && c.row.cr <= avail)
-      .map(c => ({ code: c.row.c, name: c.row.n, cr: c.row.cr, grade: c.g, want: want(c.it), gain: c.gain, dcr: c.dcr, up: final(expect, c.gain, c.dcr) - base0 }))
-      .sort((x, y) => y.up - x.up || y.gain - x.gain);
+      .map(c => ({ code: c.row.c, name: c.row.n, cr: c.row.cr, grade: c.g, want: want(c.it), gain: c.gain, dcr: c.dcr, up: final(expect, c.gain, c.dcr) - base0, ...(c.it.cat ? { cat: c.it.cat } : {}) }))
+      .filter(x => x.up > 1e-12)
+      .sort((x, y) => y.up - x.up || y.gain - x.gain)
+      .filter(x => !seenAlt.has(x.code) && (seenAlt.add(x.code), true));
   }
   const cands: RetakeCand[] = [
     ...cand.map(c => ({ code: c.it.code ?? '', name: c.it.name, grade: c.g, cr: c.it.cr, to: c.row.c, toName: c.row.n, toCr: c.row.cr,
