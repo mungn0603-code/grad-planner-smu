@@ -7,18 +7,21 @@ import { nameKey } from '../engine/data.ts';
 import { termOrd, termLabel, gpaText, modeOf, progName, roleText, type Me, type PageProps } from './state.ts';
 import { runPlan, applySwaps, type PlanMsg } from './run.ts';
 import { useChecks, CheckInput } from './checks.tsx';
+import { areaHeadText, bucketOf } from './status.ts';
 import { Page, Loading, Empty, Caret, Fold, Box, Pill, DataTable, PillToggle, Collapsible, CollapsibleContent, CollapsibleTrigger, cn, type Tone } from './ui.tsx';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { NativeSelect } from '@/components/ui/native-select';
 import { Count } from './count.tsx';
 
-// 상태 → 알약 색(부족·입력 필요·충족)
-const toneOf = (cls: string): Tone => cls.startsWith('ok') ? 'ok' : cls === 'bad' ? 'bad' : 'warn';
+// 상태 → 알약 색(부족·수강 중 충족 가정·입력 필요·충족, ADR 0049)
+const toneOf = (cls: string): Tone => cls === 'ok' ? 'ok' : cls === 'pending' ? 'brand' : cls === 'bad' ? 'bad' : 'warn';
 const unitOf = (r: Result) => (r.kind === 'credits' ? '학점' : r.kind === 'courses' ? '과목' : '개');
 function status(r: Result): [string, string] {
-  if (r.ok === null) return ['null', r.note ?? '입력 필요'];
-  if (r.ok) return r.done >= r.need ? ['ok', '충족'] : ['ok soft', '들으면 충족'];
+  const b = bucketOf(r);
+  if (b === 'null') return ['null', r.note ?? '입력 필요'];
+  if (b === 'ok') return ['ok', '충족'];
+  if (b === 'pending') return ['pending', '수강 중 · 충족 가정'];
   if (r.kind === 'check') return ['bad', '기준 미달'];
   if (r.kind === 'all' && r.need >= (r.children?.length ?? 0)) return ['bad', '부족'];
   return ['bad', `${+(r.need - r.have).toFixed(2)}${unitOf(r)} 부족`];
@@ -255,16 +258,21 @@ export function Reqs({ props, a, profile, ctx, es, plan, calc }: { props: PagePr
   // 샘물 학점 대조는 샘물 기준(학점 계산기)에서만 한다. 엔진 경고(표에 없는 이수구분 등)는 개발용이라 화면에 쓰지 않는다(ADR 0018, 이슈 #89)
   const warns = calc && s.me.cmp ? cmpDiff(a.items, es, s.me.cmp) : [];
   if (a.warnings.length) console.warn('audit', a.warnings);
-  // 상태별: 부족 → 입력 필요 → 충족. 부족은 학점 요건을 남은 학점이 많은 순으로 먼저(docs/decisions/0015). 요약 상자 개수에도 쓴다
+  // 상태별 4분할(ADR 0049): 부족 → 수강 중 충족 가정 → 입력 필요 → 충족. 부족은 남은 학점이 많은 순으로 먼저(ADR 0015)
   const gap = (c: Card) => { const r = c.rs[0].r; return r.kind === 'credits' ? r.need - r.have : -1; };
-  const groups: [string, Card[], Tone][] = [['부족', cards.filter(c => c.rs[0].r.ok === false).sort((p, q) => gap(q) - gap(p)), 'bad'],
-    ['입력 필요', cards.filter(c => c.rs[0].r.ok === null), 'warn'], ['충족', cards.filter(c => c.rs[0].r.ok === true), 'ok']];
+  const groups: [string, Card[], Tone, boolean][] = [
+    ['부족', cards.filter(c => bucketOf(c.rs[0].r) === 'bad').sort((p, q) => gap(q) - gap(p)), 'bad', true],
+    ['수강 중 · 충족 가정', cards.filter(c => bucketOf(c.rs[0].r) === 'pending'), 'brand', false],
+    ['입력 필요', cards.filter(c => bucketOf(c.rs[0].r) === 'null'), 'warn', true],
+    ['충족', cards.filter(c => bucketOf(c.rs[0].r) === 'ok'), 'ok', true],
+  ];
+  const missingN = groups[2][1].length;
+  const pendingN = groups[1][1].length;
   // 보이는 순서는 사용자가 고른다: 영역별(기본, 학교 요건 순서) 또는 부족한 순(docs/decisions/0043)
   const [by, setBy] = useState(readSort);
   const shown: [string, Card[]][] = by === 'status' ? groups.map(([l, cs]) => [l, cs])
     : AREAS.map((l, i) => [l, cards.filter(c => areaOf(c, primary?.id, look.rules, univ) === i)]);
-  const head = (cs: Card[]) => { if (by === 'status') return cs.length;
-    const bad = cs.filter(c => c.rs[0].r.ok === false).length; return bad ? `${bad}개 부족` : cs.every(c => c.rs[0].r.ok) ? '모두 충족' : ''; };
+  const head = (cs: Card[]) => (by === 'status' ? cs.length : areaHeadText(cs.map(c => c.rs[0].r)));
   const row = (c: Card) => { const r = c.rs[0].r, ck = r.kind === 'check' ? checkOf(r) : undefined;
     return <ResultCard key={c.key} c={c} input={ck && <CheckInput c={ck} me={s.me} set={setMe} bare />}
       body={r.kind === 'check' ? <CheckHelp rule={look.rules.get(r)} gpa={isGpa(look.rules.get(r), univ) ? a.gpa : undefined} /> : <Detail c={c} x={look} report={report} recs={recsFor(c, plan, s.swaps ?? {})} />} />; };
@@ -274,15 +282,22 @@ export function Reqs({ props, a, profile, ctx, es, plan, calc }: { props: PagePr
         <CreditDonut done={total.done} have={total.have} need={total.need} pct={pct} />
         <div className="flex w-full min-w-0 flex-1 flex-col gap-4">
           <div className="flex flex-wrap items-end justify-between gap-2">
-            <div><span className="block text-sm font-semibold text-muted-foreground">졸업까지</span>
+            <div><span className="flex flex-wrap items-center gap-2 text-sm font-semibold text-muted-foreground">졸업까지
+                {!calc && <Pill tone="brand" className="h-[22px] px-2 text-[11.5px]">가상 미리보기</Pill>}
+                {missingN > 0 && <Pill tone="warn" className="h-[22px] px-2 text-[11.5px]">미입력 {missingN}개 제외 기준</Pill>}</span>
               <div className="text-[32px] leading-tight font-extrabold tracking-[-0.035em] text-brand"><Count value={+Math.max(0, total.need - total.have).toFixed(1)} /><small className="ml-1 text-[17px] font-semibold tracking-normal text-foreground">학점 남음</small></div></div>
             <span className="text-sm font-semibold text-muted-foreground tabular-nums">기준 {total.need}학점</span>
           </div>
+          {pendingN > 0 && <p className="-mt-2 text-xs text-muted-foreground">수강 중·이수 예정 과목을 이수한다고 가정한 결과예요. 성적이 달라지면 함께 바뀌어요.</p>}
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line-2 pt-4">
-            <span className="flex flex-wrap gap-2">{groups.map(([l, cs, t]) => <Pill key={l} tone={t} className="h-[30px] px-3 text-sm">{l} <b className="font-extrabold">{cs.length}</b></Pill>)}</span>
+            <span className="flex flex-wrap gap-2">{groups.filter(([, cs, , always]) => always || cs.length > 0).map(([l, cs, t]) => <Pill key={l} tone={t} className="h-[30px] px-3 text-sm">{l} <b className="font-extrabold">{cs.length}</b></Pill>)}</span>
             {calc && groups[0][1].length > 0 && <Button asChild size="lg" className="shadow-cta max-sm:w-full"><a href="#/plan">학점 플래너에서 채우기</a></Button>}</div>
         </div>
-      </div> : <p className="text-muted-foreground">이 학번·학과는 아직 지원하지 않아요.</p>}
+      </div> : <div className="flex flex-col gap-2.5 text-sm">
+        <p className="text-base font-bold text-foreground">{s.me.year}학번 {univ.programs[s.me.program]?.name ?? ''} 졸업요건 기준이 아직 없어요.</p>
+        <p className="text-muted-foreground">상명대 천안캠퍼스 2022~2026학번 교육과정을 지원해요. 정확한 졸업 사정은 샘물과 학과 사무실에서 확인해 주세요.</p>
+        <div><Button variant="outline" size="sm" onClick={() => report(s.me.program)('unsupported')}>학과·학번 추가 요청하기</Button></div>
+      </div>}
       {warns.length > 0 && <Fold className="mt-4" title={`샘물과 다른 학점 ${warns.length}개`}><ul className="list-disc pl-5 text-sm text-warn">{warns.map(w => <li key={w}>{w}</li>)}</ul></Fold>}
     </Box>
     {cards.length > 0 && <div className="-mb-5 flex justify-end"><NativeSelect size="sm" className="w-auto" aria-label="정렬" value={by}

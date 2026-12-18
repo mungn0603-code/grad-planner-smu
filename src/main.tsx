@@ -61,18 +61,38 @@ function App() {
 
   // ── 계정(구글·카카오, ADR 0029): undefined = 확인 중, null = 로그인 안 함. 로그인돼 있으면 계정 저장값을 불러오고, 바뀌면 1.5초 뒤 올린다 ──
   // 막 로그인했는데 이 기기와 계정 모두에 내용이 있으면 고를 때까지(ask) 올리지 않는다. 그 밖에는 계정 저장값이 이긴다
-  const [acct, setAcct] = useState<Acct | null | undefined>(undefined), [skip, setSkip] = useState(false), [ask, setAsk] = useState<{ s: State; at?: string } | null>(null);
+  const [acct, setAcct] = useState<Acct | null | undefined>(undefined), [skip, setSkip] = useState(false), [ask, setAsk] = useState<{ s: State; at?: string; conflict?: boolean } | null>(null);
+  const baseAt = useRef<string | null | undefined>(undefined), forceNext = useRef(false), lastSynced = useRef<string>('');
   useEffect(() => { start().then(r => {
     setAcct(r.acct); if (r.error) toast(r.error);
+    baseAt.current = r.at ?? null;
     const d0 = restore(r.data), d = d0 && has(d0) ? d0 : null; // s: 이 기기 값(첫 렌더)
     if (!d) { if (r.fresh) toast(has(s) ? '계정에 저장했어요.' : '저장된 기록이 없어요. 샘물에서 가져오면 이 계정에 저장돼요.'); return; }
     if (r.fresh && has(s) && JSON.stringify(d) !== JSON.stringify(s)) { setAsk({ s: d, at: r.at }); return; }
+    lastSynced.current = JSON.stringify(d);
     dispatch({ t: 'load', s: d });
     if (r.fresh && pageOf() === 'join') location.hash = '#/result'; // 시작 화면에서 불러오기를 눌렀으면 바로 결과로
   }); }, []); // eslint-disable-line
   // 오류 창(원인·해결·바로 해결 버튼). retry: 다시 시도 버튼이 할 일(없으면 새로고침)
   const [oops, setOops] = useState<{ o: Oops; retry?: () => void } | null>(null);
-  const save = (v: State) => push(v).catch(x => { if ((x as { status?: number }).status === 401) setAcct(null); setOops({ o: oopsOf(x), retry: () => save(v) }); });
+  const save = (v: State, force = false) => {
+    const serialized = JSON.stringify(v);
+    const useForce = force || forceNext.current;
+    if (!useForce && serialized === lastSynced.current) return;
+    forceNext.current = false;
+    push(v, baseAt.current, useForce).then(
+      r => { lastSynced.current = serialized; if (r && 'at' in r) baseAt.current = r.at ?? null; },
+      x => {
+        const e = x as { status?: number; data?: unknown; at?: string };
+        if (e.status === 409) {
+          const remote = restore(e.data);
+          if (remote && has(remote)) { setAsk({ s: remote, at: e.at, conflict: true }); return; }
+        }
+        if (e.status === 401) setAcct(null);
+        setOops({ o: oopsOf(x), retry: () => save(v, useForce) });
+      },
+    );
+  };
   useEffect(() => {
     if (!acct || ask || !has(s)) return;
     const t = setTimeout(() => save(s), 1500);
@@ -138,9 +158,9 @@ function App() {
     >
       {(err || (a instanceof Error && s.es.length > 0)) && <div className={cn(notice, 'border-l-4 border-l-bad')} role="alert">{err ? '정보를 불러오지 못했어요. 새로고침해 주세요.' : '졸업요건을 계산하지 못했어요. 새로고침해 주세요.'}</div>}
       {ask && <div className={notice} role="alert">
-        <span className="min-w-[200px] flex-1">계정에 저장된 기록이 있어요{ask.at ? `(${new Date(ask.at).toLocaleDateString('ko-KR', { month: 'long', day: 'numeric' })})` : ''}.</span>
-        <span className="flex gap-2"><Button onClick={() => { dispatch({ t: 'load', s: ask.s }); setAsk(null); }}>계정 기록 불러오기</Button>
-          <Button variant="outline" onClick={() => setAsk(null)}>이 기기 내용으로 저장</Button></span></div>}
+        <span className="min-w-[200px] flex-1">{ask.conflict ? '다른 기기에서 더 최신 기록이 저장됐어요' : '계정에 저장된 기록이 있어요'}{ask.at ? `(${new Date(ask.at).toLocaleDateString('ko-KR', { month: 'long', day: 'numeric' })})` : ''}.</span>
+        <span className="flex gap-2"><Button onClick={() => { baseAt.current = ask.at ?? null; lastSynced.current = JSON.stringify(ask.s); dispatch({ t: 'load', s: ask.s }); setAsk(null); }}>계정 기록 불러오기</Button>
+          <Button variant="outline" onClick={() => { baseAt.current = ask.at ?? null; forceNext.current = true; setAsk(null); }}>이 기기 내용으로 저장</Button></span></div>}
       {/* 샘물에서 막 가져왔고 로그인 전이면 결과 화면 위에서 한 번 권한다 */}
       {page === 'result' && acct === null && !skip && nudge.shown() && <div className={notice}>
         <span className="min-w-[200px] flex-1 max-sm:pr-8">로그인하면 다른 기기에서도 이어서 볼 수 있어요.</span><LoginButtons className="max-sm:w-full" />

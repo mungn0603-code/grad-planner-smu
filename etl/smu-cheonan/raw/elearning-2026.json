@@ -1,0 +1,98 @@
+{
+  "source": "https://www.smu.ac.kr/kor/life/curriculum_2026.do",
+  "rule": "교양 e-러닝 1~2학년 수강 불가, 매 학기 6학점 이내(4학년 내국인 면제), b-러닝 제외",
+  "count": 13,
+  "courses": [
+    {
+      "code": "HBLB5071",
+      "name": "빅히스토리와인공지능",
+      "cr": 3,
+      "semesters": "1,2",
+      "source": "13_교양/천안_2026_핵심교양.md"
+    },
+    {
+      "code": "HBLA5004",
+      "name": "AI시대의호모로퀜스",
+      "cr": 3,
+      "semesters": "2",
+      "source": "13_교양/천안_2026_균형교양.md"
+    },
+    {
+      "code": "HBLA5035",
+      "name": "현대사회와윤리",
+      "cr": 2,
+      "semesters": "1,2",
+      "source": "13_교양/천안_2026_균형교양.md"
+    },
+    {
+      "code": "HBLF7815",
+      "name": "미래사회와디지털기술",
+      "cr": 3,
+      "semesters": "1,2",
+      "source": "13_교양/천안_2026_균형교양.md"
+    },
+    {
+      "code": "HBLF7818",
+      "name": "현대미술사와이론",
+      "cr": 3,
+      "semesters": "1,2",
+      "source": "13_교양/천안_2026_균형교양.md"
+    },
+    {
+      "code": "HBLA5041",
+      "name": "문명속의수학",
+      "cr": 2,
+      "semesters": "1,2",
+      "source": "13_교양/천안_2026_균형교양.md"
+    },
+    {
+      "code": "HBLD5062",
+      "name": "다문화사회와지속가능한도시공동체",
+      "cr": 3,
+      "semesters": "2",
+      "source": "13_교양/천안_2026_균형교양.md"
+    },
+    {
+      "code": "HBLA5027",
+      "name": "영화로읽는러시아·중앙아시아",
+      "cr": 3,
+      "semesters": "2",
+      "source": "13_교양/천안_2026_일반교양.md"
+    },
+    {
+      "code": "HBLA5208",
+      "name": "바이러스와인류역사",
+      "cr": 3,
+      "semesters": "1,2",
+      "source": "13_교양/천안_2026_일반교양.md"
+    },
+    {
+      "code": "HBLG1014",
+      "name": "에너지와녹색산업",
+      "cr": 2,
+      "semesters": "1,2",
+      "source": "13_교양/천안_2026_일반교양.md"
+    },
+    {
+      "code": "HBLB5066",
+      "name": "파이썬빅데이터시각화",
+      "cr": 3,
+      "semesters": "1,2",
+      "source": "13_교양/천안_2026_일반교양.md"
+    },
+    {
+      "code": "HBLB5031",
+      "name": "발명과창업",
+      "cr": 3,
+      "semesters": "1,2",
+      "source": "13_교양/천안_2026_일반교양.md"
+    },
+    {
+      "code": "HBLB5092",
+      "name": "미래유망직업탐색",
+      "cr": 1,
+      "semesters": "2",
+      "source": "13_교양/천안_2026_일반교양.md"
+    }
+  ]
+}

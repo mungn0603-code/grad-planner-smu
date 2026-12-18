@@ -3,10 +3,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';
 import { loadUniv, ROOT } from './load.node.ts';
-import { planRetake } from './retake.ts';
+import { planRetake, gpaBaseline } from './retake.ts';
 import { applyRetakeSwaps } from '../src/run.ts';
 import type { Enrollment, Profile } from './types.ts';
-import type { Ctx } from './audit.ts';
+import { audit, type Ctx } from './audit.ts';
 
 const ctx = loadUniv(path.join(ROOT, 'data', 'smu-cheonan'));
 const p: Profile = { univ: 'smu-cheonan', catalogYear: 2023, admission: 'freshman', student: 'domestic', startSemester: 1, programs: [{ id: 'smkorean', role: 'primary' }], now: '2025-1', leaves: [], checks: {} };
@@ -107,4 +107,73 @@ test('재수강 바꾸기 후보(alts)와 바꾸기 뒤 예상 평점 재계산(
   assert.equal(sw.gain, 6);
   const expectedFinal = (1 * 3 + 2 * 3 + 2 * 3 + 4.5 * 3 + 6) / 12;
   assert.ok(Math.abs(sw.final - expectedFinal) < 1e-9);
+});
+
+test('두 예전 과목이 같은 대체 과목으로 가면 이득이 큰 하나만 추천한다(중복 신청 금지)', () => {
+  // policy.retake.alt: HBLA5013·HBLA5014 → HBLA5210
+  const es = [e('HBLA5013', '2023-1', 'C0'), e('HBLA5014', '2023-2', 'D0')];
+  const r = planRetake(p, es, ctx, room({ '2025-2': 19, '2026-1': 19 }))!;
+  assert.equal(r.rows.length, 1);
+  assert.equal(r.rows[0].code, 'HBLA5210');
+  assert.equal(r.rows[0].grade, 'D0');
+});
+
+test('재수강 담기: 추천 행과 바꾸기 후보가 예전 기록의 이수구분(cat)을 들고 가고, 바꾸기 뒤에는 바뀐 과목의 것을 쓴다', () => {
+  const es = [{ ...e('HBHA3011', '2023-2', 'D0'), category: '2전선' }, { ...e('HBHA1011', '2023-2', 'C0'), category: '1전선' }, e('HBHA4373', '2023-1', 'C0'), e('HBHA1021', '2023-2', 'A+')];
+  const r = planRetake(p, es, ctx, room({ '2025-2': 3 }), { expect: 4 })!;
+  assert.deepEqual(r.rows.map(x => [x.code, x.cat]), [['HBHA3011', '2전선']]);
+  const k = '2025-2|HBHA3011';
+  assert.equal(r.alts[k].find(x => x.code === 'HBHA1011')?.cat, '1전선');
+  const sw = applyRetakeSwaps(r, { [k]: 'HBHA1011' });
+  assert.equal(sw.rows[0].cat, '1전선');
+  assert.equal(sw.rows[0].orig.cat, '2전선');
+});
+
+test('최대 모드는 평점을 내리는 재수강을 고르지 않는다(학점이 늘어 이득이 있어도 평점은 내려가는 과목)', () => {
+  // 현재 평점 (4.5 × 3 + 1 × 3 + 2 × 1) ÷ 7 = 18.5 / 7 ≈ 2.64
+  // HBHA3011 D0 → A0(최고): 이득 3 × (4 − 1) = 9, 학점 그대로 → 평점 27.5 / 7 ≈ 3.93
+  // HBHA1011 C0(1학점) → 지금 3학점, 목표 C0: 이득 3 × 2 − 1 × 2 = 4 > 0이지만 학점 +2 → 22.5 / 9 = 2.5(현재보다 낮다)
+  // 이득 합 최대(예전 방식)는 두 과목을 다 골랐다
+  const es = [e('HBHA4373', '2023-1', 'A+'), e('HBHA3011', '2023-2', 'D0'), e('HBHA1011', '2023-2', 'C0', 1)];
+  const r = planRetake(p, es, ctx, room({ '2025-2': 19 }), { grades: { HBHA1011: 'C0' } })!;
+  const c = r.cands.find(x => x.code === 'HBHA1011')!;
+  assert.deepEqual([c.gain, c.dcr], [4, 2]);
+  assert.ok(c.up < 0);
+  assert.deepEqual(r.rows.map(x => x.code), ['HBHA3011']);
+  assert.ok(Math.abs(r.final - 27.5 / 7) < 1e-9);
+  assert.ok(r.final >= r.sets.base);
+  // 바꾸기 후보도 평점을 실제로 올리는 과목만
+  const alts = Object.values(r.alts).flat();
+  assert.ok(!alts.some(x => x.code === 'HBHA1011'));
+  assert.ok(alts.every(x => x.up > 0));
+});
+
+test('재수강을 껐을 때의 예상 평점(gpaBaseline)은 재수강 계산의 기준(sets.base)과 같다: 담은 재수강의 새 시도는 분모에서 빼고 목표 성적 이득을 더한다', () => {
+  // 현재 평점 (4.5 × 3 + 2 × 9) ÷ 12 = 2.625. HBHA1011을 이미 담았다(새 시도 3학점은 분모에 넣지 않고 이득 3 × (4 − 2) = 6)
+  const es: Enrollment[] = [e('HBHA4373', '2023-1', 'A+'), e('HBHA1011', '2023-2', 'C0'), e('HBHA1021', '2023-2', 'C0'), e('HBHA2192', '2023-2', 'C0'),
+    { code: 'HBHA1011', term: '2025-2', planned: true }];
+  const B = gpaBaseline(audit(p, es, ctx), es, ctx.univ.policy, [])!;
+  assert.equal(B.fut, 0);
+  assert.equal(B.heldGain, 6);
+  assert.equal(B.base, (2.625 * 12 + 6) / 12);
+  assert.equal(B.base, planRetake(p, es, ctx, room({ '2025-2': 19 }))!.sets.base);
+  // 목표 성적을 바꾸면 화면 기준도 같이 바뀐다
+  const B2 = gpaBaseline(audit(p, es, ctx), es, ctx.univ.policy, [], { grades: { HBHA1011: 'B0' } })!;
+  assert.equal(B2.base, planRetake(p, es, ctx, room({ '2025-2': 19 }), { grades: { HBHA1011: 'B0' } })!.sets.base);
+});
+
+test('학점교류·편입 인정 과목은 재수강·학점포기 대상에서 빠지고, 현재 재수강 중인 과목도 학점포기 대상에서 빠진다', () => {
+  const { minSem } = ctx.univ.policy.abandon!;
+  const es: Enrollment[] = [
+    e('HBHA4373', '2023-1', 'A+'),
+    { ...e('HBHA1011', '2023-2', 'C0'), src: 'exchange' },
+    { ...e('HBHA1021', '2023-2', 'D0'), src: 'transfer' },
+    { ...e('HBLA0321', '2023-1', 'C0'), credits: 3, src: 'exchange' },
+    { ...e('HBLA5005', '2023-1', 'C0'), credits: 3 },
+    { code: 'HBLA5005', term: '2025-2', credits: 3, planned: true },
+  ];
+  const r = planRetake(p, es, ctx, room({ '2025-2': 19 }), { sem: minSem })!;
+  assert.deepEqual(r.rows, []);
+  assert.deepEqual(r.cands, []);
+  assert.deepEqual(r.abandon!.list, []);
 });

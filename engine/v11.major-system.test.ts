@@ -3,9 +3,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';
 import { loadUniv, ROOT } from './load.node.ts';
-import { audit, find } from './audit.ts';
+import { audit, find, type Ctx } from './audit.ts';
 import { plan } from './plan.ts';
-import type { Catalog, Enrollment, Profile } from './types.ts';
+import { takeCategory } from '../src/run.ts';
+import type { Catalog, Enrollment, Profile, Rule } from './types.ts';
 
 const ctx = loadUniv(path.join(ROOT, 'data', 'smu-cheonan'));
 const P: Profile = { univ: 'smu-cheonan', catalogYear: 2023, admission: 'freshman', student: 'domestic', startSemester: 1, programs: [{ id: 'software', role: 'primary' }], now: '2026-2', leaves: [], checks: {} };
@@ -153,4 +154,67 @@ test('추천: 다전공 교육과정에만 있는 과목을 다전공 이수구�
   const g = codes('green'), s = codes('software');
   assert.ok(r.rows.filter(x => g.has(x.code) && !s.has(x.code)).length >= 12);
   assert.ok(!r.unmet.some(u => u.program === 'green'), JSON.stringify(r.unmet));
+});
+
+test('담기: 다전공 과목은 추천 이수구분(2전선)을 넣어야 다전공 칸에 든다. 카탈로그 값과 같거나 전공제도 계획 중이면 넣지 않는다', () => {
+  const p: Profile = { ...P, now: '2023-2', programs: [...P.programs, { id: 'green', role: 'second' }] };
+  const r = plan(p, [], ctx);
+  const g = codes('green'), s = codes('software');
+  const x = r.rows.find(x => g.has(x.code) && !s.has(x.code))!;
+  assert.equal(x.cat, '2전선');
+  const eds = ctx.catalogs.green.editions, catalogCat = eds[Object.keys(eds).sort().pop()!].find(row => row.c === x.code)?.t ?? '';
+  const category = takeCategory(x.cat, catalogCat, false);
+  assert.equal(category, '2전선');
+  assert.equal(takeCategory(x.cat, catalogCat, true), undefined); // 전공제도 계획(가상) 중에는 실제 기록에 넣지 않는다
+  assert.equal(takeCategory(catalogCat, catalogCat, false), undefined); // 카탈로그 값과 같으면 넣지 않는다
+  const m2 = (es: Enrollment[]) => find(res(p, es, 'green'), 'm2')!.have;
+  assert.equal(m2([{ code: x.code, term: x.term, planned: true, category }]), x.cr);
+  assert.ok(m2([{ code: x.code, term: x.term, planned: true }]) < x.cr); // 이수구분 없이 담으면 다전공 칸에 들지 않는다(고친 버그)
+});
+
+// 하한(lb) 검사용: 프로그램 요건 세트를 작은 규칙으로 바꾼 사본. 학기 최소학점·추가 블록은 꺼서 하한이 요건 칸에서만 나오게 한다
+const withSets = (sets: Record<string, Rule>): Ctx => ({ ...ctx, univ: { ...ctx.univ,
+  sets: [...Object.entries(sets).map(([program, rule]) => ({ program, years: [2000, 2100] as [number, number], rule, src: 'test' })), ...ctx.univ.sets.filter(x => !(x.program in sets))],
+  policy: { ...ctx.univ.policy, extra: [], termMin: [] } } });
+const latestRows = (id: string) => { const e = ctx.catalogs[id].editions; return e[Object.keys(e).sort().pop()!]; };
+
+test('하한: 졸업학점이 거의 찼어도 다전공 칸의 남은 학점을 센다(주전공 칸만 보던 버그)', () => {
+  const s = codes('software'), gl = latestRows('green').filter(r => r.cr > 0 && !s.has(r.c)).map(r => r.c).slice(0, 8);
+  const c2 = withSets({ software: { all: [{ id: 't', credits: 3, of: {} }] }, green: { all: [{ id: 'g', credits: 12, of: { codes: gl } }] } });
+  const r = plan({ ...P, now: '2023-2', programs: [...P.programs, { id: 'green', role: 'second' }] }, [], c2);
+  assert.equal(r.lb, 12);
+});
+
+test('하한: 칸이 14개를 넘어도 0이 되지 않는다(겹치지 않는 칸을 탐욕으로 더한다)', () => {
+  const pool = latestRows('software').filter(r => r.cr > 0).map(r => r.c).filter((c, i, a) => a.indexOf(c) === i).slice(0, 30);
+  assert.ok(pool.length >= 20);
+  const c3 = withSets({ software: { all: pool.map((c, i): Rule => ({ id: `k${i}`, credits: 3, of: { codes: [c] } })) } });
+  const r = plan({ ...P, now: '2023-2' }, [], c3);
+  assert.ok(r.lb >= 45, `lb ${r.lb}`);
+});
+
+test('추천: 마이크로전공(겹침 금지)은 같은 과목을 두 묶음에 중복으로 쓰지 않는다', () => {
+  for (const dept of ['visual', 'dis', 'smnihongo']) {
+    const p: Profile = { ...P, catalogYear: 2025, now: '2025-2', programs: [{ id: dept, role: 'primary' }, { id: 'md', role: 'micro' }] };
+    const r = plan(p, [], ctx);
+    assert.ok(!r.unmet.some(u => u.program === 'md'), `${dept}: ${JSON.stringify(r.unmet)}`);
+  }
+});
+
+test('추천: 주전공·융합전공 공통 과목은 필요한 쪽 이수구분으로 배정해 둘 다 채우고, 같은 과목은 1번만 추천한다', () => {
+  const p: Profile = { ...P, catalogYear: 2025, now: '2025-2', programs: [{ id: 'software', role: 'primary' }, { id: 'fu-bigdata', role: 'second' }] };
+  const r = plan(p, [], ctx);
+  assert.ok(!r.unmet.some(u => u.program === 'fu-bigdata'), JSON.stringify(r.unmet));
+  assert.ok(!r.unmet.some(u => u.id === 'major'), JSON.stringify(r.unmet));
+  assert.equal(r.rows.length, new Set(r.rows.map(x => x.code)).size, '같은 과목이 두 번 추천됐다');
+  assert.ok(r.rows.some(x => x.cat === '융선'));
+});
+
+test('마이크로전공은 학점교류(src: exchange) 과목으로 이수할 수 없다(마이크로전공 안내)', () => {
+  const p: Profile = { ...P, programs: [...P.programs, { id: 'md', role: 'micro' }] };
+  const protein = take(['HBEC0021', 'HBEC0006', 'HBEC0018', 'HBEC0010'], 'MD');
+  const secondOk = take(['HBEA0043', 'HBEA0035', 'HBEA0026'], 'MD');
+  assert.equal(res(p, [...protein, ...secondOk], 'md').ok, true);
+  const withExchange = [...protein, ...secondOk.map((x, i) => i === 0 ? { ...x, src: 'exchange' as const } : x)];
+  assert.equal(res(p, withExchange, 'md').ok, false);
 });

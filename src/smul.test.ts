@@ -392,3 +392,34 @@ test('샘물: 수강 중 목록의 전적대학 인정학점 행은 인정학점
   assert.ok(!rows.some(r => r.includes('전적대학 인정학점')));
   assert.ok(rows.some(r => r.includes('이산수학')));
 });
+
+test('샘물 보안: 외부 도메인 리다이렉트는 쿠키를 보내지 않고 차단한다(H5)', async () => {
+  const calls: string[] = [];
+  const f = (async (url: string) => {
+    calls.push(url);
+    if (url === 'https://smsso.smu.ac.kr/Login.do') {
+      return new Response(null, { status: 302, headers: [['location', 'https://evil.example/steal'], ['set-cookie', 'SSO=secret; Path=/']] });
+    }
+    return new Response('should not reach');
+  }) as typeof fetch;
+  await assert.rejects(courses('202300001', 'pw', f), { kind: 'UNKNOWN_UPSTREAM_ERROR', status: 502 });
+  assert.deepEqual(calls, ['https://smsso.smu.ac.kr/Login.do']);
+});
+
+test('샘물 보안: 테스트 아이디도 횟수 제한과 잠금이 적용되고 비밀번호가 맞을 때만 응답한다(H4)', async t => {
+  const x = withLimit();
+  t.mock.method(console, 'error', () => {});
+  const envWithTest = { ...ENV, SMUL_TEST: JSON.stringify({ '9999': { pw: 'secret-pw', rows: [['a']], student: { name: '시연' } } }) };
+  await run(t, envWithTest, x.f, async req => {
+    for (let i = 0; i < 5; i++) assert.equal((await handler.fetch(req('wrong', `8.8.8.${i}`, '9999'))).status, 401);
+    // 5회 실패 뒤에는 올바른 비밀번호여도 잠금(429)으로 막힌다
+    assert.equal((await handler.fetch(req('secret-pw', '8.8.8.9', '9999'))).status, 429);
+    t.mock.timers.tick(60_000);
+    const ok = await handler.fetch(req('secret-pw', '8.8.8.10', '9999'));
+    assert.equal(ok.status, 200);
+    const j = await ok.json();
+    assert.equal(j.student.name, '시연');
+    assert.ok(!('pw' in j));
+    assert.equal(sso(x), 0); // 샘물 서버로는 나가지 않았다
+  });
+});

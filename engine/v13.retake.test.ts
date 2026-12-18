@@ -94,6 +94,13 @@ test('초과 신청은 고른 정규학기마다(ADR 0045 결정 7). true는 바
   const es = [e('HBHA4373', '2023-1', 'A+')];
   assert.deepEqual(plan(p, es, ctx, { overload: ['2026-1'] }).lim, { '2025-2': 19, '2026-1': 22, '2026-2': 19 });
   assert.deepEqual(plan(p, es, ctx, { overload: true }).lim, { '2025-2': 22, '2026-1': 19, '2026-2': 19 });
+  // 직전 학기(p.now) 성적이 이미 나와 있으면 17학점 이상·평점 4.00 이상일 때만 바로 다음 학기 초과 허용
+  const lowGpa = [1, 2, 3, 4, 5, 6].map(i => ({ code: `T${i}`, name: `과목${i}`, term: '2025-1', grade: 'B0', credits: 3, category: '1전선' }));
+  assert.equal(plan(p, lowGpa, ctx, { overload: true }).lim['2025-2'], 19); // 18학점·평점 3.00 → 초과 불가
+  const lowCr = [1, 2, 3, 4, 5].map(i => ({ code: `T${i}`, name: `과목${i}`, term: '2025-1', grade: 'A+', credits: 3, category: '1전선' }));
+  assert.equal(plan(p, lowCr, ctx, { overload: true }).lim['2025-2'], 19); // 15학점·평점 4.50 → 17학점 미만으로 초과 불가
+  const okOver = [1, 2, 3, 4, 5, 6].map(i => ({ code: `T${i}`, name: `과목${i}`, term: '2025-1', grade: 'A0', credits: 3, category: '1전선' }));
+  assert.equal(plan(p, okOver, ctx, { overload: true }).lim['2025-2'], 22); // 18학점·평점 4.00 → 초과 허용
 });
 
 test('담은 재수강: 성적이 나오기 전에는 예전 성적이 평점에 남고, 추천에서 빠지며, 최종 평점에는 A로 들어간다', () => {
