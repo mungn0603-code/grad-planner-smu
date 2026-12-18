@@ -138,15 +138,15 @@ export function resolve(p: Profile, es: Enrollment[], ctx: Ctx): { items: Item[]
     if (e.grade && /^(F|NP|U)$/i.test(e.grade)) it.out = 'fail';
     return it;
   });
-  // 재수강: 같은 과목(같은 코드 또는 1:1 대응)은 하나만 남긴다(가장 최근 기록. 학교도 재수강하면 이전 기록을 지운다)
+  // 재수강: 같은 과목(같은 코드 또는 1:1 대응)은 하나만 남긴다(가장 최근 기록. 재수강이 F여도 이전 기록은 지워진다)
   const groups = new Map<string, Item[]>();
-  for (const it of items) if (!it.out && it.code && it.cat0 && it.ed) {
+  for (const it of items) if (it.code && it.cat0 && it.ed) {
     const k = canon(index(it.cat0, univ), it.ed, it.code);
     (groups.get(k) || groups.set(k, []).get(k)!).push(it);
   }
   for (const g of groups.values()) if (g.length > 1) {
     g.sort((a, b) => termOrd(b.term) - termOrd(a.term)); // ponytail: policy.retake.keep 'best'(성적 우선)는 아직 latest와 같게 처리
-    g.slice(1).forEach(it => { it.out = 'retake'; });
+    g.slice(1).forEach(it => { if (!it.out) it.out = 'retake'; });
   }
   // 중복: 옛 판 과목이 대응하는 현재 판 과목을 또 들었으면 현재 판 쪽을 셈에서 뺀다(분리·통합 과목)
   const latestOf = (it: Item) => [...index(it.cat0!, univ).byCode.get(it.code!)!.keys()].sort().pop();
@@ -291,7 +291,10 @@ export const replaced = (items: Item[], es: Enrollment[]) => (it: Item) =>
 export const gpaText = (g: number) => (Math.floor(g * 100 + 1e-9) / 100).toFixed(2);
 export function gpa(items: Item[], es: Enrollment[], scale: Record<string, number>): Gpa | undefined {
   const pt = (it: Item) => {
-    const g = es[it.i]?.grade?.trim().toUpperCase();
+    const e = es[it.i];
+    // 편입 전적대학 학점·학점교류 인정학점은 평점평균 산출에서 뺀다(학사에 관한 규정 제33조 ④, 제51조 ③)
+    if (e?.src === 'transfer' || e?.src === 'exchange') return undefined;
+    const g = e?.grade?.trim().toUpperCase();
     return g != null && g in scale && !it.planned && it.cr > 0 ? scale[g] : undefined;
   };
   const rep = replaced(items, es);
@@ -300,7 +303,7 @@ export function gpa(items: Item[], es: Enrollment[], scale: Record<string, numbe
     return { gpa: cr ? xs.reduce((a, it) => a + pt(it)! * it.cr, 0) / cr : 0, cr };
   };
   const graded = items.filter(it => pt(it) != null);
-  const all = graded.filter(it => !it.out || ((it.out === 'fail' || it.out === 'retake') && !rep(it)));
+  const all = graded.filter(it => (!it.out || it.out === 'fail' || it.out === 'retake') && !rep(it));
   if (!all.length) return;
   const terms: Gpa['terms'] = {};
   for (const t of new Set(graded.map(it => it.term ?? ''))) terms[t] = avg(graded.filter(it => (it.term ?? '') === t));

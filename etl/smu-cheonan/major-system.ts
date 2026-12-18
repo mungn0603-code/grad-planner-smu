@@ -77,6 +77,8 @@ rules.blocks['gearea.transfer'] = { id: 'gearea', label: '교양 필수 영역(�
 for (const lv of [4, 3]) rules.blocks[`topik.${lv}`] = { id: 'topik', label: `한국어졸업인증(TOPIK ${lv}급 이상)`, check: 'topik', min: lv,
   hint: `외국인특별전형 입학생은 한국어능력시험(TOPIK) ${lv}급 이상 성적으로 한국어졸업인증을 받아야 졸업합니다.` };
 rules.blocks['md.all'].disjoint = true;
+// 마이크로전공은 학점교류로 이수 불가(마이크로전공 안내)
+for (const r of rules.blocks['md.all'].all) r.of = { ...r.of, not: { tags: ['src.exchange'] } };
 
 // 4. 외국인특별전형 한국어졸업인증: 예·능계열 3급(예술대학·디자인대학·스포츠 학과, 사용자 결정 2026-11-08), 나머지 4급
 const art = depts.filter(id => /예술대학|디자인대학/.test(rules.programs[id].college) || /^sport/.test(id));

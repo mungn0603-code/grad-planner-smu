@@ -22,9 +22,14 @@ const EVERY = +(process.env.V3_EVERY || 1); // 디버깅용 표본: n건마다 1
 const pct = (a: number, b: number) => (b ? Math.round(a / b * 1000) / 10 : 100);
 const EPS = 1e-6;
 
-// 현재 앱 수뭉이는 개설 학기를 학년·학기 칸(3-1 → 1학기)으로 본다. 휴학으로 칸이 다른 학기에 오면 열리지 않는 학기에 과목을 넣는다(무효 계획)
-function offHalf(c: any, cat: any): string[] {
-  const eds = Object.keys(cat.editions).sort(), last = new Map((cat.editions[eds[eds.length - 1]] as any[]).map(r => [r.c, r]));
+// 현재 앱 수뭉이는 개설 학기를 학년·학기 칸(3-1 → 1학기)으로 보거나 교양 개설 학기를 모른다. 열리지 않는 학기에 과목을 넣은 계획은 무효로 본다
+function offHalf(c: any, ...cats: any[]): string[] {
+  const last = new Map<string, any>();
+  for (const cat of cats) {
+    if (!cat) continue;
+    const eds = Object.keys(cat.editions).sort();
+    for (const r of cat.editions[eds[eds.length - 1]] as any[]) last.set(r.c, r);
+  }
   return c.plan.rows.filter((r: any) => { const row = last.get(r.c); if (!row?.s || /s$/.test(r.slot)) return false;
     const t = termOfSlot(r.slot, String(c.state.year), c.state.termMap || {}), hs = new Set([row.s, ...String(row.alt || '').split(',').filter(Boolean).map((a: string) => +a.split('-')[1])]);
     return t && !hs.has(+t.split('-')[1]); }).map((r: any) => r.c);
@@ -65,7 +70,7 @@ test('V3 추천 품질(최적해 기준)', { skip: !files.length && 'oracle/expe
       // (d) 지배
       if (G.shortfall + EPS < E.shortfall) { domG++; if (ex.length < 20) ex.push(`탐욕이 더 좋음 ${c.id}: E ${E.shortfall} G ${G.shortfall}`); }
       if (G.shortfall > E.shortfall + EPS) gWorse++;
-      if (!offHalf(c, ctx.catalogs[st.id]).length) {
+      if (!offHalf(c, ctx.catalogs[st.id], ctx.catalogs.ge).length) {
         domLN++;
         const L = score(profile, enrollments, ctx, opts, c.plan.rows.map((r: any) => ({ code: r.c, term: termOfSlot(r.slot, String(c.state.year), c.state.termMap || {})! })));
         if (L.shortfall + EPS < E.shortfall) { domL++; if (ex.length < 24) ex.push(`현재 앱이 더 좋음 ${c.id}: E ${E.shortfall} L ${L.shortfall} (L 미충족 ${L.fails})`); }
