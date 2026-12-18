@@ -21,14 +21,16 @@ export interface Me {
 }
 // consent: 샘물 가져오기 동의 시각(ISO), swaps: 학점 플래너 바꾸기('학기|추천 학수번호' → 고른 학수번호), whatif: 전공제도 계획
 // overload: 초과 신청할 학기 목록(true는 예전 저장값 '다음 학기만'). retake: 재수강 추천 켜기·목표 평점·예상 평균(비우면 엔진 기본값, ADR 0045)
-export interface State { me: Me; es: Enrollment[]; season: boolean; overload: boolean | string[]; consent?: string; swaps?: Record<string, string>; whatif?: WhatIf; retake?: Retake }
+// early: 조기졸업·학석사연계 계획 켜기·제도·목표 학기
+export interface State { me: Me; es: Enrollment[]; season: boolean; overload: boolean | string[]; consent?: string; swaps?: Record<string, string>; whatif?: WhatIf; retake?: Retake; early?: Early }
 // on: 학기 계획에 재수강 과목 넣기, grade·grades: 목표 성적 일괄·과목별(예전 학수번호 → 성적), abandon: 학점포기로 고른 과목(ADR 0048), swaps: 재수강 추천 바꾸기('학기|추천 학수번호' → 고른 학수번호)
 export type Retake = { on: boolean; target?: number; expect?: number; grade?: string; grades?: Record<string, string>; abandon?: string[]; swaps?: Record<string, string> };
+export type Early = { on: boolean; kind: 'bsms' | 'general'; sem: number };
 // 전공제도 계획: 다전공·부전공 목록과 마이크로전공(고른 순서 = 1MD~3MD). 저장된 학적·기록은 바꾸지 않는다
 export type WhatIf = { ext: Prog[]; mds: string[] };
 export type Action =
   | { t: 'me'; v: Partial<Me> } | { t: 'add'; es: Enrollment[] } | { t: 'del'; i: number } | { t: 'edit'; i: number; v: Partial<Enrollment> }
-  | { t: 'opt'; v: Partial<Pick<State, 'season' | 'overload' | 'consent' | 'swaps' | 'whatif' | 'retake'>> } | { t: 'load'; s: State } | { t: 'clear' };
+  | { t: 'opt'; v: Partial<Pick<State, 'season' | 'overload' | 'consent' | 'swaps' | 'whatif' | 'retake' | 'early'>> } | { t: 'load'; s: State } | { t: 'clear' };
 export interface PageProps { s: State; dispatch: Dispatch<Action>; univ: Univ | null; ctx: Ctx | null; profile: Profile | null; a: Audit | null; toast: (m: string) => void }
 
 export const nowTerm = () => { const d = new Date(), y = d.getFullYear(), m = d.getMonth() + 1; return m >= 3 && m <= 8 ? `${y}-1` : m >= 9 ? `${y}-2` : `${y - 1}-2`; };

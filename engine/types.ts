@@ -87,6 +87,8 @@ export interface Policy {
   elearning?: { codes: string[]; minOrd?: number; maxCr: number; exemptFromOrd?: number };
   // 학사경고 수강신청 학점 제한: gpaMin 미만이면 학사경고, cut[연속 횟수-1]만큼 다음 학기 상한 차감, exemptFromOrd 이상(4학년)은 예외
   warning?: { gpaMin: number; cut: number[]; exemptFromOrd?: number };
+  // 조기졸업·학석사연계과정 기준 (학교 규칙 데이터에만 둔다)
+  early?: EarlyPolicy;
   season: { max: number; offered: Filter };
   // 재수강: keep 같은 과목 여러 기록 중 남길 것, maxGrade 재수강 최고 성적(gpa.scale 키), eligible 재수강할 수 있는 성적(gpa.scale 키)
   // alt: 대응표에 없는 대체 과목(예전 학수번호 → 지금 학수번호, 학과 공지로 정한 것. 따로 신청). 졸업요건 판정에는 쓰지 않는다(ADR 0048)
@@ -102,6 +104,26 @@ export interface Policy {
   // by[종류]: 그 종류가 받는 이수구분 태그(tag)와 추천 과목에 붙일 이수구분(cat). 종류 = 프로그램 kind, 없으면 역할
   assign?: { tag: string; by: Record<string, { tag: string; cat: string }> };
   extra?: { when: When; use: string; programs?: string[] }[]; // 주전공 세트에 덧붙이는 블록(예: 외국인특별전형 한국어졸업인증). programs: 이 학과들만
+}
+
+export interface EarlyPolicy {
+  sems: number[]; // 가능한 조기졸업 학기 목록 (예: [6, 7])
+  general: {
+    gpaMin: number; // 졸업·신청 총 평점 기준
+    majorGpaMin?: number; // 전공 평점 기준
+    majorGpaFromYear?: number; // 전공 평점 기준 적용 시작 학번
+    applySems: [number, number]; // 신청 가능 직전 이수학기 범위
+    applyCredits: number; // 신청 시점 최소 이수학점
+    applyCreditsBefore?: { year: number; credits: number }; // 구 학번 신청 시점 최소 이수학점
+    noTransfer?: boolean; // 편입학자 불가 여부
+  };
+  bsms: {
+    applySems: [number, number]; // 신청 가능 이수학기 범위
+    applyGpaMin: number; // 신청 시점 총 평점 기준
+    earlyGpaMin: number; // 조기졸업(6·7학기) 시 총 평점 기준
+    normalGpaMin: number; // 8학기 졸업 시 총 평점 기준
+    gradCredits: [number, number]; // 학부 중 선수강 대학원 학점 범위
+  };
 }
 
 export interface Result {

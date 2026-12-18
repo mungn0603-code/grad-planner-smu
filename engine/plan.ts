@@ -29,7 +29,8 @@ export async function initHighs(settings?: Parameters<typeof loadHighs>[0]) {
 export const solver = () => highs; // 재수강 추천(retake.ts)이 같은 풀이기를 쓴다
 
 // overload: 초과 신청할 정규학기 목록(ADR 0045 결정 7). true는 바로 다음 학기만(예전 저장값)
-export interface PlanOpts { tracks?: string[]; season?: boolean; overload?: boolean | Term[]; exact?: boolean; timeLimit?: number }
+// targetSem: 목표 졸업 정규학기(조기졸업·학석사연계 6·7학기). 생략하면 8학기
+export interface PlanOpts { tracks?: string[]; season?: boolean; overload?: boolean | Term[]; targetSem?: number; exact?: boolean; timeLimit?: number }
 // keys: 채우는 요건 칸 '프로그램.id'(why는 id만), cat: 들을 때의 이수구분(다전공 과목은 그 종류의 이수구분)
 export interface PlanRow { term: Term; code: string; name: string; cr: number; why: string[]; keys?: string[]; cat?: string }
 export interface Unmet { program: string; id: string; label?: string; gap: number; reachable: boolean }
@@ -47,11 +48,11 @@ export interface Plan {
 const nextReg = (t: Term) => { const [y, h] = t.split('-'); return h === '1' ? `${y}-2` : `${+y + 1}-1`; };
 const seaAfter = (t: Term) => { const [y, h] = t.split('-'); return h === '1' ? `${y}-S` : `${y}-W`; };
 const half = (t: Term) => +t.split('-')[1], isSea = (t: Term) => /-[SW]$/.test(t);
-// 정규학기 목록(학년 순서 ord 1~8). 휴학 학기는 건너뛰고 ord를 늘리지 않는다. guard는 잘못된 입력에서 무한 반복을 막는다
-export function regTerms(p: Profile): { term: Term; ord: number }[] {
+// 정규학기 목록(학년 순서 ord 1~maxSem, 기본 8). 휴학 학기는 건너뛰고 ord를 늘리지 않는다. guard는 잘못된 입력에서 무한 반복을 막는다
+export function regTerms(p: Profile, maxSem = 8): { term: Term; ord: number }[] {
   const out: { term: Term; ord: number }[] = [];
   let t = p.startTerm ?? `${p.catalogYear}-1`, ord = p.startSemester;
-  for (let guard = 0; ord <= 8 && guard < 40; guard++, t = nextReg(t)) if (!p.leaves.includes(t)) out.push({ term: t, ord: ord++ });
+  for (let guard = 0; ord <= maxSem && guard < 40; guard++, t = nextReg(t)) if (!p.leaves.includes(t)) out.push({ term: t, ord: ord++ });
   return out;
 }
 
@@ -111,12 +112,13 @@ function prepare(p: Profile, es: Enrollment[], ctx: Ctx, opts: PlanOpts) {
   const fm = (it: Item, f: Filter): boolean => match(it, { ...f, not: undefined }, ns(f)) && !(f.not && fm(it, f.not));
 
   // 현재 학기가 학기 목록에 없으면(휴학을 안 넣어 8학기가 먼저 끝남, 또는 휴학 중) 현재 학기까지 지난 학기로 본다. 지난 학기에 추천하지 않는다
-  const seq = regTerms(p);
+  const maxSem = opts.targetSem && opts.targetSem >= 1 && opts.targetSem < 8 ? opts.targetSem : 8;
+  const seq = regTerms(p, maxSem);
   const nowOrd = seq.find(x => x.term === p.now)?.ord
     ?? (p.now ? Math.max(0, ...seq.filter(x => termOrd(x.term) <= termOrd(p.now)).map(x => x.ord)) : 99);
   const fut = seq.filter(x => x.ord > nowOrd).map(x => x.term), ordOf = new Map(seq.map(x => [x.term, x.ord]));
   const termOfOrd = new Map(seq.map(x => [x.ord, x.term]));
-  const sea = opts.season ? [p.now, ...fut].filter((t): t is Term => !!t && (ordOf.get(t) ?? 9) < 8).map(seaAfter) : [];
+  const sea = opts.season ? [p.now, ...fut].filter((t): t is Term => !!t && (ordOf.get(t) ?? (maxSem + 1)) < maxSem).map(seaAfter) : [];
   const lim: Record<Term, number> = {}, baseLoad: Record<Term, number> = {};
   const nowTermGpa = p.now ? base.gpa?.terms[p.now] : undefined;
   const nowCr = p.now ? base.items.filter(it => !it.out && it.term === p.now).reduce((a, it) => a + it.cr, 0) : 0;
