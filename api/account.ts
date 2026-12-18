@@ -3,7 +3,7 @@
 // POST { op: 'token', code, verifier } | { op: 'refresh', rt }             → 세션 { at, rt, exp }
 // POST(Authorization: Bearer at) { op: 'load' } | { op: 'save', data } | { op: 'quit' }
 import { env } from '../server/smul/store.ts';
-import { PROVIDERS, authorizeUrl, token, user, load, save, quit } from '../server/account.ts';
+import { PROVIDERS, authorizeUrl, token, user, load, saveCas, quit } from '../server/account.ts';
 
 const json = (status: number, body: object) => Response.json(body, { status, headers: { 'cache-control': 'no-store' } });
 const MAX = 512_000; // 저장값 크기 상한(바이트). 과목 수백 개도 100KB 안쪽
@@ -35,7 +35,15 @@ export default {
       if (!u) return json(401, { error: '다시 로그인해 주세요.' });
       switch (b?.op) {
         case 'load': return json(200, { provider: u.provider, ...await load(e, u.id) });
-        case 'save': await save(e, u.id, b.data); return json(200, {});
+        case 'save': {
+          const expectedAt = typeof b.expectedAt === 'string' ? b.expectedAt : null;
+          const force = b.force === true || !('expectedAt' in b);
+          const res = await saveCas(e, u.id, b.data, expectedAt, force);
+          if (!res.ok) {
+            return json(409, { error: '다른 기기에서 저장된 최신 기록이 있어요.', conflict: true, data: res.data, at: res.at });
+          }
+          return json(200, { at: res.at });
+        }
         case 'quit': await quit(e, u.id); return json(200, {});
       }
       return json(400, { error: '잘못된 요청이에요.' });
