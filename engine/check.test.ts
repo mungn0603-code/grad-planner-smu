@@ -11,6 +11,12 @@ for (const u of fs.readdirSync(DATA).filter(d => fs.existsSync(path.join(DATA, d
   test(`데이터 검사: ${u}`, () => {
     const { univ, catalogs } = loadUniv(path.join(DATA, u));
     assert.deepEqual(check(univ, catalogs), []);
+    const deptPath = path.join(DATA, u, 'dept-names.json');
+    if (fs.existsSync(deptPath)) {
+      const actual = JSON.parse(fs.readFileSync(deptPath, 'utf8'));
+      const expected = Object.values(univ.programs).map(p => (p.college ? { name: p.name, college: p.college } : { name: p.name }));
+      assert.deepEqual(actual, expected, `${u}/dept-names.json이 rules.json과 다릅니다`);
+    }
   });
 }
 

@@ -17,7 +17,7 @@ import {
   createWorkersAiEmbedder,
 } from '../server/chatbot/adapters.ts';
 import { handleChatAsk } from '../server/chatbot/service.ts';
-import rulesJson from '../data/smu-cheonan/rules.json' with { type: 'json' };
+import deptNamesJson from '../data/smu-cheonan/dept-names.json' with { type: 'json' };
 
 const json = (status: number, body: object) =>
   Response.json(body, { status, headers: { 'cache-control': 'no-store' } });
@@ -26,9 +26,7 @@ const MAX_BYTES = 8_192;
 const MIN_LIMIT = 5;   // 사용자/IP당 분당 5회
 const DAY_LIMIT = 30;  // 사용자/IP당 일일 30회
 
-const PROGRAMS = Object.values(
-  (rulesJson as { programs?: Record<string, { name: string; college?: string }> }).programs ?? {},
-);
+const PROGRAMS = deptNamesJson as { name: string; college?: string }[];
 const DEPT_NAMES: string[] = PROGRAMS.map(p => p.name);
 const DEPT_TO_COLLEGE: Record<string, string> = Object.fromEntries(
   PROGRAMS.filter(p => p.college).map(p => [p.name, p.college!]),

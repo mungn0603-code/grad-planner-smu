@@ -106,13 +106,17 @@ export function toRows(recs: Row[], cur?: { term: string; xs: Row[] } | null): s
 
 export async function courses(id: string, pw: string, f: typeof fetch = fetch): Promise<{ rows: string[][]; student: ReturnType<typeof student>; cdr?: Awaited<ReturnType<typeof cdr>>; cmp?: Record<string, number>; base?: Record<string, number>; retake?: Ugd['retake']; recg?: Awaited<ReturnType<typeof recg>> }> {
   const jar = await session(f, id, pw).catch(wrap('login'));
-  const recs = await records(f, id, jar).catch(wrap('fetch'));
-  // 학생 정보·수강 중 과목은 못 가져와도 이수과목은 보낸다
-  const info = await stdInfo(f, id, jar).catch(e => { console.error('smul info', (e as Error).name, (e as Error).message); return {} as Row; });
+  // 독립적인 샘물 조회는 병렬로 실행해 전체 대기 시간을 절반 이하로 줄인다(학생 정보·수강 중 과목은 못 가져와도 이수과목은 보낸다)
+  const [recs, info] = await Promise.all([
+    records(f, id, jar).catch(wrap('fetch')),
+    stdInfo(f, id, jar).catch(e => { console.error('smul info', (e as Error).name, (e as Error).message); return {} as Row; }),
+  ]);
   const cur = await current(f, id, jar, info).catch(e => { console.error('smul current', (e as Error).name, (e as Error).message); return null; });
-  const cd = await cdr(f, id, jar).catch(e => { console.error('smul cdr', (e as Error).name, (e as Error).message); return null; });
-  const ug = await ugd(f, id, jar, info).catch(e => { console.error('smul cmp', (e as Error).name, (e as Error).message); return null; });
-  const rc = await recg(f, id, jar, info).catch(e => { console.error('smul recg', (e as Error).name, (e as Error).message); return null; });
+  const [cd, ug, rc] = await Promise.all([
+    cdr(f, id, jar).catch(e => { console.error('smul cdr', (e as Error).name, (e as Error).message); return null; }),
+    ugd(f, id, jar, info).catch(e => { console.error('smul cmp', (e as Error).name, (e as Error).message); return null; }),
+    recg(f, id, jar, info).catch(e => { console.error('smul recg', (e as Error).name, (e as Error).message); return null; }),
+  ]);
   const st = student(info);
   console.info('smul ok', `records=${recs.length}`, `noGrade=${recs.filter(x => !x.GRD_NM).length}`, `current=${cur ? cur.xs.length : 'error'}`, `cdr=${cd ? `${cd.tracks.length}/${cd.done.length}` : 'error'}`,
     `cmp=${ug ? Object.keys(ug.cmp).length : 'error'}`, `base=${ug?.base ? Object.keys(ug.base).length : 0}`, `retake=${ug?.retake.length ?? 0}`, `recg=${rc ? rc.length : 'error'}`,

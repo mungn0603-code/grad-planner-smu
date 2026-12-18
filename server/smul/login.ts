@@ -26,7 +26,9 @@ export const byStatus = (s: number): Kind => s === 429 ? 'UPSTREAM_RATE_LIMITED'
 export type Jar = Map<string, string>;
 export const header = (j: Jar) => [...j].map(([k, v]) => `${k}=${v}`).join('; ');
 
-// fetch는 리다이렉트 사이에 쿠키를 넘기지 않으므로 직접 따라간다. 도메인 구분 없이 이름으로 모으고, 307·308이 아니면 GET으로 바꾼다
+const isSmuOrigin = (u: URL) => u.protocol === 'https:' && /(^|\.)smu\.ac\.kr$/i.test(u.hostname);
+
+// fetch는 리다이렉트 사이에 쿠키를 넘기지 않으므로 직접 따라간다. 상명대 HTTPS 도메인(*.smu.ac.kr) 밖으로는 리다이렉트하지 않는다
 async function go(f: typeof fetch, url: string, init: { method: string; headers?: Record<string, string>; body?: string }, send: Jar) {
   const got: Jar = new Map();
   for (let hop = 0; hop < 20; hop++) {
@@ -36,7 +38,9 @@ async function go(f: typeof fetch, url: string, init: { method: string; headers?
     const loc = r.status >= 300 && r.status < 400 ? r.headers.get('location') : null;
     if (!loc) return { r, url, got };
     await r.body?.cancel();
-    url = new URL(loc, url).href;
+    const next = new URL(loc, url);
+    if (!isSmuOrigin(next)) throw up('UNKNOWN_UPSTREAM_ERROR', MSG.login);
+    url = next.href;
     if (r.status !== 307 && r.status !== 308) init = { method: 'GET' };
   }
   throw new Error('too many redirects');
