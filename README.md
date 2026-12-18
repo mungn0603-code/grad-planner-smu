@@ -42,7 +42,7 @@
 
 학점플래너는 이 계산을 대신해 **졸업까지 남은 것을 놓치지 않게** 하는 것을 첫 번째 목표로 합니다.
 
-지금은 운영 주소에서 실제로 쓰이고 있습니다. 2026-12-07까지 실사용자 350명 이상이 방문했고, 실제 학생 계정으로 샘물 가져오기를 확인했습니다. 최신 릴리스는 `v1.11.0`이며, 이후 `main`에 재수강 관리·학점 추천 재수강 통합(과목 바꾸기·예상 총 평점)·모바일 도넛 수정과 학사 챗봇이 반영됐습니다.
+2026-11 첫 배포 뒤 실사용자 350명 이상이 방문했고(2026-12-07 기준), 실제 학생 계정으로 샘물 가져오기를 확인했습니다. 최신 릴리스는 `v1.11.0`이며, 그 뒤 진행 중인 작업은 [최근 작업 정리](docs/handoff/2026-12-18-recent-updates.md)에 있습니다.
 
 ## 체험하기
 
@@ -65,12 +65,14 @@
 
 | | |
 |---|---|
-| **학점 계산기** | 샘물 기록으로 교양·전공·균형교양·학과 내규까지 영역별 충족 여부를 판정합니다. 부족한 영역은 몇 학점이 모자란지 바로 보입니다 |
-| **학점 플래너** | 남은 학기마다 들을 과목을 추천합니다. 계절학기·학기별 초과 신청·학점 이월제·SM-CDR 트랙·전공제도를 바꾸면 바로 다시 계산합니다 |
-| **재수강 추천·관리** | 졸업 계획은 그대로 두고 남은 자리에 재수강할 과목을 골라 줍니다. 학점 추천에서 바로 켜고 목표 성적·평점 설정, 과목 바꾸기, 예상 총 평점을 확인하며, 재수강 관리에서 과목별·묶음 비교와 학점포기까지 볼 수 있습니다 |
-| **전공제도 계획** | 심화전공·제2·3전공·부전공·연계·융합·자기설계융합·마이크로전공을 미리 넣어 보고 비교합니다 |
+| **학점 계산기** | 샘물 기록으로 교양, 전공, 학과 내규까지 영역별 충족 여부를 판정합니다. 수강 중인 과목으로만 채운 요건과 아직 입력하지 않은 항목은 `충족`과 따로 보여 주고, 샘물 취득학점과 다르면 `샘물과 다른 학점 N개`로 표시합니다 |
+| **학점 플래너** | 남은 학기마다 들을 과목을 추천합니다. 계절학기, 학점 이월, 전공제도를 바꾸면 바로 다시 계산하고, e-러닝 제한이나 학사경고 같은 수강신청 규정도 지킵니다 |
+| **조기졸업 · 학석사연계** | 일반 조기졸업(평점 4.0)과 학·석사연계과정(일찍 졸업하면 3.5, 8학기 졸업이면 3.0) 자격을 항목별로 따져 보고, 남은 학점에서 평균 몇 점이 필요한지 알려 줍니다. 목표를 6·7학기로 바꾸면 플래너 계획도 그에 맞춰 다시 짭니다 |
+| **재수강 추천 · 관리** | 졸업 계획은 그대로 두고 남은 자리에 재수강할 과목을 골라 줍니다. 목표 평점을 넣으면 가장 적은 학점으로 닿는 조합을, 비워 두면 효과가 큰 세 과목을 추천합니다. 학점포기 결과도 미리 계산해 봅니다 |
+| **전공제도 계획** | 심화전공·제2·3전공·부전공·연계·융합·자기설계융합·마이크로전공을 가상 미리보기로 넣어 보고 비교합니다 |
+| **학사 챗봇** | 학교 학사 규정·공지 원문을 근거로 질문에 답합니다. 동의를 켜면 내 졸업현황과 과목별 성적까지 함께 확인하고, 학적이 바뀌면 이전 답변에 변경 전 기준임을 표시합니다 |
 | **이수 현황** | 지금까지 들은 과목과 학기별 평점 추이(스파크라인)를 한눈에 봅니다 |
-| **어디서나 이어서** | 구글·카카오로 로그인하면 다른 기기에서도 이어서 봅니다(선택) |
+| **어디서나 이어서** | 구글·카카오로 로그인하면 다른 기기에서도 이어서 봅니다(선택). 두 기기의 저장이 겹치면 어느 기록을 남길지 묻습니다 |
 
 편입생·유학생·휴학생·학번별 기준처럼 학생마다 다른 조건을 그대로 반영합니다.
 
@@ -90,12 +92,13 @@ flowchart LR
   F -- "로그인 대행" --> P[("샘물")]
   F -- "이수 기록" --> S
   S --> E["판정 엔진 + 정수계획 추천<br>기기 안에서 계산"]
-  S -. "로그인했을 때만" .-> A["/api/account<br>Supabase 서울"]
+  S -. "로그인했을 때만 (충돌 방지)" .-> A["/api/account<br>Supabase 서울"]
+  S -. "질문할 때 (동의 시 익명 요약만)" .-> C["/api/chat<br>규정 검색 + AI"]
 ```
 
-- **성적은 기기 안에서 계산합니다.** 판정과 추천은 브라우저(Web Worker) 안에서 돌고, 성적을 서버로 보내 계산하지 않습니다([ADR 0009](docs/decisions/0009-data-minimization.md)).
+- **성적은 기기 안에서 계산합니다.** 판정·추천·조기졸업 진단·과목별 성적 챗봇 답변은 브라우저(Web Worker) 안에서 돌고, 원본 과목 목록을 서버로 보내 계산하지 않습니다([ADR 0009](docs/decisions/0009-data-minimization.md), [ADR 0049](docs/decisions/0049-chatbot-personal-route.md)).
 - **추천은 정수계획(HiGHS)으로 풉니다.** 요건을 모두 채우는 계획을 최적으로 찾고, 시간이 넘으면 탐욕 방식으로 대신합니다([ADR 0003](docs/decisions/0003-ilp-recommendation.md)).
-- **엔진은 하나, 학교는 데이터로.** 학교마다 코드를 따로 만들지 않고 요건을 데이터로 적습니다([ADR 0001](docs/decisions/0001-one-engine-many-data.md)).
+- **엔진은 하나, 학교는 데이터로.** 학교마다 코드를 따로 만들지 않고, 졸업요건부터 재수강과 조기졸업 기준까지 모두 데이터로 적습니다([ADR 0001](docs/decisions/0001-one-engine-many-data.md)).
 - **앱은 같은 웹을 감쌉니다.** 홈 화면 설치(PWA)와 Capacitor Android 앱이 같은 운영 주소를 엽니다([ADR 0030](docs/decisions/0030-pwa-app-wrap.md)).
 
 ### 대표 설계 결정 → 핵심 코드
@@ -104,26 +107,29 @@ flowchart LR
 
 | 파일 | 하는 일 | 핵심 이유 | 결정 |
 |---|---|---|---|
-| [`engine/audit.ts`](engine/audit.ts) | 졸업요건 평가기 | 학교 규칙은 데이터에만 두고 판정 기준은 이 한 곳에 둡니다. 추천·재수강도 결과를 여기서 다시 판정합니다. 데이터가 없으면 단정하지 않고 '확인 필요'로 둡니다 | [0001](docs/decisions/0001-one-engine-many-data.md) · [0002](docs/decisions/0002-requirement-ir.md) · [0024](docs/decisions/0024-major-system.md) |
-| [`engine/plan.ts`](engine/plan.ts) | 남은 학기 추천 | 탐욕 규칙을 덧대면 회귀가 늘어서, 정수계획(HiGHS)으로 요건 → 학기 최소학점 → 추천 학점 → 취향 순으로 최적화합니다. 풀이기가 없을 때만 탐욕으로 대신합니다 | [0003](docs/decisions/0003-ilp-recommendation.md) |
-| [`engine/retake.ts`](engine/retake.ts) | 재수강 추천·관리 | 졸업 계획(1단계)을 바꾸지 않고 남은 자리에만 재수강을 넣는 2단계 정수계획입니다. 과목별 목표 성적·묶음 비교·학점포기와 취향별 바꾸기 후보(`alts`)까지 계산합니다 | [0045](docs/decisions/0045-retake-recommendation.md) · [0048](docs/decisions/0048-retake-manage.md) |
-| [`server/smul/breaker.ts`](server/smul/breaker.ts) | 샘물 장애 차단기 | 학교 시스템 장애만 세어 닫힘 → 줄임 → 열림 → 반쯤 열림 4단계로 요청을 줄입니다. 비밀번호 오류는 세지 않아 한 학생 때문에 모두가 막히지 않고, 시험 요청에는 학생 비밀번호를 쓰지 않습니다 | [0013](docs/decisions/0013-smul-failure-handling.md) |
+| [`engine/audit.ts`](engine/audit.ts) | 졸업요건 평가기 | 학교가 바뀌어도 판정 코드는 그대로 두려고, 규칙은 데이터에 두고 판정은 이 한 곳에서만 합니다. 데이터가 없으면 단정하지 않고 '확인 필요'로 둡니다 | [0001](docs/decisions/0001-one-engine-many-data.md) · [0002](docs/decisions/0002-requirement-ir.md) · [0024](docs/decisions/0024-major-system.md) |
+| [`engine/plan.ts`](engine/plan.ts) | 남은 학기 추천 | 요건을 모두 채우는 계획이 있는지 증명까지 해야 해서, 덧댄 규칙 대신 정수계획(HiGHS)으로 풉니다 | [0003](docs/decisions/0003-ilp-recommendation.md) · [0051](docs/decisions/0051-planner-rules-and-security.md) |
+| [`engine/retake.ts`](engine/retake.ts) | 재수강 추천·관리 | 재수강 때문에 졸업 계획이 흔들리면 안 되므로, 졸업 계획을 먼저 풀고 남은 자리에만 재수강을 넣습니다 | [0045](docs/decisions/0045-retake-recommendation.md) · [0048](docs/decisions/0048-retake-manage.md) · [0052](docs/decisions/0052-early-graduation-and-ux-polish.md) |
+| [`engine/early.ts`](engine/early.ts) | 조기졸업·학석사연계 진단 | 학교마다 다른 평점·학기 기준을 코드에 넣지 않으려고 모두 데이터(`policy.early`)에서 읽습니다 | [0052](docs/decisions/0052-early-graduation-and-ux-polish.md) |
+| [`src/chat-local.ts`](src/chat-local.ts) · [`server/chatbot/`](server/chatbot/) | 학사 챗봇 | 개인정보를 서버로 더 보내지 않으려고, 과목 성적 질문은 브라우저가 기기 안의 기록으로 답합니다 | [0046](docs/decisions/0046-chatbot-architecture.md) · [0049](docs/decisions/0049-chatbot-personal-route.md) |
+| [`server/smul/breaker.ts`](server/smul/breaker.ts) | 샘물 장애 차단기 | 학교 시스템이 아플 때 더 두드리지 않으려고, 비밀번호 오류는 빼고 시스템 장애만 세어 요청을 줄입니다 | [0013](docs/decisions/0013-smul-failure-handling.md) |
+| [`api/account.ts`](api/account.ts) | 계정 저장 | 다른 기기에서 바꾼 기록을 모르고 덮어쓰지 않도록, 마지막으로 읽은 시각이 맞을 때만 저장합니다 | [0053](docs/decisions/0053-account-save-cas.md) |
 
 ### 얼마나 맞는지 어떻게 확인했나
 
-모든 수치는 측정 대상·표본·시점과 함께 적습니다. 화면·계산 검증 표 7행과 범위 밖 시나리오는 [검증 기준·학사 용어 지도](docs/VERIFICATION.md)에 있습니다.
+수치마다 무엇을, 몇 건으로, 언제 쟀는지 함께 적었습니다. 시나리오별 확인 방법과 아직 다루지 않는 경우는 [검증 기준](docs/VERIFICATION.md)에 있습니다.
 
-| 확인 | 결과 | 측정 조건 (기간 · 표본 · 버전) |
+| 확인 | 결과 | 측정 조건 |
 |---|---|---|
-| 첫 앱과 판정 비교 | 설명 안 된 불일치 0 ([ADR 0004](docs/decisions/0004-oracle-verification.md)) | 천안 40개 학과 · 가짜 학생 3,700개 사례 · `npm test` CI 매 PR 재검증 |
-| 추천 품질 | 하드 제약 위반 0, 최적 증명 3,700/3,700 ([ADR 0003](docs/decisions/0003-ilp-recommendation.md)) | 위 3,700개 사례 · HiGHS 정수계획 풀이기 |
-| 추천 속도 | p50 28ms · p95 94ms | 첫 저장소 벤치마크 측정(2026-10, 동일 3,700개 사례) |
-| 학사 챗봇 응답 속도 | 평균 1.04초 ([성능 보고서](docs/reports/chatbot-latency-context-optimization.md)) | 2026-12-11 실측 · 대표 학사 질문 5종 · `gemini-3.5-flash-lite` |
-| 실제 운영 사용 | 실사용자 350명 이상 방문 | 2026-11-08 ~ 2026-12-07 Vercel 운영 집계 (`v1.0.0`~`v1.11.0`) |
-| 화면·상태 경계 | 4상태·부분 합계·가상 분리·챗봇 학적 변경 감지 ([ADR 0049](docs/decisions/0049-honest-status-and-verification.md)) | 2026-12-17 · 검증 표 7행 · 단위 테스트 `src/status.test.ts` |
-| 샘물 기록과 대조 | 이수 기록은 샘물 값을 정답으로 봅니다 ([ADR 0016](docs/decisions/0016-smul-source-of-truth.md)) | 운영 샘물 가져오기 실계정 확인 · 차이 발생 시 `샘물과 다른 학점` 표시 |
+| 첫 앱과 판정 비교 | 설명 안 된 불일치 0 ([ADR 0004](docs/decisions/0004-oracle-verification.md)) | 천안 40개 학과, 합성 학생 3,700명, PR마다 CI에서 다시 확인 |
+| 추천 품질 | 제약 위반 0, 최적 증명 3,700/3,700 ([ADR 0003](docs/decisions/0003-ilp-recommendation.md)) | 위와 같은 3,700개 사례 |
+| 추천 속도 | p50 28ms, p95 94ms | 2026-10, v1.0 시점 측정. 이후 재수강 계산 방식이 바뀌어 다시 잴 예정 |
+| 챗봇 응답 속도 | 평균 1.04초 ([성능 보고서](docs/reports/chatbot-latency-context-optimization.md)) | 2026-12-11, 대표 질문 5종, `gemini-3.5-flash-lite` |
+| 챗봇 내 현황 질문 | 평가 세트 68/69 ([ADR 0049](docs/decisions/0049-chatbot-personal-route.md)) | 2026-12-12, 69문항 9분류, 모델 호출 없이(`--dry`) |
+| 실제 사용 | 실사용자 350명 이상 방문 | 2026-11-08 ~ 12-07 Vercel 집계 |
+| 엔진·서버 테스트 | 전부 통과 | 2026-12-18, `npm test` (엔진 `v1`·`v3`~`v16`, 계정·샘물·챗봇·화면 상태) |
 
-모든 PR에서 타입 검사·빌드·엔진 테스트·오라클 해시 검사를 돌리고, 앱 파일이 바뀌면 Android·iOS 빌드도 돌립니다.
+이수 기록은 샘물 값을 정답으로 보고, 계산 결과가 샘물과 다르면 화면에 그 차이를 표시합니다([ADR 0016](docs/decisions/0016-smul-source-of-truth.md)). 모든 PR에서 타입 검사, 빌드, 엔진 테스트, 오라클 검사를 돌리고, 앱 파일이 바뀌면 Android·iOS 빌드도 돌립니다.
 
 ## 기술 스택
 
@@ -193,10 +199,11 @@ GitHub Actions 비밀값 `ANDROID_KEYSTORE`·`ANDROID_KEYSTORE_PASSWORD`는 Andr
 | 문서 | 내용 |
 |---|---|
 | [작업명세서](docs/SPEC.md) | 무엇을, 왜, 어떤 순서로 만드는지. 전공제도 명세, 기능 범위, 개발 규칙, 이식 계획, 테스트 기준 |
-| [검증 기준·학사 용어 지도](docs/VERIFICATION.md) | 화면·계산 검증 표 7행, 범위 밖 시나리오 명시, 상명대 학사 용어·규칙 지도, 검산 10항목 대조표 |
-| [설계 결정 기록](docs/decisions/README.md) | 결정마다 근거와 검토한 대안 (ADR) |
+| [검증 기준](docs/VERIFICATION.md) | 학사 용어와 규칙, 시나리오별 확인 방법(자동·수동), 다루지 않는 경우, 검산 대조표 |
+| [설계 결정 기록](docs/decisions/README.md) | 결정마다 근거와 검토한 대안 (ADR). 처음이라면 맨 위 다섯 개부터 |
 | [구현 기록](docs/ARCHITECTURE.md) | 첫 버전의 설계·검증 기록 |
-| [핸드오프](docs/handoff/2026-12-08-chatbot-ops.md) | 최근 상태(학사 챗봇 운영 가동·키 위치)와 다음 작업의 시작점 |
+| [최근 작업 정리](docs/handoff/2026-12-18-recent-updates.md) | 12월 중순 작업의 문제와 해결, 운영 반영 전에 할 일 |
+| [챗봇 운영 핸드오프](docs/handoff/2026-12-08-chatbot-ops.md) | 학사 챗봇 운영 가동 현황·DB 적재·환경 변수 키 위치 |
 | [챗봇 성능 개선 보고서](docs/reports/chatbot-latency-context-optimization.md) | Gemini 3.5 추론 강도·문맥 실측 비교, 응답 속도(1.04초)·모바일 화면 최적화 기록 |
 
 <details>
@@ -233,6 +240,8 @@ Claude Code로 개발했습니다. Claude Code는 개발 도구로, 브랜치·�
 | 추천을 탐욕 보정 대신 정수계획 문제로 다시 분류 | 3,700개 사례에서 하드 제약 위반 0, 최적 증명 3,700/3,700 ([ADR 0003](docs/decisions/0003-ilp-recommendation.md)) |
 | 첫 앱을 오라클로 두고 새 엔진과의 차이를 자동 측정 | 40개 학과 3,700개 사례에서 설명 안 된 불일치 0 ([ADR 0004](docs/decisions/0004-oracle-verification.md)) |
 | 남용 방어를 표준(OWASP·NIST)과 공개 구현에 견줘 설계 | 시스템 장애만 세는 단계적 차단기, IP·학번 제한 ([ADR 0013](docs/decisions/0013-smul-failure-handling.md)) |
+| 두 기기 저장 충돌을 '마지막 저장이 이김', '서버에서 읽고 비교'와 견줘 설계 | PC의 옛 화면이 휴대폰에서 고친 계획을 덮던 문제를, DB 함수 하나에서 시각을 비교하는 방식으로 막음 ([ADR 0053](docs/decisions/0053-account-save-cas.md)) |
+| 챗봇 과목 성적 질문을 과목 목록을 서버로 보내지 않고 해결 | 질문 경로를 나눠 브라우저가 기기 안의 기록으로 답함. 평가 세트 68/69 ([ADR 0049](docs/decisions/0049-chatbot-personal-route.md)) |
 
 **AI가 틀려 사람이 고친 사례**
 
