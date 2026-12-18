@@ -2,10 +2,21 @@
 
 학점플래너에서 내린 주요 결정을 하나씩 적는다. 각 문서는 **왜 그렇게 했는지(근거)**, **무엇과 비교했는지(대안·벤치마킹)**, **그래서 무엇이 남았는지(결과·한계)** 를 담는다.
 형식은 Michael Nygard의 ADR(Architecture Decision Record) 구조(맥락 → 결정 → 결과)를 따르고, 근거와 벤치마킹 칸을 더했다([원문](https://www.cognitect.com/blog/2011/11/15/documenting-architecture-decisions)).
-자세한 구현·측정 기록은 [`docs/ARCHITECTURE.md`](../ARCHITECTURE.md)에 있고, 여기서는 결정과 그 이유만 모은다.
+첫 버전의 구현·측정 기록은 [`docs/ARCHITECTURE.md`](../ARCHITECTURE.md)에 있고, 여기서는 결정과 그 이유만 모은다.
+
+## 처음이라면 이 다섯 개만
+
+| 번호 | 한 줄 요약 |
+|---|---|
+| [0001](0001-one-engine-many-data.md) | 학교마다 코드를 만들지 않고, 엔진 하나에 학교 규칙을 데이터로 넣는다 |
+| [0003](0003-ilp-recommendation.md) | 남은 학기 추천을 덧댄 규칙 대신 정수계획으로 풀어 최적임을 증명한다 |
+| [0004](0004-oracle-verification.md) | 첫 앱의 판정을 정답으로 두고 새 엔진과의 차이를 3,700개 사례로 잰다 |
+| [0009](0009-data-minimization.md) | 샘물 비밀번호는 저장하지 않고, 필요한 열만 받고, 로그에 개인정보를 남기지 않는다 |
+| [0053](0053-account-save-cas.md) | 두 기기에서 저장이 겹치면 덮어쓰지 않고 학생에게 묻는다 |
 
 ## 목차
 
+- [처음이라면 이 다섯 개만](#처음이라면-이-다섯-개만)
 - [주제별 지도](#주제별-지도)
 - [근거 표시](#근거-표시)
 - [목록 (번호순)](#목록)
@@ -18,16 +29,12 @@
 | 주제 | 결정 | 관련 코드 |
 |---|---|---|
 | ① 엔진·데이터 일반화 | **[0001](0001-one-engine-many-data.md)** 엔진 하나 + 데이터 · **[0002](0002-requirement-ir.md)** 요건 IR · [0004](0004-oracle-verification.md) 오라클 검증 · [0005](0005-data-versioning.md) 연도별 판 · [0016](0016-smul-source-of-truth.md) 샘물이 정답 · [0017](0017-what-if-mode-category.md) 가정해 보기 · **[0024](0024-major-system.md)** 전공제도 · [0007](0007-scope-smu-cheonan.md)·[0023](0023-scope-cheonan-only.md) 범위 | `engine/audit.ts`, `engine/types.ts`, `data/smu-cheonan/` |
-| ② 추천·재수강 알고리즘 | **[0003](0003-ilp-recommendation.md)** 정수계획 추천 · [0014](0014-gpa-auto.md) 평점 자동 계산 · [0028](0028-planner-instant-apply.md) 플래너 바로 반영 · **[0045](0045-retake-recommendation.md)** 2단계 재수강 추천 · **[0048](0048-retake-manage.md)** 재수강 관리 | `engine/plan.ts`, `engine/retake.ts`, `src/retake.tsx` |
-| ③ 샘물 연동·보안 | [0008](0008-smul-import.md) 서버 중계 로그인 · **[0009](0009-data-minimization.md)** 데이터 최소화 · [0010](0010-abuse-limits.md) 시도 횟수 제한 · **[0013](0013-smul-failure-handling.md)** 장애 차단기 · [0025](0025-smul-split-and-profile.md) 함수 나누기 · [0033](0033-security-check-2026-11.md) 보안 점검 · [0012](0012-everytime-hold.md) 에브리타임 보류 | `server/smul/`, `api/smul.ts` |
-| ④ 회원제·배포·앱 | [0006](0006-web-stack-and-hosting.md) 웹 스택·호스팅 · **[0021](0021-stack-review.md)** 스택 재검토 · [0011](0011-accounts-supabase.md)·**[0029](0029-social-login.md)** 회원제 · [0027](0027-release-same-project.md) 첫 배포 · **[0030](0030-pwa-app-wrap.md)** PWA·앱 포장 | `api/account.ts`, `supabase/`, `android/` |
-<<<<<<< HEAD
-| ⑤ 화면·문서·프로세스 | **[0018](0018-user-facing-copy.md)** 화면 문구 · [0015](0015-dashboard-layout.md)·[0026](0026-screens-major-plan.md)·[0034](0034-survey-feedback-fixes.md)·[0043](0043-requirement-sort.md)·**[0049](0049-honest-status-and-verification.md)** 정직한 상태·검증 · **[0038](0038-ui-redesign-tailwind.md)**~[0042](0042-campus-photo-brand-panel.md) 리디자인 · [0044](0044-unslop-polish.md) unslop(보류) · [0019](0019-stageshow-ui-elements.md) · [0031](0031-readme-structure.md)·[0032](0032-unofficial-branding.md) README·브랜딩 · **[0020](0020-submission-repo-and-workflow.md)**·[0022](0022-branch-records.md) 저장소·브랜치 규칙 | `src/`, `docs/VERIFICATION.md` |
-| ⑥ 학사 챗봇 | [0035](0035-chatbot-plan.md) 계획 · [0036](0036-chatbot-db-and-admin.md) DB·관리 · [0037](0037-chatbot-pipeline.md) 파이프라인 · **[0046](0046-chatbot-architecture.md)** 통합 구조·온톨로지 · **[0047](0047-chatbot-roles-and-audit.md)** 권한·감사 · [0049](0049-honest-status-and-verification.md) 학적 변경 감지 | `src/chat.tsx`, `server/chatbot/` |
-=======
-| ⑤ 화면·문서·프로세스 | **[0018](0018-user-facing-copy.md)** 화면 문구 · [0015](0015-dashboard-layout.md)·[0026](0026-screens-major-plan.md)·[0034](0034-survey-feedback-fixes.md)·[0043](0043-requirement-sort.md) 화면 구성 · **[0038](0038-ui-redesign-tailwind.md)**~[0042](0042-campus-photo-brand-panel.md) 리디자인 · [0044](0044-unslop-polish.md) unslop(보류) · [0019](0019-stageshow-ui-elements.md) · [0031](0031-readme-structure.md)·[0032](0032-unofficial-branding.md) README·브랜딩 · **[0020](0020-submission-repo-and-workflow.md)**·[0022](0022-branch-records.md) 저장소·브랜치 규칙 | `src/` |
-| ⑥ 학사 챗봇(계획) | [0035](0035-chatbot-plan.md) 계획 · [0036](0036-chatbot-db-and-admin.md) DB·관리 · [0037](0037-chatbot-pipeline.md) 파이프라인 · **[0046](0046-chatbot-architecture.md)** 통합 구조·온톨로지 · **[0047](0047-chatbot-roles-and-audit.md)** 권한·감사 · **[0049](0049-chatbot-personal-route.md)** 내 현황 질문·평가 세트 | 아직 없음 |
->>>>>>> origin/main
+| ② 추천·재수강·조기졸업 | **[0003](0003-ilp-recommendation.md)** 정수계획 추천 · [0014](0014-gpa-auto.md) 평점 자동 계산 · [0028](0028-planner-instant-apply.md) 플래너 바로 반영 · **[0045](0045-retake-recommendation.md)** 2단계 재수강 추천 · [0048](0048-retake-manage.md) 재수강 관리 · [0051](0051-planner-rules-and-security.md) 추천·규정 정합성 · **[0052](0052-early-graduation-and-ux-polish.md)** 조기졸업·학석사연계 | `engine/plan.ts`, `engine/retake.ts`, `engine/early.ts`, `src/early.tsx` |
+| ③ 샘물 연동·보안 | [0008](0008-smul-import.md) 서버 중계 로그인 · **[0009](0009-data-minimization.md)** 데이터 최소화 · [0010](0010-abuse-limits.md) 시도 횟수 제한 · **[0013](0013-smul-failure-handling.md)** 장애 차단기 · [0025](0025-smul-split-and-profile.md) 함수 나누기 · [0033](0033-security-check-2026-11.md) 보안 점검 · [0051](0051-planner-rules-and-security.md) 도메인 제한·병렬 조회 · [0012](0012-everytime-hold.md) 에브리타임 보류 | `server/smul/`, `api/smul.ts` |
+| ④ 회원제·배포·앱 | [0006](0006-web-stack-and-hosting.md) 웹 스택·호스팅 · **[0021](0021-stack-review.md)** 스택 재검토 · [0011](0011-accounts-supabase.md)·**[0029](0029-social-login.md)** 회원제 · **[0053](0053-account-save-cas.md)** 다중 기기 저장 충돌 방지(CAS) · [0027](0027-release-same-project.md) 첫 배포 · **[0030](0030-pwa-app-wrap.md)** PWA·앱 포장 | `api/account.ts`, `supabase/`, `android/` |
+| ⑤ 화면 | **[0018](0018-user-facing-copy.md)** 화면 문구 · **[0050](0050-honest-status-and-verification.md)** 상태 4단계·검증 기준 · [0015](0015-dashboard-layout.md)·[0026](0026-screens-major-plan.md)·[0034](0034-survey-feedback-fixes.md)·[0043](0043-requirement-sort.md) 화면 구성 · [0038](0038-ui-redesign-tailwind.md)~[0042](0042-campus-photo-brand-panel.md) 리디자인 · [0019](0019-stageshow-ui-elements.md) 움직임 요소 · [0044](0044-unslop-polish.md) 다듬기(보류) | `src/`, `docs/VERIFICATION.md` |
+| ⑥ 저장소·문서 규칙 | **[0020](0020-submission-repo-and-workflow.md)** 제출 저장소·PR 규칙 · [0022](0022-branch-records.md) 브랜치 기록 · [0031](0031-readme-structure.md) README 구성 · [0032](0032-unofficial-branding.md) 비공식 안내 | `docs/`, `.github/` |
+| ⑦ 학사 챗봇 | [0035](0035-chatbot-plan.md) 계획 · [0036](0036-chatbot-db-and-admin.md) DB·관리 · [0037](0037-chatbot-pipeline.md) 파이프라인 · **[0046](0046-chatbot-architecture.md)** 통합 구조·온톨로지 · **[0047](0047-chatbot-roles-and-audit.md)** 권한·감사 · **[0049](0049-chatbot-personal-route.md)** 내 현황 질문·평가 세트 · [0050](0050-honest-status-and-verification.md) 학적 변경 감지 · [0051](0051-planner-rules-and-security.md) 권한 선검사·번들 경량화 | `src/chat.tsx`, `src/chat-local.ts`, `server/chatbot/` |
 
 ## 근거 표시
 
@@ -90,9 +97,12 @@
 | [0045](0045-retake-recommendation.md) | 재수강 추천: 졸업 계획(1단계) 뒤 남은 자리로 푸는 2단계 정수계획, 재수강 규정(B+ 이하·최고 A)은 데이터로, 평점 표시는 절사 | 채택(결정 4·6은 → 0048) |
 | [0046](0046-chatbot-architecture.md) | 학사 챗봇 통합 구조: Vercel BFF+Workers AI REST, 단일 DB 검색(BM25+pgvector+온톨로지 그래프 2표), 서버 경유 RLS·즉시 공개, 2중 환각 차단, 규정만 질문하기 | 채택 |
 | [0047](0047-chatbot-roles-and-audit.md) | 학사 챗봇 권한: 관리자·담당자(파트)·운영자(만료일), 단일 판정 함수 `chatbot_can`, 운영자 공개는 담당자 확인, 트리거 감사 기록 | 채택 |
-| [0048](0048-retake-manage.md) | 재수강 관리: 목표 성적 직접 고르기(숫자 하나), 바로 재수강·대체 과목 묶음 비교, 학점포기(평점·학점만), 오류 창 통일 | 채택 |
+| [0048](0048-retake-manage.md) | 재수강 관리: 목표 성적 직접 고르기(숫자 하나), 바로 재수강·대체 과목 묶음 비교, 학점포기(평점·학점만), 오류 창 통일 | 채택(묶음 비교는 → 0052) |
 | [0049](0049-chatbot-personal-route.md) | 학사 챗봇 내 현황 질문: 과목 질문은 브라우저 답변(나중 3안 교체), 개인 질문은 규정 선차단 건너뛰기, 요약 트리 펼치기, 종단 평가 세트 | 채택 |
-| [0049b](0049-honest-status-and-verification.md) | 정직한 상태 표시(4상태·부분 합계·가상 미리보기 배너·추천 요건 태그·챗봇 학적 변경 감지)와 검증 매트릭스 7행 | 채택 |
+| [0050](0050-honest-status-and-verification.md) | 상태 표시 4단계(수강 중과 미입력을 충족과 분리), 가상 미리보기 배너, 챗봇 학적 변경 감지, 검증 기준 문서 | 채택 |
+| [0051](0051-planner-rules-and-security.md) | PR #193 점검: 추천·재수강 계산 기준 통일, 학교 규정 보강(재수강 F, e-러닝, 학사경고 등), 샘물·챗봇 보안과 속도 | 채택 |
+| [0052](0052-early-graduation-and-ux-polish.md) | 조기졸업·학석사연계 진단과 목표 학기 계획, 재수강 추천 최대 3과목, 평점 표시 버림 통일 | 채택 |
+| [0053](0053-account-save-cas.md) | 여러 기기 저장 충돌은 DB 함수 하나에서 시각을 비교해 막고, 충돌하면 학생이 고른다 | 채택 |
 
 > 0001~0019는 첫 버전 저장소(`grad-planner`, 비공개)에서 내린 결정을 그대로 옮긴 것이다. 본문 속 파일 경로는 이식하며 바뀔 수 있다.
 

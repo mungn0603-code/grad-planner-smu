@@ -1,6 +1,6 @@
 # 0048. 재수강 관리: 목표 성적 직접 고르기, 묶음 비교, 학점포기, 오류 창 통일
 
-- 상태: 채택 (2026-12-07, 사용자 결정). 0045 결정 4·6을 바꾼다
+- 상태: 채택 (2026-12-07, 사용자 결정). 0045 결정 4·6을 바꾼다. 결정 2의 '모두 최고 성적이면 최대' 문구와 결정 3(묶음 비교 표)은 [0052](0052-early-graduation-and-ux-polish.md)에서 제거했다
 - 관련: [0045](0045-retake-recommendation.md), [0018](0018-user-facing-copy.md), [0001](0001-one-engine-many-data.md), [재수강·평점 학칙 확인 보고서](../reports/retake-gpa-rules.md), `engine/retake.ts`, `src/retake.tsx`, `engine/v15.retake-manage.test.ts`
 
 ## 맥락
