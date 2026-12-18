@@ -33,7 +33,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y tesseract-ocr tesseract-ocr-kor poppler-utils
-          pip install pypdf pdf2image pytesseract psycopg[binary] numpy
+          pip install -r etl/requirements-chatbot.txt
 
       - name: Run single-document OCR or publish
         env:

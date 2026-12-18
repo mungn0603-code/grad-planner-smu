@@ -9,7 +9,8 @@
  * - 무료 LLM 한도 고갈 방어를 위해 기존 smul_try 저장소로 IP별 분당 5회 / 일 30회 쿼터를 건다.
  * - 학번·이름·졸업현황은 로그와 DB에 절대 기록하지 않는다(ADR 0009·0035).
  */
-import { env, hmac, inc } from '../server/smul/store.ts';
+import { timingSafeEqual } from 'node:crypto';
+import { env, hmac, inc, sameOrigin, type Env } from '../server/smul/store.ts';
 import { user as authUser } from '../server/account.ts';
 import {
   createLlmClient,
@@ -32,9 +33,18 @@ const DEPT_TO_COLLEGE: Record<string, string> = Object.fromEntries(
   PROGRAMS.filter(p => p.college).map(p => [p.name, p.college!]),
 );
 
-function clientIp(req: Request): string {
+function clientIp(req: Request, e: Env): string {
+  // Vercel이 덮어쓴 값만 믿는다(server/smul/limit.ts와 동일). 로컬·비-Vercel 환경에서는 스푸핑 가능한 헤더를 무시한다
+  if (!e.VERCEL) return 'local';
   const fwd = req.headers.get('x-forwarded-for') ?? req.headers.get('x-real-ip') ?? '';
   return fwd.split(',')[0]?.trim() || 'unknown';
+}
+
+function safeEqual(a: string, b: string): boolean {
+  const aBuf = new TextEncoder().encode(a);
+  const bBuf = new TextEncoder().encode(b);
+  if (aBuf.byteLength !== bBuf.byteLength) return false;
+  return timingSafeEqual(aBuf, bBuf);
 }
 
 export default {
@@ -43,7 +53,7 @@ export default {
     const url = new URL(req.url);
 
     if (req.method !== 'POST') return json(405, { error: 'POST 요청만 받습니다.' });
-    if ((req.headers.get('origin') ?? '').replace(/^https?:\/\//, '') !== url.host) {
+    if (!sameOrigin(req, url, e)) {
       return json(403, { error: '허용되지 않은 요청이에요.' });
     }
 
@@ -74,7 +84,7 @@ export default {
           return json(400, { error: '잘못된 피드백 요청이에요.' });
         }
         const expected = await hmac(e.SMUL_KEY_SECRET, `chat:fb:${logId}`);
-        if (token !== expected) {
+        if (!safeEqual(token, expected)) {
           return json(403, { error: '유효하지 않은 피드백 서명이에요.' });
         }
         await repo.setFeedback(logId, fb);
@@ -88,7 +98,7 @@ export default {
       // 남용 방어: 로그인 사용자는 계정 ID, 비로그인은 IP 기준 쿼터 (캠퍼스 와이파이 IP 공유 문제 완화)
       const bearer = /^Bearer (\S+)$/.exec(req.headers.get('authorization') ?? '')?.[1];
       const u = bearer ? await authUser(e, bearer).catch(() => null) : null;
-      const quotaScope = u ? `u:${u.id}` : `ip:${clientIp(req)}`;
+      const quotaScope = u ? `u:${u.id}` : `ip:${clientIp(req, e)}`;
 
       const [minKey, dayKey] = await Promise.all([
         hmac(e.SMUL_KEY_SECRET, `chat:m:${quotaScope}`),
