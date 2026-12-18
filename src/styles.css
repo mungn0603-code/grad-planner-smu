@@ -100,6 +100,8 @@
   body { @apply bg-page text-foreground antialiased; font-size: 16px; line-height: 1.6; letter-spacing: -0.01em; word-break: keep-all; }
   #root { display: contents; }
   button:not(:disabled), [role="button"]:not(:disabled) { cursor: pointer; }
+  select[data-slot="native-select"] { -webkit-appearance: none; -moz-appearance: none; appearance: none; }
+  select[data-slot="native-select"]::-ms-expand { display: none; }
 }
 
 /* 바뀐 자리만 굴러가는 숫자(count.tsx) */

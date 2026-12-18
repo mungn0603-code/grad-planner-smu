@@ -146,7 +146,7 @@ function catsOf(rule: Rule | undefined, u: Univ): string[] {
   return [...new Set(cats.map(short))];
 }
 // 이수구분별 들은 학점과 기준학점(샘물 학점이수상황표 졸업기준, need). 아래 두 줄은 카드 합계(들은 / 기준, 남은 학점)
-type Got = { rows: { c: string; n: number; need?: number }[]; have: number; need: number; left: number };
+type Got = { rows: { c: string; n: number; need?: number }[]; have: number; done: number; need: number; left: number };
 const ORDER = ['전필', '학기', '전심', '전선', '교필', '교선'];
 const rank = (c: string) => { const k = ORDER.indexOf(c); return k < 0 ? ORDER.length : k; };
 function breakdown(r: Result, items: Item[], es: Enrollment[], cats: string[] = [], need: Record<string, number> = {}): Got | undefined {
@@ -154,7 +154,7 @@ function breakdown(r: Result, items: Item[], es: Enrollment[], cats: string[] = 
   const m = new Map<string, number>(cats.length > 1 ? cats.filter(c => need[c] > 0).map(c => [c, 0]) : []);
   for (const i of r.used ?? []) { const it = items[i]; if (!it) continue; const c = short(es[it.i]?.category ?? it.cat ?? '기타'); m.set(c, (m.get(c) ?? 0) + it.cr); }
   return { rows: [...m].map(([c, n]) => ({ c, n: +n.toFixed(1), ...(cats.length > 1 && need[c] > 0 ? { need: need[c] } : {}) })).sort((x, y) => rank(x.c) - rank(y.c) || y.n - x.n),
-    have: +r.have.toFixed(1), need: r.need, left: +Math.max(0, r.need - r.have).toFixed(1) };
+    have: +r.have.toFixed(1), done: +r.done.toFixed(1), need: r.need, left: +Math.max(0, r.need - r.have).toFixed(1) };
 }
 // 이수구분 하나에 타일 하나(교필 4 / 14학점), 끝에 합계 두 타일. 학기는 샘물 약칭이라 학부기초로 쓴다
 const catName = (c: string) => (c === '학기' ? '학부기초' : c);
@@ -162,7 +162,7 @@ const Tile = ({ k, v, brand }: { k: string; v: ReactNode; brand?: boolean }) => 
   <dt className={cn('text-[13px]', brand ? 'font-semibold text-brand' : 'text-muted-foreground')}>{k}</dt><dd className="text-[15px] tabular-nums [&_b]:text-lg [&_b]:font-extrabold">{v}</dd></div>;
 const GotLine = ({ g }: { g: Got }) => <dl className="mb-4 grid grid-cols-[repeat(auto-fill,minmax(128px,1fr))] gap-2">
   {g.rows.map(x => <Tile key={x.c} k={catName(x.c)} v={<><b>{x.n}</b>{x.need ? ` / ${x.need}` : ''}학점</>} />)}
-  <Tile k="들은 학점" v={<><b>{g.have}</b> / {g.need}학점</>} />
+  <Tile k={g.have > g.done ? '채운 학점 (예정 포함)' : '들은 학점'} v={<><b>{g.have}</b> / {g.need}학점</>} />
   <Tile k="남은 학점" brand v={g.left > 0 ? <><b>{g.left}</b>학점</> : '다 채웠어요'} /></dl>;
 
 const subIds = (program: string, r: Result, out = new Set<string>()) => { out.add(`${program}.${r.id}`); r.children?.forEach(c => subIds(program, c, out)); return out; };
@@ -174,8 +174,8 @@ export function ResultPage(props: PageProps) {
   const [plan, setPlan] = useState<PlanMsg | null>(null);
   const ready = !!(univ && ctx && profile && ctx.univ === univ && s.es.length);
   useEffect(() => { if (!ready) return; let off = false;
-    runPlan({ profile: profile!, enrollments: s.es, ctx: ctx!, opts: { season: s.season, overload: s.overload, tracks: s.me.tracks } }).then(r => { if (!off) setPlan(r); });
-    return () => { off = true; }; }, [ready, profile, s.es, s.season, s.overload, s.me.tracks.join()]); // eslint-disable-line
+    runPlan({ profile: profile!, enrollments: s.es, ctx: ctx!, opts: { season: s.season, overload: s.overload, tracks: s.me.tracks, ...(s.early?.on ? { targetSem: s.early.sem } : {}) } }).then(r => { if (!off) setPlan(r); });
+    return () => { off = true; }; }, [ready, profile, s.es, s.season, s.overload, s.me.tracks.join(), s.early?.on, s.early?.sem]); // eslint-disable-line
   const prog = univ?.programs[s.me.program];
   const sub = prog && profile ? `${s.me.year}학번 ${prog.name} · ${modeOf(profile, s.me)}` : undefined;
   if (!s.es.length) return <Page title="학점 계산기" narrow><Empty /></Page>;
@@ -266,7 +266,6 @@ export function Reqs({ props, a, profile, ctx, es, plan, calc }: { props: PagePr
     ['입력 필요', cards.filter(c => bucketOf(c.rs[0].r) === 'null'), 'warn', true],
     ['충족', cards.filter(c => bucketOf(c.rs[0].r) === 'ok'), 'ok', true],
   ];
-  const missingN = groups[2][1].length;
   const pendingN = groups[1][1].length;
   // 보이는 순서는 사용자가 고른다: 영역별(기본, 학교 요건 순서) 또는 부족한 순(docs/decisions/0043)
   const [by, setBy] = useState(readSort);
@@ -283,8 +282,7 @@ export function Reqs({ props, a, profile, ctx, es, plan, calc }: { props: PagePr
         <div className="flex w-full min-w-0 flex-1 flex-col gap-4">
           <div className="flex flex-wrap items-end justify-between gap-2">
             <div><span className="flex flex-wrap items-center gap-2 text-sm font-semibold text-muted-foreground">졸업까지
-                {!calc && <Pill tone="brand" className="h-[22px] px-2 text-[11.5px]">가상 미리보기</Pill>}
-                {missingN > 0 && <Pill tone="warn" className="h-[22px] px-2 text-[11.5px]">미입력 {missingN}개 제외 기준</Pill>}</span>
+                {!calc && <Pill tone="brand" className="h-[22px] px-2 text-[11.5px]">가상 미리보기</Pill>}</span>
               <div className="text-[32px] leading-tight font-extrabold tracking-[-0.035em] text-brand"><Count value={+Math.max(0, total.need - total.have).toFixed(1)} /><small className="ml-1 text-[17px] font-semibold tracking-normal text-foreground">학점 남음</small></div></div>
             <span className="text-sm font-semibold text-muted-foreground tabular-nums">기준 {total.need}학점</span>
           </div>

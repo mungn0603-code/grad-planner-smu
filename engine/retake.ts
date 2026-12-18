@@ -26,7 +26,8 @@ import { solver, regTerms, type Plan } from './plan.ts';
 // expect: 앞으로 들을 과목의 예상 평균(없으면 최근 두 정규 학기 평균)
 // grade: 재수강 목표 성적 일괄(gpa.scale 키, 없으면 최고 성적), grades: 과목별 목표 성적(예전 학수번호 → 성적)
 // sem: 지금까지 다닌 정규학기 수(학점포기 조건), abandon: 학점포기로 고른 예전 학수번호
-export interface RetakeOpts { target?: number; expect?: number; grade?: string; grades?: Record<string, string>; sem?: number; abandon?: string[] }
+// maxCount: 목표 평점을 비웠을 때 추천할 최대 과목 수(기본 3, 0이면 무제한)
+export interface RetakeOpts { target?: number; expect?: number; grade?: string; grades?: Record<string, string>; sem?: number; abandon?: string[]; maxCount?: number }
 // code·name·cr: 지금 신청할 과목, grade·want: 예전 성적·목표 성적, dcr: 새 학점 − 옛 학점
 // cat: 예전 기록의 이수구분(담을 때 그대로 넣어 다전공 과목의 재수강이 주전공으로 바뀌지 않게)
 export interface RetakeRow { term: Term; code: string; name: string; cr: number; grade: string; want: string; gain: number; dcr: number; cat?: string }
@@ -164,7 +165,7 @@ export function planRetake(
   // 변수 x[후보, 학기] ∈ {0,1}. 제약: 학기마다 남은 자리, 과목당 한 번
   const vars: [number, Term, string][] = []; // [후보 번호, 학기, 변수 이름]
   cand.forEach((c, k) => c.ts.forEach((t, j) => vars.push([k, t, `x${k}_${j}`])));
-  const solve = (mode: 'max' | 'target', need = 0, T = 0): number[] | null => {
+  const solve = (mode: 'max' | 'target', need = 0, T = 0, capCount?: number): number[] | null => {
     if (!vars.length) return mode === 'max' || need <= 0 ? [] : null;
     const cons: string[] = [];
     // 같은 신청 과목(row.c)은 한 번만 추천한다(두 예전 과목이 같은 대체 과목으로 가는 경우 포함)
@@ -176,6 +177,9 @@ export function planRetake(
       const vs = vars.filter(x => x[1] === t);
       if (vs.length) cons.push(`cap${i}: ${vs.map(([k, , v]) => `+ ${num(cand[k].row.cr)} ${v}`).join(' ')} <= ${num(room(t))}`);
     });
+    if (mode === 'max' && capCount != null && capCount > 0) {
+      cons.push(`cnt: ${vars.map(([, , v]) => `+ 1 ${v}`).join(' ')} <= ${capCount}`);
+    }
     // 동점 처리 계수 0.001: 이득은 0.5 단위, 학점은 1 단위라 주 목적을 뒤집지 않는다.
     // 최대 모드의 T는 Dinkelbach 기준 평점 λ: 이득 − λ × 학점 변화를 최대로(학점 변화가 0이면 이득 최대와 같다)
     const obj = vars.map(([k, , v]) => {
@@ -205,6 +209,8 @@ export function planRetake(
   // Dinkelbach: λ = 지금 안의 평점으로 두고 Σ(이득 − λ × 학점 변화)를 최대로 푼다. 값이 0보다 크면 평점이 오른 새 안으로 λ를 올려 다시 푼다.
   // 빈 안(값 0)이 늘 가능하므로 고른 안의 평점은 재수강 없음보다 낮아지지 않는다
   if (!pick) {
+    // 목표 평점이 없을 때는 현실적인 범위(기본 최대 3과목) 안에서 평점을 가장 많이 올리는 조합을 고른다
+    const capCount = opts.target == null ? (opts.maxCount === 0 ? undefined : (opts.maxCount ?? 3)) : undefined;
     const S = gpaNow.gpa * gpaNow.cr + expect * fut + heldGain, D = gpaNow.cr + fut;
     const ratio = (x: number[]) => {
       const g = vars.reduce((s, [k], i) => s + (x[i] ? cand[k].gain : 0), 0), d = vars.reduce((s, [k], i) => s + (x[i] ? cand[k].dcr : 0), 0);
@@ -212,7 +218,7 @@ export function planRetake(
     };
     let lam = D > 0 ? S / D : 0, best = vars.map(() => 0);
     for (let it = 0; it < 8; it++) {
-      const x = solve('max', 0, lam); if (!x) break;
+      const x = solve('max', 0, lam, capCount); if (!x) break;
       const r = ratio(x);
       if (!(r > lam + 1e-12)) break; // 더 오르는 안이 없다(λ가 최적 평점)
       best = x; lam = r;
