@@ -12,7 +12,7 @@ import { AlertTriangle, ChevronDown, ExternalLink, FileText, MessageSquare, Send
 import { Button } from '@/components/ui/button';
 import { Box, Modal, Switch, cn } from './ui.tsx';
 import { access } from './account.ts';
-import { modeOf, progName, type PageProps } from './state.ts';
+import { gpaText, modeOf, progName, type PageProps } from './state.ts';
 import { parseAnswerBlocks, type InlineSegment } from './chat-format.ts';
 import { formatStamp, isStaleTurn, summaryFingerprint } from './status.ts';
 import { answerCourseQuestion, type LocalCourse } from './chat-local.ts';
@@ -82,7 +82,9 @@ function buildAnonymousSummary(p: PageProps): StudentSummary | null {
   if (!dept || !s.me.year) return null;
 
   const extraPrograms = s.me.ext.map(g => progName(univ, g)).filter(Boolean);
-  const gpaVal = a.gpa?.gpa ?? (typeof profile.checks?.gpa === 'number' ? profile.checks.gpa : undefined);
+  const rawGpa = a.gpa?.gpa ?? (typeof profile.checks?.gpa === 'number' ? profile.checks.gpa : undefined);
+  // 상명대 학칙(소수 둘째 자리 아래 절사)에 맞춰 다른 화면과 같은 평점평균을 보낸다
+  const gpaVal = rawGpa != null ? Math.floor(rawGpa * 100 + 1e-9) / 100 : undefined;
 
   // 졸업요건 트리를 펼친 숫자 요약만 전달 (과목 코드·이름·성적 미포함, ADR 0049)
   const reqs = flattenRequirements(a.programs, id => univ.programs[id]?.name ?? id);
@@ -133,9 +135,9 @@ interface ChatTurn {
   summaryKey?: string | null;
 }
 
-const SAMPLE_QUESTIONS = [
+const sampleQuestionsOf = (year?: number) => [
   '재수강은 몇 등급 이하부터 가능하고 최대 성적은 뭐야?',
-  '2024학번 졸업이수학점 기준 알려줘',
+  `${year ? `${year}학번` : '내 학번'} 졸업이수학점 기준 알려줘`,
   '학점포기 신청 자격이랑 최대 학점이 어떻게 돼?',
   '마이크로전공 2개 들으면 심화전공 대신 인정돼?',
 ];
@@ -384,7 +386,7 @@ export function ChatPage(p: PageProps) {
               <h2 className="text-[17px] font-bold tracking-tight text-foreground sm:text-lg">상명대 천안캠퍼스 학사 규정과 졸업요건을 물어보세요</h2>
               <p className="mt-1 text-sm text-muted-foreground">답변에는 학교 규정·공지 원문 링크가 함께 제공돼요.</p>
               <div className="mt-5 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:justify-center">
-                {SAMPLE_QUESTIONS.map(sq => (
+                {sampleQuestionsOf(p.s.me.year).map(sq => (
                   <button
                     key={sq}
                     type="button"
@@ -601,14 +603,14 @@ export function ChatPage(p: PageProps) {
                       </dd>
                       {typeof previewSummary.gpa === 'number' && (
                         <>
-                          <dt className="text-muted-foreground">평점</dt>
-                          <dd className="font-medium tabular-nums text-foreground">{previewSummary.gpa.toFixed(2)}</dd>
+                          <dt className="text-muted-foreground">평점평균</dt>
+                          <dd className="font-medium tabular-nums text-foreground">{gpaText(previewSummary.gpa)}</dd>
                         </>
                       )}
                       {previewSummary.requirements.length > 0 && (
                         <>
                           <dt className="text-muted-foreground">졸업요건</dt>
-                          <dd className="font-medium text-foreground">영역별 학점 요약 {previewSummary.requirements.length}개</dd>
+                          <dd className="font-medium text-foreground">영역별 이수·부족 학점</dd>
                         </>
                       )}
                     </dl>
