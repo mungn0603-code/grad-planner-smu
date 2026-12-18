@@ -276,6 +276,12 @@ export default {
           if (!question || !answer) return json(400, { error: '질문과 답변을 입력해 주세요.' });
           const category = String(b.category ?? '09_FAQ');
           const dept = String(b.dept ?? '전체');
+          // 권한 확인을 외부 임베딩 호출보다 먼저 수행해 미승인 사용자의 AI 쿼터 소모를 막는다
+          const canEdit = (await rls('/rest/v1/rpc/chatbot_can', {
+            method: 'POST',
+            body: JSON.stringify({ p_action: 'edit', p_category: dept === '전체' ? category : null, p_dept: dept }),
+          })) === true;
+          if (!canEdit) return json(403, { error: '이 범위의 지정 답을 등록할 권한이 없어요.' });
           // 사용(active) 여부도 DB 판정 함수로 정한다: 운영자는 사용 대기로 저장된다
           const canUse = (await rls('/rest/v1/rpc/chatbot_can', {
             method: 'POST',

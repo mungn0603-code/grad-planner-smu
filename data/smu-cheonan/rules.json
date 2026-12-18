@@ -26355,7 +26355,12 @@
       ],
       "every": [
        "md"
-      ]
+      ],
+      "not": {
+       "tags": [
+        "src.exchange"
+       ]
+      }
      }
     },
     {
@@ -26371,7 +26376,12 @@
       ],
       "every": [
        "md"
-      ]
+      ],
+      "not": {
+       "tags": [
+        "src.exchange"
+       ]
+      }
      }
     },
     {
@@ -26387,7 +26397,12 @@
       ],
       "every": [
        "md"
-      ]
+      ],
+      "not": {
+       "tags": [
+        "src.exchange"
+       ]
+      }
      }
     },
     {
@@ -26403,7 +26418,12 @@
       ],
       "every": [
        "md"
-      ]
+      ],
+      "not": {
+       "tags": [
+        "src.exchange"
+       ]
+      }
      }
     },
     {
@@ -26420,7 +26440,12 @@
       ],
       "every": [
        "md"
-      ]
+      ],
+      "not": {
+       "tags": [
+        "src.exchange"
+       ]
+      }
      }
     },
     {
@@ -26437,7 +26462,12 @@
       ],
       "every": [
        "md"
-      ]
+      ],
+      "not": {
+       "tags": [
+        "src.exchange"
+       ]
+      }
      }
     },
     {
@@ -26453,7 +26483,12 @@
       ],
       "every": [
        "md"
-      ]
+      ],
+      "not": {
+       "tags": [
+        "src.exchange"
+       ]
+      }
      }
     },
     {
@@ -26470,7 +26505,12 @@
       ],
       "every": [
        "md"
-      ]
+      ],
+      "not": {
+       "tags": [
+        "src.exchange"
+       ]
+      }
      }
     },
     {
@@ -26486,7 +26526,12 @@
       ],
       "every": [
        "md"
-      ]
+      ],
+      "not": {
+       "tags": [
+        "src.exchange"
+       ]
+      }
      }
     },
     {
@@ -26501,7 +26546,12 @@
       ],
       "every": [
        "md"
-      ]
+      ],
+      "not": {
+       "tags": [
+        "src.exchange"
+       ]
+      }
      }
     },
     {
@@ -26517,7 +26567,12 @@
       ],
       "every": [
        "md"
-      ]
+      ],
+      "not": {
+       "tags": [
+        "src.exchange"
+       ]
+      }
      }
     },
     {
@@ -26533,7 +26588,12 @@
       ],
       "every": [
        "md"
-      ]
+      ],
+      "not": {
+       "tags": [
+        "src.exchange"
+       ]
+      }
      }
     },
     {
@@ -26548,7 +26608,12 @@
       ],
       "every": [
        "md"
-      ]
+      ],
+      "not": {
+       "tags": [
+        "src.exchange"
+       ]
+      }
      }
     },
     {
@@ -26563,7 +26628,12 @@
       ],
       "every": [
        "md"
-      ]
+      ],
+      "not": {
+       "tags": [
+        "src.exchange"
+       ]
+      }
      }
     },
     {
@@ -26579,7 +26649,12 @@
       ],
       "every": [
        "md"
-      ]
+      ],
+      "not": {
+       "tags": [
+        "src.exchange"
+       ]
+      }
      }
     },
     {
@@ -26595,7 +26670,12 @@
       ],
       "every": [
        "md"
-      ]
+      ],
+      "not": {
+       "tags": [
+        "src.exchange"
+       ]
+      }
      }
     },
     {
@@ -26610,7 +26690,12 @@
       ],
       "every": [
        "md"
-      ]
+      ],
+      "not": {
+       "tags": [
+        "src.exchange"
+       ]
+      }
      }
     },
     {
@@ -26625,7 +26710,12 @@
       ],
       "every": [
        "md"
-      ]
+      ],
+      "not": {
+       "tags": [
+        "src.exchange"
+       ]
+      }
      }
     },
     {
@@ -26640,7 +26730,12 @@
       ],
       "every": [
        "md"
-      ]
+      ],
+      "not": {
+       "tags": [
+        "src.exchange"
+       ]
+      }
      }
     },
     {
@@ -26656,7 +26751,12 @@
       ],
       "every": [
        "md"
-      ]
+      ],
+      "not": {
+       "tags": [
+        "src.exchange"
+       ]
+      }
      }
     },
     {
@@ -26671,7 +26771,12 @@
       ],
       "every": [
        "md"
-      ]
+      ],
+      "not": {
+       "tags": [
+        "src.exchange"
+       ]
+      }
      }
     },
     {
@@ -26686,7 +26791,12 @@
       ],
       "every": [
        "md"
-      ]
+      ],
+      "not": {
+       "tags": [
+        "src.exchange"
+       ]
+      }
      }
     },
     {
@@ -26701,7 +26811,12 @@
       ],
       "every": [
        "md"
-      ]
+      ],
+      "not": {
+       "tags": [
+        "src.exchange"
+       ]
+      }
      }
     },
     {
@@ -26716,7 +26831,12 @@
       ],
       "every": [
        "md"
-      ]
+      ],
+      "not": {
+       "tags": [
+        "src.exchange"
+       ]
+      }
      }
     },
     {
@@ -26731,7 +26851,12 @@
       ],
       "every": [
        "md"
-      ]
+      ],
+      "not": {
+       "tags": [
+        "src.exchange"
+       ]
+      }
      }
     },
     {
@@ -26746,7 +26871,12 @@
       ],
       "every": [
        "md"
-      ]
+      ],
+      "not": {
+       "tags": [
+        "src.exchange"
+       ]
+      }
      }
     },
     {
@@ -26762,7 +26892,12 @@
       ],
       "every": [
        "md"
-      ]
+      ],
+      "not": {
+       "tags": [
+        "src.exchange"
+       ]
+      }
      }
     },
     {
@@ -26777,7 +26912,12 @@
       ],
       "every": [
        "md"
-      ]
+      ],
+      "not": {
+       "tags": [
+        "src.exchange"
+       ]
+      }
      }
     },
     {
@@ -26793,7 +26933,12 @@
       ],
       "every": [
        "md"
-      ]
+      ],
+      "not": {
+       "tags": [
+        "src.exchange"
+       ]
+      }
      }
     },
     {
@@ -26810,7 +26955,12 @@
       ],
       "names": [
        "디지털플랫폼시대의 기술, 언어, 예술"
-      ]
+      ],
+      "not": {
+       "tags": [
+        "src.exchange"
+       ]
+      }
      }
     },
     {
@@ -26826,7 +26976,12 @@
       ],
       "every": [
        "md"
-      ]
+      ],
+      "not": {
+       "tags": [
+        "src.exchange"
+       ]
+      }
      }
     },
     {
@@ -26841,7 +26996,12 @@
       ],
       "every": [
        "md"
-      ]
+      ],
+      "not": {
+       "tags": [
+        "src.exchange"
+       ]
+      }
      }
     },
     {
@@ -26858,7 +27018,12 @@
       "names": [
        "혁신융합스타트업",
        "실전융합창업프로젝트"
-      ]
+      ],
+      "not": {
+       "tags": [
+        "src.exchange"
+       ]
+      }
      }
     },
     {
@@ -26873,7 +27038,12 @@
       ],
       "every": [
        "md"
-      ]
+      ],
+      "not": {
+       "tags": [
+        "src.exchange"
+       ]
+      }
      }
     },
     {
@@ -26888,7 +27058,12 @@
       ],
       "every": [
        "md"
-      ]
+      ],
+      "not": {
+       "tags": [
+        "src.exchange"
+       ]
+      }
      }
     },
     {
@@ -26903,7 +27078,12 @@
       ],
       "every": [
        "md"
-      ]
+      ],
+      "not": {
+       "tags": [
+        "src.exchange"
+       ]
+      }
      }
     },
     {
@@ -26918,7 +27098,12 @@
       ],
       "every": [
        "md"
-      ]
+      ],
+      "not": {
+       "tags": [
+        "src.exchange"
+       ]
+      }
      }
     },
     {
@@ -26933,7 +27118,12 @@
       ],
       "every": [
        "md"
-      ]
+      ],
+      "not": {
+       "tags": [
+        "src.exchange"
+       ]
+      }
      }
     },
     {
@@ -26948,7 +27138,12 @@
       ],
       "every": [
        "md"
-      ]
+      ],
+      "not": {
+       "tags": [
+        "src.exchange"
+       ]
+      }
      }
     },
     {
@@ -26963,7 +27158,12 @@
       ],
       "every": [
        "md"
-      ]
+      ],
+      "not": {
+       "tags": [
+        "src.exchange"
+       ]
+      }
      }
     },
     {
@@ -26978,7 +27178,12 @@
       ],
       "every": [
        "md"
-      ]
+      ],
+      "not": {
+       "tags": [
+        "src.exchange"
+       ]
+      }
      }
     },
     {
@@ -26993,7 +27198,12 @@
       ],
       "every": [
        "md"
-      ]
+      ],
+      "not": {
+       "tags": [
+        "src.exchange"
+       ]
+      }
      }
     },
     {
@@ -27008,7 +27218,12 @@
       ],
       "every": [
        "md"
-      ]
+      ],
+      "not": {
+       "tags": [
+        "src.exchange"
+       ]
+      }
      }
     },
     {
@@ -27023,7 +27238,12 @@
       ],
       "every": [
        "md"
-      ]
+      ],
+      "not": {
+       "tags": [
+        "src.exchange"
+       ]
+      }
      }
     },
     {
@@ -27038,7 +27258,12 @@
       ],
       "every": [
        "md"
-      ]
+      ],
+      "not": {
+       "tags": [
+        "src.exchange"
+       ]
+      }
      }
     },
     {
@@ -27053,7 +27278,12 @@
       ],
       "every": [
        "md"
-      ]
+      ],
+      "not": {
+       "tags": [
+        "src.exchange"
+       ]
+      }
      }
     },
     {
@@ -27068,7 +27298,12 @@
       ],
       "every": [
        "md"
-      ]
+      ],
+      "not": {
+       "tags": [
+        "src.exchange"
+       ]
+      }
      }
     },
     {
@@ -27083,7 +27318,12 @@
       ],
       "every": [
        "md"
-      ]
+      ],
+      "not": {
+       "tags": [
+        "src.exchange"
+       ]
+      }
      }
     },
     {
@@ -27098,7 +27338,12 @@
       ],
       "every": [
        "md"
-      ]
+      ],
+      "not": {
+       "tags": [
+        "src.exchange"
+       ]
+      }
      }
     },
     {
@@ -27114,7 +27359,12 @@
       ],
       "every": [
        "md"
-      ]
+      ],
+      "not": {
+       "tags": [
+        "src.exchange"
+       ]
+      }
      }
     },
     {
@@ -27130,7 +27380,12 @@
       ],
       "every": [
        "md"
-      ]
+      ],
+      "not": {
+       "tags": [
+        "src.exchange"
+       ]
+      }
      }
     },
     {
@@ -27146,7 +27401,12 @@
       ],
       "every": [
        "md"
-      ]
+      ],
+      "not": {
+       "tags": [
+        "src.exchange"
+       ]
+      }
      }
     }
    ],
@@ -27768,7 +28028,17 @@
   "carry": {
    "max": 2,
    "from": "2027-1",
-   "min": [12, 12, 12, 12, 12, 12, 9, 9]
+   "min": [
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    9,
+    9
+   ],
+   "gpaMin": 1.6
   },
   "overload": {
    "max": 22,
@@ -27786,7 +28056,18 @@
   "retake": {
    "keep": "latest",
    "maxGrade": "A",
-   "eligible": ["B+", "B0", "B", "C+", "C0", "C", "D+", "D0", "D", "F"],
+   "eligible": [
+    "B+",
+    "B0",
+    "B",
+    "C+",
+    "C0",
+    "C",
+    "D+",
+    "D0",
+    "D",
+    "F"
+   ],
    "alt": {
     "HBMA1003": "HBEC0029",
     "HBMA1006": "HBEC0031",
@@ -27800,7 +28081,15 @@
   "abandon": {
    "minSem": 6,
    "maxCr": 6,
-   "codes": ["HBLA0321", "HBLA5005", "HBLA5015", "HBLA5044", "HBLA5061", "HBLA5206", "HBLF0025"]
+   "codes": [
+    "HBLA0321",
+    "HBLA5005",
+    "HBLA5015",
+    "HBLA5044",
+    "HBLA5061",
+    "HBLA5206",
+    "HBLF0025"
+   ]
   },
   "edition": "term",
   "transferUnknown": [
@@ -27959,6 +28248,34 @@
      "aimobility"
     ]
    }
-  ]
+  ],
+  "elearning": {
+   "codes": [
+    "HBLB5071",
+    "HBLA5004",
+    "HBLA5035",
+    "HBLF7815",
+    "HBLF7818",
+    "HBLA5041",
+    "HBLD5062",
+    "HBLA5027",
+    "HBLA5208",
+    "HBLG1014",
+    "HBLB5066",
+    "HBLB5031",
+    "HBLB5092"
+   ],
+   "minOrd": 5,
+   "maxCr": 6,
+   "exemptFromOrd": 7
+  },
+  "warning": {
+   "gpaMin": 1.6,
+   "cut": [
+    1,
+    3
+   ],
+   "exemptFromOrd": 7
+  }
  }
 }

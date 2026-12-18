@@ -27,7 +27,7 @@ async function post(body: object, at?: string) {
   const r = await fetch('/api/account', { method: 'POST', headers: { 'content-type': 'application/json', ...(at ? { authorization: `Bearer ${at}` } : {}) }, body: JSON.stringify(body) });
   const j = await r.json().catch(() => ({}));
   // 화면에는 ui.tsx oopsOf가 status로 원인·해결 문장을 고른다(서버 오류 원문·숫자는 보이지 않는다)
-  if (!r.ok) throw Object.assign(new Error(j.error ?? '지금은 저장할 수 없어요.'), { status: r.status });
+  if (!r.ok) throw Object.assign(new Error(j.error ?? '지금은 저장할 수 없어요.'), { status: r.status, ...(j.conflict ? { conflict: true, data: j.data, at: j.at } : {}) });
   return j;
 }
 // 만료 1분 전이면 갱신. 갱신이 거절되면 로그아웃 (관리자 API에서도 JWT 전달용으로 재사용)
@@ -56,5 +56,6 @@ export async function start(): Promise<{ acct: Acct | null; data?: unknown; at?:
     return { acct: { provider: j.provider }, data: j.data ?? undefined, at: j.at ?? undefined, fresh, error };
   } catch { return { acct: (await access()) ? { provider: '' } : null, error }; }
 }
-export const push = (data: unknown) => authed({ op: 'save', data });
+export const push = (data: unknown, expectedAt?: string | null, force?: boolean): Promise<{ at?: string | null }> =>
+  authed({ op: 'save', data, ...(force ? { force: true } : expectedAt !== undefined ? { expectedAt } : {}) });
 export async function quit() { await authed({ op: 'quit' }); logout(); }

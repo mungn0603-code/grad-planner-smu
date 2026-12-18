@@ -7,13 +7,14 @@
  *   "내 졸업현황 포함해 시작" / "규정만 질문하기(내 현황 미전송)" 두 경로를 제공한다.
  * - 브라우저에서 계산한 audit() 결과에서 학번·이름·과목 목록을 뺀 익명 요약(StudentSummary)만 전송한다.
  */
-import { Fragment, useEffect, useRef, useState } from 'react';
-import { ChevronDown, ExternalLink, FileText, MessageSquare, Send, ShieldCheck, ThumbsDown, ThumbsUp, RotateCcw } from 'lucide-react';
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
+import { AlertTriangle, ChevronDown, ExternalLink, FileText, MessageSquare, Send, ShieldCheck, ThumbsDown, ThumbsUp, RotateCcw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Box, Modal, Switch, cn } from './ui.tsx';
 import { access } from './account.ts';
 import { modeOf, progName, type PageProps } from './state.ts';
 import { parseAnswerBlocks, type InlineSegment } from './chat-format.ts';
+import { formatStamp, isStaleTurn, summaryFingerprint } from './status.ts';
 import { answerCourseQuestion, type LocalCourse } from './chat-local.ts';
 import { flattenRequirements } from './chat-summary.ts';
 import type {
@@ -26,10 +27,29 @@ import type {
 
 type ConsentMode = 'full' | 'rules_only';
 const CONSENT_KEY = 'grad-planner.chatbot.consent.v1';
+const TURNS_KEY = 'grad-planner.chatbot.turns.v1';
 
 interface ConsentState {
   mode: ConsentMode;
   hideModal: boolean;
+}
+
+function loadTurns(): ChatTurn[] {
+  try {
+    const raw = sessionStorage.getItem(TURNS_KEY);
+    if (!raw) return [];
+    const j = JSON.parse(raw);
+    return Array.isArray(j) ? (j as ChatTurn[]).slice(-30) : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveTurns(turns: ChatTurn[]) {
+  try {
+    if (!turns.length) sessionStorage.removeItem(TURNS_KEY);
+    else sessionStorage.setItem(TURNS_KEY, JSON.stringify(turns.slice(-30)));
+  } catch { /* 사생활 모드 등 저장 불가 무시 */ }
 }
 
 function loadConsent(): ConsentState | null {
@@ -108,6 +128,9 @@ interface ChatTurn {
   logId?: number;
   logToken?: string;
   feedback?: 1 | -1;
+  askedAt?: string;
+  usedSummary?: boolean;
+  summaryKey?: string | null;
 }
 
 const SAMPLE_QUESTIONS = [
@@ -183,10 +206,20 @@ export function ChatPage(p: PageProps) {
   const [detailsOpen, setDetailsOpen] = useState(false);
   const [pendingAsk, setPendingAsk] = useState<{ q: string; docId?: number } | null>(null);
 
-  const [turns, setTurns] = useState<ChatTurn[]>([]);
+  const [turns, setTurns] = useState<ChatTurn[]>(loadTurns);
   const [input, setInput] = useState('');
   const [busy, setBusy] = useState(false);
   const listRef = useRef<HTMLDivElement>(null);
+
+  const currentSummary = useMemo(
+    () => (consent?.mode === 'full' ? buildAnonymousSummary(p) : null),
+    [consent?.mode, p.s, p.univ, p.profile, p.a],
+  );
+  const currentSummaryKey = useMemo(() => summaryFingerprint(currentSummary), [currentSummary]);
+
+  useEffect(() => {
+    saveTurns(turns);
+  }, [turns]);
 
   useEffect(() => {
     listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: 'smooth' });
@@ -240,6 +273,8 @@ export function ChatPage(p: PageProps) {
 
     try {
       const studentSummary = activeConsent.mode === 'full' ? buildAnonymousSummary(p) : null;
+      const summaryKey = summaryFingerprint(studentSummary);
+      const askedAt = formatStamp();
       const jwt = await access().catch(() => null);
       const r = await fetch('/api/chat', {
         method: 'POST',
@@ -258,7 +293,7 @@ export function ChatPage(p: PageProps) {
       if (!r.ok) {
         setTurns(prev => [
           ...prev,
-          { id: `e-${Date.now()}`, role: 'bot', mode: 'refuse', text: j.error || '지금은 답변을 만들지 못했어요. 잠시 후 다시 시도해 주세요.' },
+          { id: `e-${Date.now()}`, role: 'bot', mode: 'refuse', text: j.error || '지금은 답변을 만들지 못했어요. 잠시 후 다시 시도해 주세요.', askedAt },
         ]);
         return;
       }
@@ -274,12 +309,15 @@ export function ChatPage(p: PageProps) {
           sourceQuestion: q,
           logId: j.logId,
           logToken: j.logToken,
+          askedAt,
+          usedSummary: Boolean(studentSummary),
+          summaryKey,
         },
       ]);
     } catch {
       setTurns(prev => [
         ...prev,
-        { id: `e-${Date.now()}`, role: 'bot', mode: 'refuse', text: '네트워크 연결을 확인한 뒤 다시 질문해 주세요.' },
+        { id: `e-${Date.now()}`, role: 'bot', mode: 'refuse', text: '네트워크 연결을 확인한 뒤 다시 질문해 주세요.', askedAt: formatStamp() },
       ]);
     } finally {
       setBusy(false);
@@ -359,16 +397,36 @@ export function ChatPage(p: PageProps) {
               </div>
             </div>
           ) : (
-            turns.map(t => (
+            turns.map(t => {
+              const stale = t.role === 'bot' && isStaleTurn(t, currentSummaryKey);
+              return (
               <div key={t.id} className={cn('flex', t.role === 'user' ? 'justify-end' : 'justify-start')}>
                 <div
                   className={cn(
                     'rounded-2xl',
                     t.role === 'user'
                       ? 'max-w-[86%] rounded-br-md bg-brand px-3.5 py-2.5 text-[14.5px] leading-relaxed text-white sm:max-w-[80%] sm:px-4 sm:py-3 sm:text-[15px]'
-                      : 'w-full border border-line bg-[#F8FAFC] px-3.5 py-3 sm:w-auto sm:max-w-[92%] sm:px-4 sm:py-3.5',
+                      : cn('w-full border bg-[#F8FAFC] px-3.5 py-3 sm:w-auto sm:max-w-[92%] sm:px-4 sm:py-3.5', stale ? 'border-warn/40' : 'border-line'),
                   )}
                 >
+                  {stale && (
+                    <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-warn-bg px-3 py-2 text-xs text-warn">
+                      <span className="inline-flex items-center gap-1.5 font-semibold">
+                        <AlertTriangle className="size-3.5 shrink-0" />
+                        학적·수강 변경 전 답변{t.askedAt ? ` (${t.askedAt} 기준)` : ''}
+                      </span>
+                      {t.sourceQuestion && (
+                        <button
+                          type="button"
+                          disabled={busy}
+                          onClick={() => ask(t.sourceQuestion!)}
+                          className="inline-flex items-center gap-1 rounded-lg bg-white px-2.5 py-1 text-xs font-semibold text-foreground shadow-xs ring-1 ring-warn/30 hover:bg-slate-50 disabled:opacity-50"
+                        >
+                          <RotateCcw className="size-3" />다시 묻기
+                        </button>
+                      )}
+                    </div>
+                  )}
                   {t.role === 'user' ? (
                     <p className="whitespace-pre-wrap [overflow-wrap:anywhere]">{t.text}</p>
                   ) : (
@@ -439,31 +497,37 @@ export function ChatPage(p: PageProps) {
                     </div>
                   )}
 
-                  {/* 👍/👎 피드백 (답변 품질 개선·미해결 질문 수집용) */}
-                  {t.role === 'bot' && t.logId && t.logToken && (
-                    <div className="mt-2.5 flex items-center gap-1.5 border-t border-line-2 pt-2 text-xs text-muted-foreground">
-                      <span>도움이 되었나요?</span>
-                      <button
-                        type="button"
-                        aria-label="도움됨"
-                        onClick={() => sendFeedback(t.id, t.logId!, t.logToken!, 1)}
-                        className={cn('rounded-md p-1.5 hover:bg-white', t.feedback === 1 && 'bg-brand-50 text-brand')}
-                      >
-                        <ThumbsUp className="size-3.5" />
-                      </button>
-                      <button
-                        type="button"
-                        aria-label="아쉬움"
-                        onClick={() => sendFeedback(t.id, t.logId!, t.logToken!, -1)}
-                        className={cn('rounded-md p-1.5 hover:bg-white', t.feedback === -1 && 'bg-rose-50 text-rose-600')}
-                      >
-                        <ThumbsDown className="size-3.5" />
-                      </button>
+                  {/* 👍/👎 피드백 및 답변 시각(절대 시각, ADR 0049) */}
+                  {t.role === 'bot' && ((t.logId && t.logToken) || t.askedAt) && (
+                    <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 border-t border-line-2 pt-2 text-xs text-muted-foreground">
+                      {t.logId && t.logToken ? (
+                        <span className="inline-flex items-center gap-1.5">
+                          <span>도움이 되었나요?</span>
+                          <button
+                            type="button"
+                            aria-label="도움됨"
+                            onClick={() => sendFeedback(t.id, t.logId!, t.logToken!, 1)}
+                            className={cn('rounded-md p-1.5 hover:bg-white', t.feedback === 1 && 'bg-brand-50 text-brand')}
+                          >
+                            <ThumbsUp className="size-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            aria-label="아쉬움"
+                            onClick={() => sendFeedback(t.id, t.logId!, t.logToken!, -1)}
+                            className={cn('rounded-md p-1.5 hover:bg-white', t.feedback === -1 && 'bg-rose-50 text-rose-600')}
+                          >
+                            <ThumbsDown className="size-3.5" />
+                          </button>
+                        </span>
+                      ) : <span />}
+                      {t.askedAt && <span className="tabular-nums text-[11px] text-muted-foreground/80">{t.askedAt} 기준</span>}
                     </div>
                   )}
                 </div>
               </div>
-            ))
+              );
+            })
           )}
 
           {busy && (

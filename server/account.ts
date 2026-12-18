@@ -37,6 +37,9 @@ async function rpc(e: Env, fn: string, args: object) {
 }
 export const load = (e: Env, uid: string): Promise<{ data: unknown; at: string | null }> => rpc(e, 'account_get', { p_user: uid });
 export const save = (e: Env, uid: string, data: unknown) => rpc(e, 'account_put', { p_user: uid, p_data: data });
+export type SaveCasResult = { ok: true; at: string | null } | { ok: false; data: unknown; at: string | null };
+export const saveCas = (e: Env, uid: string, data: unknown, expectedAt: string | null = null, force = false): Promise<SaveCasResult> =>
+  rpc(e, 'account_put_cas', { p_user: uid, p_data: data, p_expected_at: expectedAt, p_force: force });
 // 탈퇴: 사용자를 지우면 저장값은 외래 키로 같이 지워진다
 export async function quit(e: Env, uid: string) {
   const r = await call(e, `/auth/v1/admin/users/${uid}`, { method: 'DELETE' });

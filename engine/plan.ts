@@ -39,6 +39,8 @@ export interface Plan {
   alts: Record<string, Alt[]>; rows: PlanRow[]; fut: Term[]; sea: Term[]; load: Record<Term, number>; lim: Record<Term, number>;
   lb: number; capacity: number; unmet: Unmet[]; shortfall: number; after: Audit; repaired: number; strategy: 'milp' | 'greedy'; exact?: Exact;
   carry: { from: Term; to: Term; n: number }[]; // carry: 학점 이월(lim에 이미 더함)
+  warnCut?: { term: Term; cut: number; consec: number }; // 학사경고로 인한 학기 상한 차감
+  overBlocked?: Term; // 직전 학기 성적·학점 미달로 초과 신청이 막힌 학기
 }
 
 // ── 2. 학기 계산 ──
@@ -57,7 +59,7 @@ export function regTerms(p: Profile): { term: Term; ord: number }[] {
 interface Leaf {
   program: string; id: string; label?: string; kind: 'credits' | 'courses';
   rem: number; need: number; have: number; of: Filter; w: number;
-  group?: { rem: number }; ident: boolean; total: boolean;
+  group?: { rem: number; need: number; disjoint?: boolean }; ident: boolean; total: boolean;
 }
 // 평가 결과 트리와 규칙 트리를 나란히 따라가 '채울 수 있는 칸'(학점·과목 수)을 모은다. need < 자식 수인 all은 고르기 묶음(예: 균형 3/5).
 // 결과 트리를 같이 보는 이유: 이미 채운 양(have)과 변수 값(need)은 평가기가 계산한 값을 그대로 써야 기준이 하나로 남는다
@@ -65,7 +67,7 @@ function leaves(rule: Rule, res: Result, ctx: Ctx, program: string, w: number, g
   if ('use' in rule) return leaves(ctx.univ.blocks[rule.use], res, ctx, program, rule.w ?? w, group, out);
   const ww = rule.w ?? w;
   if ('all' in rule) {
-    const g = res.need < rule.all.length ? { rem: res.need - res.have } : group;
+    const g = res.need < rule.all.length ? { rem: res.need - res.have, need: res.need, disjoint: rule.disjoint } : group;
     rule.all.forEach((r, k) => leaves(r, res.children![k], ctx, program, ww, g, out)); return;
   }
   if ('credits' in rule || 'courses' in rule) {
@@ -79,7 +81,7 @@ function leaves(rule: Rule, res: Result, ctx: Ctx, program: string, w: number, g
 }
 // 탐욕은 칸의 남은 양을 줄여 가며 쓰므로 복사본을 쓴다. 같은 묶음을 가리키던 칸은 복사본에서도 같은 묶음을 가리키게 한다
 const cloneL = (L: Leaf[]) => {
-  const g = new Map<object, { rem: number }>();
+  const g = new Map<object, NonNullable<Leaf['group']>>();
   return L.map(l => ({ ...l, group: l.group && (g.get(l.group) || g.set(l.group, { ...l.group }).get(l.group)) }));
 };
 
@@ -116,9 +118,37 @@ function prepare(p: Profile, es: Enrollment[], ctx: Ctx, opts: PlanOpts) {
   const termOfOrd = new Map(seq.map(x => [x.ord, x.term]));
   const sea = opts.season ? [p.now, ...fut].filter((t): t is Term => !!t && (ordOf.get(t) ?? 9) < 8).map(seaAfter) : [];
   const lim: Record<Term, number> = {}, baseLoad: Record<Term, number> = {};
-  const over = (t: Term, i: number) => opts.overload === true ? i === 0 : Array.isArray(opts.overload) && opts.overload.includes(t);
+  const nowTermGpa = p.now ? base.gpa?.terms[p.now] : undefined;
+  const nowCr = p.now ? base.items.filter(it => !it.out && it.term === p.now).reduce((a, it) => a + it.cr, 0) : 0;
+  // 초과 신청 자격(policy.overload): 직전 학기(p.now) 성적이 이미 나와 있으면 이수 학점 >= prevMin 및 평점 >= gpaMin일 때만 바로 다음 학기 초과 허용
+  const overOk0 = !policy.overload || !p.now || !fut[0] || nextReg(p.now) !== fut[0]
+    || !nowTermGpa || !(nowTermGpa.cr > 0)
+    || (nowCr >= policy.overload.prevMin && Math.floor(nowTermGpa.gpa * 100 + 1e-9) / 100 >= policy.overload.gpaMin);
+  const overWant0 = !!(fut[0] && (opts.overload === true || (Array.isArray(opts.overload) && opts.overload.includes(fut[0]))));
+  const overBlocked = overWant0 && !overOk0 ? fut[0] : undefined;
+  const over = (t: Term, i: number) => (opts.overload === true ? i === 0 : Array.isArray(opts.overload) && opts.overload.includes(t)) && (i > 0 || overOk0);
   fut.forEach((t, i) => { lim[t] = policy.overload && over(t, i) ? policy.overload.max : policy.termMax; });
   sea.forEach(t => { lim[t] = policy.season.max; });
+  // 학사경고 수강신청 학점 제한(policy.warning): 직전 정규학기부터 연속 학사경고(평점 < gpaMin) 횟수만큼 다음 학기 상한 차감(4학년 예외, 휴학 시 연속 횟수 재산정)
+  const warnRule = policy.warning;
+  let warnCut: { term: Term; cut: number; consec: number } | undefined;
+  if (warnRule && p.now && fut[0] && nextReg(p.now) === fut[0] && (ordOf.get(fut[0]) ?? 99) < (warnRule.exemptFromOrd ?? 99)) {
+    const nowIdx = seq.findIndex(x => x.term === p.now);
+    let consec = 0;
+    for (let k = nowIdx; k >= 0; k--) {
+      if (k < nowIdx && nextReg(seq[k].term) !== seq[k + 1].term) break; // 휴학으로 끊기면 연속 횟수 재산정
+      const tg = base.gpa?.terms[seq[k].term];
+      if (!tg || !(tg.cr > 0) || Math.floor(tg.gpa * 100 + 1e-9) / 100 >= warnRule.gpaMin) break;
+      consec++;
+    }
+    if (consec > 0) {
+      const cut = warnRule.cut[Math.min(consec, warnRule.cut.length) - 1] ?? 0;
+      if (cut > 0) {
+        lim[fut[0]] = Math.max(0, lim[fut[0]] - cut);
+        warnCut = { term: fut[0], cut, consec };
+      }
+    }
+  }
   for (const t of [...fut, ...sea]) baseLoad[t] = base.items.filter(it => !it.out && it.term === t).reduce((a, it) => a + it.cr, 0);
   // 학점 이월(policy.carry): 바로 앞 정규학기에 남은 학점(termMax 기준, 초과 신청분 제외)을 max까지. 이월받는 학기가 from 이후이고 앞 학기 신청학점이 min 이상일 때.
   // 이번 학기(p.now)에서 넘어오는 몫은 신청 학점이 정해져 있어 상수로 더한다. 남은 학기끼리의 이월은 정수계획이 같이 정한다(exact의 c·z 변수)
@@ -127,8 +157,9 @@ function prepare(p: Profile, es: Enrollment[], ctx: Ctx, opts: PlanOpts) {
   const carryOf = (a: Term, load: number) => (carryRule && load >= (carryRule.min[(ordOf.get(a) ?? 1) - 1] ?? 0)
     ? Math.min(carryRule.max, Math.max(0, policy.termMax - load)) : 0);
   const pairs = fut.slice(0, -1).map((t, i) => [t, fut[i + 1]] as [Term, Term]).filter(([a, b]) => cOk(a, b));
-  const carry0 = p.now && fut[0] && cOk(p.now, fut[0])
-    ? { from: p.now, to: fut[0], n: carryOf(p.now, base.items.filter(it => !it.out && it.term === p.now).reduce((a, it) => a + it.cr, 0)) }
+  const nowWarn = !!(carryRule?.gpaMin != null && nowTermGpa && nowTermGpa.cr > 0 && Math.floor(nowTermGpa.gpa * 100 + 1e-9) / 100 < carryRule.gpaMin);
+  const carry0 = p.now && fut[0] && cOk(p.now, fut[0]) && !nowWarn
+    ? { from: p.now, to: fut[0], n: carryOf(p.now, nowCr) }
     : null;
   if (carry0?.n) lim[carry0.to] += carry0.n;
   const terms = [...fut, ...sea], order = (t: Term) => terms.indexOf(t);
@@ -136,41 +167,91 @@ function prepare(p: Profile, es: Enrollment[], ctx: Ctx, opts: PlanOpts) {
 
   // 후보: 프로그램 카탈로그의 최신 판 과목. 들은 과목·추천 제외·유학생 전용(내국인)·이미 채운 특정 과목 요건의 과목은 뺀다
   const taken = new Set<string>(), takenK = new Set<string>();
-  base.items.filter(it => !it.out).forEach(it => { it.ids.forEach(c => taken.add(c)); takenK.add(it.key); });
+  base.items.filter(it => !it.out).forEach(it => { it.ids.forEach(c => taken.add(c)); takenK.add(it.key); if (it.akey) takenK.add(it.akey); });
   const rows: Row[] = [], seen = new Set<string>();
   for (const c of cats) {
     const eds = Object.keys(c.editions).sort();
     for (const r of c.editions[eds[eds.length - 1]]) if (!seen.has(r.c)) { seen.add(r.c); rows.push(r); }
   }
-  // 다전공·부전공 교육과정에만 있는 과목은 그 종류의 이수구분으로 추천한다(주전공 교육과정에도 있으면 주전공 과목으로 둔다)
+  // 다전공·부전공 교육과정 과목 이수구분:
+  // - 다전공·부전공에만 있는 과목은 그 종류의 이수구분(2전선·연선·융선·1부선)으로 추천한다.
+  // - 주전공과 다전공·부전공에 모두 있는 공통 과목은 주전공 후보와 다전공 후보(sharedAlt)를 둘 다 두고,
+  //   정수계획에서 같은 학수번호는 통틀어 최대 1번만 고르도록 묶는다(한 과목은 한쪽에만 배정, 고유 과목 우선)
   const assignRule = policy.assign;
   const codesOf = (gs: Profile['programs']) => catalogsOf({ ...p, programs: gs }, ctx).flatMap(c => Object.values(c.editions).flat().map(r => r.c));
   const primCodes = new Set(codesOf(p.programs.filter(g => g.role === 'primary'))), planCat = new Map<string, string>();
+  const sharedExtras: { code: string; cat: string }[] = [], sharedSeen = new Set<string>();
   if (assignRule) for (const g of p.programs) {
     const b = g.role !== 'primary' && g.role !== 'track' && assignRule.by[ctx.univ.programs[g.id]?.kind ?? g.role];
-    if (b) for (const c of codesOf([g])) if (!primCodes.has(c) && !planCat.has(c)) planCat.set(c, b.cat);
+    if (!b) continue;
+    for (const c of codesOf([g])) {
+      if (!primCodes.has(c)) { if (!planCat.has(c)) planCat.set(c, b.cat); }
+      else {
+        const sk = `${c}|${b.cat}`;
+        if (!sharedSeen.has(sk)) { sharedSeen.add(sk); sharedExtras.push({ code: c, cat: b.cat }); }
+      }
+    }
   }
-  const asPlan = (code: string, term?: Term) => ({
-    code, ...(term ? { term } : {}), planned: true as const, ...(planCat.has(code) ? { category: planCat.get(code) } : {}),
+  const asPlan = (code: string, term?: Term, cat?: string) => ({
+    code, ...(term ? { term } : {}), planned: true as const, ...(cat ?? planCat.get(code) ? { category: cat ?? planCat.get(code) } : {}),
   });
   // 후보도 평가기의 resolve를 거친다. 태그·이수구분·대응 과목 판정이 실제 판정과 같아야 추천한 과목이 검산에서 그 칸을 채운다
+  const rowByCode = new Map(rows.map(r => [r.c, r]));
   const res = resolve(p, rows.map(r => asPlan(r.c)), ctx).items;
+  const basePairs = res.map((it, k) => ({ it, row: rows[k], sharedAlt: false }));
+  // 공통 과목의 다전공 후보는 같은 학수번호가 한 번의 resolve에 겹치지 않도록 이수구분별로 따로 resolve한다
+  const sharedByCat = new Map<string, { code: string; row: Row }[]>();
+  for (const { code, cat } of sharedExtras) {
+    const row = rowByCode.get(code); if (!row) continue;
+    (sharedByCat.get(cat) || sharedByCat.set(cat, []).get(cat)!).push({ code, row });
+  }
+  const sharedPairs: { it: Item; row: Row; sharedAlt: boolean }[] = [];
+  for (const [cat, list] of sharedByCat) {
+    const sRes = resolve(p, list.map(x => asPlan(x.code, undefined, cat)), ctx).items;
+    sRes.forEach((it, k) => {
+      // 교양 과목은 다전공 공통 후보로 넣지 않고, 실제로 다전공·부전공 요건 칸에 쓰이는 과목만 추가한다
+      if (!it.tags.has('ge') && L0.some(l => l.program !== progs[0]?.id && l.rem > 0 && fm(it, l.of))) {
+        sharedPairs.push({ it, row: list[k].row, sharedAlt: true });
+      }
+    });
+  }
   const excl = [...policy.noPlan, ...(p.student === 'international' ? [] : policy.intlOnly)];
+  // 이미 채운 특정 과목 요건(예: 캡스톤 1과목)의 다른 과목은 빼되, 아직 못 채운 다른 칸(졸업학점 칸 제외)에 쓸 수 있으면 남긴다.
+  // 예: 마이크로전공 '목록 중 2과목'을 채웠어도 목록의 다른 과목이 주전공 학점 칸에 필요하면 후보다
   const doneIdent = L0.filter(l => l.kind === 'courses' && l.ident && l.rem <= 0);
-  const cand = res.map((it, k) => ({ it, row: rows[k] }))
+  const openL = L0.filter(l => !l.total && l.rem > 0 && (!l.group || l.group.rem > 0));
+  const eRule = policy.elearning, eSet = new Set(eRule?.codes ?? []);
+  const eLimOf = (t: Term) => {
+    if (!eRule || isSea(t)) return Infinity;
+    if (eRule.exemptFromOrd != null && (ordOf.get(t) ?? 0) >= eRule.exemptFromOrd && p.student !== 'international') return Infinity;
+    return eRule.maxCr;
+  };
+  const eBaseLoad: Record<Term, number> = {};
+  for (const t of [...fut, ...sea]) {
+    eBaseLoad[t] = base.items.filter(it => !it.out && it.term === t && it.code && eSet.has(it.code)).reduce((a, it) => a + it.cr, 0);
+  }
+  const cand = [...basePairs, ...sharedPairs]
     .filter(({ it }) => !it.out && ![...it.ids].some(c => taken.has(c)) && !takenK.has(it.key)
-      && !excl.some(f => fm(it, f)) && !doneIdent.some(l => fm(it, l.of)))
-    .map(({ it, row }) => {
+      && !excl.some(f => fm(it, f)) && !(doneIdent.some(l => fm(it, l.of)) && !openL.some(l => fm(it, l.of))))
+    .map(({ it, row, sharedAlt }) => {
       const hs = row.s ? new Set([row.s, ...String(row.alt || '').split(',').filter(Boolean).map(a => +a.split('-')[1])]) : null;
       const defOrd = row.y && row.s ? (row.y - 1) * 2 + row.s : null;
       return {
         it, row, cr: it.cr, halves: hs, def: defOrd ? termOfOrd.get(defOrd) : undefined, defOrd,
         seaOk: !!policy.season.offered && fm(it, policy.season.offered),
-        major: it.tags.has('major'), M: L0.map(l => fm(it, l.of)), interest: trackL.some(l => l.ident && fm(it, l.of)),
+        major: it.tags.has('major'), elearn: eSet.has(row.c),
+        M: L0.map(l => fm(it, l.of)), interest: trackL.some(l => l.ident && fm(it, l.of)),
+        sharedAlt,
       };
     });
-  // 들을 수 있는 학기: 계절학기는 계절 허용 과목(교양)만, 정규학기는 개설 학기(1·2학기, 달력 기준)가 맞아야 한다
-  const canIn = (c: typeof cand[number], t: Term) => (isSea(t) ? c.seaOk && !c.major : !c.halves || c.halves.has(half(t)));
+  // 들을 수 있는 학기: 계절학기는 계절 허용 과목(교양)만, 정규학기는 개설 학기(1·2학기, 달력 기준)가 맞아야 하며,
+  // 교양 e-러닝은 policy.elearning.minOrd 미만 학기(1~2학년)에는 들을 수 없다
+  const canIn = (c: typeof cand[number], t: Term) => {
+    if (isSea(t)) return c.seaOk && !c.major;
+    if (c.halves && !c.halves.has(half(t))) return false;
+    if (c.elearn && !c.major && eRule?.minOrd != null && (ordOf.get(t) ?? 99) < eRule.minOrd) return false;
+    return true;
+  };
 
   // 못 채운 칸: 학점·과목 수 칸, 또는 고르기 묶음. 입력값 확인(평점·인증)은 추천으로 못 채우므로 뺀다
   const failing = (a: Audit) => {
@@ -190,15 +271,15 @@ function prepare(p: Profile, es: Enrollment[], ctx: Ctx, opts: PlanOpts) {
   const fWeight = (f: { program: string; r: Result }) =>
     (f.r.kind === 'all' ? UNIT.group : UNIT[f.r.kind as 'credits' | 'courses']) * imp(Math.max(0, ...leafIdx(f).map(i => L0[i].w)));
   const shortfall = (fs: ReturnType<typeof failing>) => fs.reduce((a, f) => a + Math.max(0, f.r.need - f.r.have) * fWeight(f), 0);
-  const withRows = (rs: { code: string; term: Term }[]) => [...es, ...rs.map(r => asPlan(r.code, r.term))];
+  const withRows = (rs: { code: string; term: Term; cat?: string }[]) => [...es, ...rs.map(r => asPlan(r.code, r.term, r.cat))];
   return {
-    policy, progs, base, L0, fm, fut, sea, terms, order, lim, baseLoad, minOf, ordOf, nowOrd, cand, canIn,
+    policy, progs, base, L0, fm, fut, sea, terms, order, lim, baseLoad, eLimOf, eBaseLoad, minOf, ordOf, nowOrd, cand, canIn, warnCut, overBlocked,
     failing, leafIdx, fKey, shortfall, withRows, pairs, carryOf, carry0,
   };
 }
 
 // 임의의 추천 행(예: 현재 앱 수뭉이 결과)을 같은 척도로 채점한다
-export function score(p: Profile, es: Enrollment[], ctx: Ctx, opts: PlanOpts, rows: { code: string; term: Term }[]) {
+export function score(p: Profile, es: Enrollment[], ctx: Ctx, opts: PlanOpts, rows: { code: string; term: Term; cat?: string }[]) {
   const P = prepare(p, es, ctx, opts), after = audit(p, P.withRows(rows), ctx), fails = P.failing(after);
   return { after, fails: fails.map(f => P.fKey(f)), shortfall: P.shortfall(fails) };
 }
@@ -216,8 +297,10 @@ export function plan(p: Profile, es: Enrollment[], ctx: Ctx, opts: PlanOpts = {}
   const minCr = (fs: Filter[]) => Math.min(...cand.filter(c => fs.some(f => fm(c.it, f))).map(c => c.cr), Infinity);
   type Need = { fs: Filter[]; cr: number };
   const needs: Need[] = [], groups = new Map<object, Leaf[]>();
+  // 졸업 요건 프로그램(주전공·다전공·부전공·마이크로전공 등, 관심 트랙 제외)의 칸을 모두 센다.
   // 들을 과목이 없는 칸(예: 다전공 데이터 없음)은 하한에서 뺀다
-  for (const l of L0.filter((l, i) => l.program === P.progs[0]?.id && !l.total && l.need > l.have && cand.some(c => c.M[i]))) {
+  const reqProg = new Set(P.progs.filter(g => g.role !== 'track').map(g => g.id));
+  for (const l of L0.filter((l, i) => reqProg.has(l.program) && !l.total && l.need > l.have && cand.some(c => c.M[i]))) {
     if (l.group) { (groups.get(l.group) || groups.set(l.group, []).get(l.group)!).push(l); continue; }
     const cr = l.kind === 'credits' ? l.need - l.have : (l.need - l.have) * minCr([l.of]);
     if (Number.isFinite(cr)) needs.push({ fs: [l.of], cr });
@@ -239,6 +322,12 @@ export function plan(p: Profile, es: Enrollment[], ctx: Ctx, opts: PlanOpts = {}
     }
     if (ok) lbCat = Math.max(lbCat, s);
   }
+  else {
+    // 칸이 많으면 학점이 큰 칸부터 겹치지 않는 것만 탐욕으로 고른다(최적은 아니어도 겹치지 않는 묶음이라 여전히 하한)
+    const chosen: number[] = [];
+    for (const a of needs.map((_, i) => i).sort((x, y) => needs[y].cr - needs[x].cr))
+      if (chosen.every(b => apart[a][b])) { chosen.push(a); lbCat += needs[a].cr; }
+  }
   const lb = Math.max(total0 ? Math.max(0, total0.need - total0.have) : 0, lbMin, lbCat);
   const capacity = terms.reduce((a, t) => a + Math.max(0, lim[t] - baseLoad[t]), 0);
 
@@ -250,10 +339,13 @@ export function plan(p: Profile, es: Enrollment[], ctx: Ctx, opts: PlanOpts = {}
     const sum = (ts: [number, string][]) => ts.filter(([c]) => c !== 0)
       .map(([c, v], i) => `${c < 0 ? '-' : i ? '+' : ''} ${num(Math.abs(c))} ${v}`).join(' ') || '0 zero';
     // 대칭 제거: 모델에 들어가는 성질(학점·채우는 칸·계절 가능·전공·개설 학기·관심·권장 학기)이 모두 같은 후보는 구별되지 않으므로
-    // "그 묶음에서 학기 t에 몇 과목" 정수 변수 하나로 바꾼다. 해 공간이 같아 정확성은 그대로이고 변수가 크게 준다
+    // "그 묶음에서 학기 t에 몇 과목" 정수 변수 하나로 바꾼다. 공통 과목(같은 학수번호가 2개 이상 후보에 등장)은 별도 변수로 분리해 1회 제한을 건다
+    const codeCnt = new Map<string, number>();
+    for (const c of cand) codeCnt.set(c.row.c, (codeCnt.get(c.row.c) ?? 0) + 1);
     const cls = new Map<string, Cand[]>();
     for (const c of cand) {
-      const k = [c.cr, c.M.map(b => +b).join(''), +c.seaOk, +c.major, c.halves ? [...c.halves].sort().join('') : '*', +c.interest, c.defOrd ?? ''].join('|');
+      const dup = (codeCnt.get(c.row.c) ?? 0) > 1 ? c.row.c : '';
+      const k = [c.cr, c.M.map(b => +b).join(''), +c.seaOk, +c.major, +c.elearn, c.halves ? [...c.halves].sort().join('') : '*', +c.interest, c.defOrd ?? '', +c.sharedAlt, dup].join('|');
       (cls.get(k) || cls.set(k, []).get(k)!).push(c);
     }
     const classes = [...cls.values()], vars: [number, Term, string][] = []; // vars: [묶음 번호, 학기, 변수 이름]
@@ -263,18 +355,25 @@ export function plan(p: Profile, es: Enrollment[], ctx: Ctx, opts: PlanOpts = {}
         if (!canIn(c, t)) return;
         const v = `n${i}_${k}`; vars.push([i, t, v]);
         if (g.length === 1) bin.push(v); else { ints.push(v); bnd.push(`0 <= ${v} <= ${g.length}`); }
-        // ④ 취향(합쳐도 1학점보다 훨씬 작게): 계절학기 0.0005, 권장 학기에서 떨어진 학기 수 × 0.0001, 관심 트랙 −0.0002
+        // ④ 취향(합쳐도 1학점보다 훨씬 작게): 계절학기 0.0005, 권장 학기에서 떨어진 학기 수 × 0.0001, 관심 트랙 −0.0002, 공통과목 다전공 배정 +0.00002(고유 과목 우선)
         const dev = c.defOrd
           ? Math.abs((P.ordOf.get(t) ?? (P.ordOf.get(t.slice(0, 4) + (t.endsWith('S') ? '-1' : '-2')) ?? 0) + 0.5) - Math.max(c.defOrd, P.nowOrd + 1))
           : 0;
         // ③ 추천 학점(0학점 과목도 아주 작은 비용 0.00001을 둬 불필요한 0학점 과목이 끼지 않게)
-        obj.push(`+ ${num(c.cr + (isSea(t) ? 0.0005 : 0) + 0.0001 * dev - (c.interest ? 0.0002 : 0) + 0.00001)} ${v}`);
+        obj.push(`+ ${num(c.cr + (isSea(t) ? 0.0005 : 0) + 0.0001 * dev - (c.interest ? 0.0002 : 0) + (c.sharedAlt ? 0.00002 : 0) + 0.00001)} ${v}`);
       });
     });
     classes.forEach((g, i) => {
       const vs = vars.filter(x => x[0] === i).map(x => x[2]);
       if (vs.length > 1 || g.length > 1) cons.push(`once${i}: ${vs.join(' + ') || '0 zero'} <= ${g.length}`);
     });
+    // 공통 과목(주전공·다전공 양쪽 후보가 있는 학수번호)은 이수구분과 상관없이 통틀어 최대 1번만 추천한다
+    let ci = 0;
+    for (const [code, cnt] of codeCnt) {
+      if (cnt <= 1) continue;
+      const vs = vars.filter(([i]) => classes[i][0].row.c === code).map(x => x[2]);
+      if (vs.length > 1) cons.push(`co${ci++}: ${vs.join(' + ')} <= 1`);
+    }
     // 학점 이월: 앞 학기 a의 남은 학점 c(0~max)를 뒤 학기 b 상한에 더한다. z = 앞 학기 신청학점이 최소 이상(이월 자격).
     // 남은 학점 제약은 z = 1일 때만 묶는다(M: 초과 신청 학기는 termMax를 넘을 수 있다). c는 목적함수에 없어 ①~④ 우선순위는 그대로
     const cIn = new Map<Term, string>(), Cp = P.policy.carry;
@@ -295,23 +394,64 @@ export function plan(p: Profile, es: Enrollment[], ctx: Ctx, opts: PlanOpts = {}
       // ② 학기 최소학점(약한 제약): 못 채우면 부족분 m에 10씩 벌점. 강한 제약으로 두면 들을 과목이 모자란 학기에 해가 없어진다
       const mn = isSea(t) ? 0 : minOf(t) - baseLoad[t];
       if (mn > 0) { cons.push(`min${k}: ${sum(ts)} + m${k} >= ${num(mn)}`); obj.push(`+ 10 m${k}`); }
+      // 원격수업(e-러닝) 학기당 최대 학점 제약(4학년 내국인은 면제)
+      const eLim = P.eLimOf(t);
+      if (Number.isFinite(eLim)) {
+        const esT = vars.filter(x => x[1] === t && classes[x[0]][0].elearn && classes[x[0]][0].cr > 0).map(([i, , v]) => [classes[i][0].cr, v] as [number, string]);
+        if (esT.length) cons.push(`el${k}: ${sum(esT)} <= ${num(Math.max(0, eLim - P.eBaseLoad[t]))}`);
+      }
     });
     // ① 요건 부족분: 칸마다 부족분 변수 s를 두고 ×1000(척도 UNIT·가중치 imp 반영) 벌점. 못 채우는 칸이 있어도 해는 나오고 slack으로 보고된다
     const slackName = new Map<string, string>(), coef = (l: Leaf, c: Cand) => (l.kind === 'credits' ? c.cr : 1);
     const terms4 = (i: number) => vars.filter(([g]) => classes[g][0].M[i]).map(([g, , v]) => [coef(L0[i], classes[g][0]), v] as [number, string]);
-    const grp = new Map<object, number[]>();
+    const grp = new Map<NonNullable<Leaf['group']>, number[]>();
     L0.forEach((l, i) => {
+      if (l.group) {
+        if (l.group.rem <= 0) return;
+        if (l.rem > 0 || l.group.disjoint) (grp.get(l.group) || grp.set(l.group, []).get(l.group)!).push(i);
+        return;
+      }
       if (l.rem <= 0) return;
-      if (l.group) { (grp.get(l.group) || grp.set(l.group, []).get(l.group)!).push(i); return; }
       const s = `s${i}`; slackName.set(`${l.program}.${l.id}`, s);
       cons.push(`r${i}: ${sum(terms4(i))} + ${s} >= ${num(l.rem)}`);
       obj.push(`+ ${num(1000 * UNIT[l.kind] * imp(l.w))} ${s}`);
     });
-    // 고르기 묶음(예: 균형 3/5): 하위 칸 i를 다 채우면 y_i = 1, y 합 + 부족분 ≥ 남은 개수
-    let gi = 0;
+    // 고르기 묶음(예: 균형 3/5, 마이크로전공 2개): 하위 칸 i를 다 채우면 y_i = 1, y 합 + 부족분 ≥ 남은 개수.
+    // disjoint(마이크로전공): 같은 과목을 쓰는 두 하위 칸은 동시에 y = 1이 될 수 없다(audit.ts disjointMax와 일치)
+    let gi = 0, dj = 0;
     for (const [g, idx] of grp) {
-      const need = (g as { rem: number }).rem; if (need <= 0) continue; gi++;
-      const ys = idx.map(i => { const y = `y${i}`; bin.push(y); cons.push(`g${i}: ${sum(terms4(i))} - ${num(L0[i].rem)} ${y} >= 0`); return y; });
+      const need = g.disjoint ? g.need : g.rem; if (g.rem <= 0) continue; gi++;
+      const ys = idx.map(i => {
+        const y = `y${i}`; bin.push(y);
+        if (L0[i].rem > 0) cons.push(`g${i}: ${sum(terms4(i))} - ${num(L0[i].rem)} ${y} >= 0`);
+        return y;
+      });
+      if (g.disjoint) {
+        const seenHit = new Set<string>();
+        // 이미 들은 과목이 두 하위 칸에 동시에 걸치면 두 칸을 함께 고를 수 없다
+        for (const it of P.base.items) {
+          if (it.out || it.lump) continue;
+          const hit = idx.filter(i => fm(it, L0[i].of));
+          if (hit.length < 2) continue;
+          const k = hit.join(','); if (seenHit.has(k)) continue; seenHit.add(k);
+          cons.push(`djt${++dj}: ${hit.map(i => `y${i}`).join(' + ')} <= 1`);
+        }
+        // 추천 후보 묶음 q가 두 하위 칸에 동시에 걸치면, q에서 한 과목이라도 들을 때 그중 최대 1개 칸만 고를 수 있다
+        classes.forEach((clsG, q) => {
+          const hit = idx.filter(i => clsG[0].M[i]);
+          if (hit.length < 2) return;
+          const vs = vars.filter(x => x[0] === q).map(x => x[2]);
+          if (!vs.length) return;
+          const m = hit.length - 1;
+          if (clsG.length === 1) {
+            cons.push(`djc${++dj}: ${hit.map(i => `y${i}`).join(' + ')} + ${m} ${vs.join(` + ${m} `)} <= ${hit.length}`);
+          } else {
+            const u = `du${++dj}`; bin.push(u);
+            cons.push(`dju${dj}: ${vs.join(' + ')} - ${clsG.length} ${u} <= 0`);
+            cons.push(`djc${dj}: ${hit.map(i => `y${i}`).join(' + ')} + ${m} ${u} <= ${hit.length}`);
+          }
+        });
+      }
       const s = `sg${gi}`, any = L0[idx[0]], prog = any.program;
       // 묶음 id는 평가기 결과에서 그 하위 칸의 부모 id(예: 'bal')
       const parent = P.base.programs.find(x => x.id === prog)!.result;
@@ -336,7 +476,7 @@ export function plan(p: Profile, es: Enrollment[], ctx: Ctx, opts: PlanOpts = {}
       const cnt = Math.round((r.Columns[v] as any)?.Primal ?? 0);
       for (let j = 0; j < cnt; j++) {
         const at = next.get(i) ?? 0, c = classes[i][at]; next.set(i, at + 1);
-        out.push({ term: t, code: c.row.c, name: c.it.name, cr: c.cr, why: L0.filter((l, li) => c.M[li] && l.rem > 0).map(l => l.id) });
+        out.push({ term: t, code: c.row.c, name: c.it.name, cr: c.cr, why: L0.filter((l, li) => c.M[li] && l.rem > 0 && (!l.group || l.group.rem > 0)).map(l => l.id), ...(c.it.cat ? { cat: c.it.cat } : {}) });
       }
     }
     const slack: Record<string, number> = {};
@@ -347,8 +487,8 @@ export function plan(p: Profile, es: Enrollment[], ctx: Ctx, opts: PlanOpts = {}
   // ── 6-3. 대체: 가중 탐욕(현재 앱 수뭉이 순서) → 1과목 수리 ──
   // 정확성 보장은 없다. 풀이기가 없을 때도 계획이 비지 않게 하는 안전망이고, 결과는 평가기로 다시 판정한다
   function greedy() {
-    const L = cloneL(L0), load = { ...baseLoad }, used = new Set<Cand>(), out: PlanRow[] = [], totalL = totalOf(L);
-    const fits = (c: Cand, t: Term) => load[t] + c.cr <= lim[t] && canIn(c, t);
+    const L = cloneL(L0), load = { ...baseLoad }, eLoad = { ...P.eBaseLoad }, used = new Set<string>(), out: PlanRow[] = [], totalL = totalOf(L);
+    const fits = (c: Cand, t: Term) => load[t] + c.cr <= lim[t] && (!c.elearn || eLoad[t] + c.cr <= P.eLimOf(t)) && canIn(c, t);
     // 학기 고르기(현재 앱 place 순서: 원하는 학기 → 권장 학기 → 가장 덜 찬 정규학기)
     const place = (c: Cand, want?: Term, regOnly = false) => {
       const ok = (regOnly ? fut : terms).filter(t => fits(c, t)); if (!ok.length) return null;
@@ -358,7 +498,7 @@ export function plan(p: Profile, es: Enrollment[], ctx: Ctx, opts: PlanOpts = {}
     };
     const live = (l: Leaf) => l.rem > 0 && (!l.group || l.group.rem > 0);
     const add = (c: Cand, t: Term, why: string[]) => {
-      used.add(c); load[t] += c.cr; out.push({ term: t, code: c.row.c, name: c.it.name, cr: c.cr, why });
+      used.add(c.row.c); load[t] += c.cr; if (c.elearn) eLoad[t] += c.cr; out.push({ term: t, code: c.row.c, name: c.it.name, cr: c.cr, why, ...(c.it.cat ? { cat: c.it.cat } : {}) });
       L.forEach((l, i) => {
         if (!c.M[i]) return;
         const was = l.rem > 0; l.rem -= l.kind === 'credits' ? c.cr : 1;
@@ -369,7 +509,7 @@ export function plan(p: Profile, es: Enrollment[], ctx: Ctx, opts: PlanOpts = {}
     const futDef = (c: Cand) => (c.defOrd ?? 0) > P.nowOrd ? 1 : 0, defK = (c: Cand) => (c.defOrd ? -c.defOrd : -9);
     // ① 특정 과목 요건(예: 캡스톤): 권장 학기에 먼저
     for (const l of L.filter(l => l.kind === 'courses' && l.of.codes && !l.of.names && live(l)))
-      for (const c of cand.filter(c => !used.has(c) && c.M[L.indexOf(l)])) {
+      for (const c of cand.filter(c => !used.has(c.row.c) && c.M[L.indexOf(l)])) {
         if (!live(l)) break;
         const t = place(c, c.def, true); if (t) add(c, t, contrib(c).map(x => x.id));
       }
@@ -379,9 +519,9 @@ export function plan(p: Profile, es: Enrollment[], ctx: Ctx, opts: PlanOpts = {}
     for (let guard = 0; guard < 400; guard++) {
       let best: Cand | null = null, bk: number[] = [];
       for (const c of cand) {
-        if (used.has(c) || skipped.has(c)) continue;
+        if (used.has(c.row.c) || skipped.has(c)) continue;
         const sc = contrib(c).reduce((a, l) => a + l.w, 0); if (!sc) continue;
-        const k = [sc, c.interest ? 1 : 0, futDef(c), defK(c), c.cr]; if (!best || gt(k, bk)) { best = c; bk = k; }
+        const k = [sc, c.interest ? 1 : 0, futDef(c), defK(c), c.cr, c.sharedAlt ? 0 : 1]; if (!best || gt(k, bk)) { best = c; bk = k; }
       }
       if (!best) break;
       const t = place(best); if (!t) { skipped.add(best); continue; }
@@ -389,7 +529,7 @@ export function plan(p: Profile, es: Enrollment[], ctx: Ctx, opts: PlanOpts = {}
     }
     // ③ 남은 졸업학점 ④ 학기 최소 신청학점
     const fit = (cr: number, want: number) => (cr >= want ? 100 - (cr - want) : cr);
-    const filler = (want: number) => cand.filter(c => !used.has(c)).sort((a, b) =>
+    const filler = (want: number) => cand.filter(c => !used.has(c.row.c) && !c.sharedAlt).sort((a, b) =>
       +b.interest - +a.interest || +b.major - +a.major || futDef(b) - futDef(a)
       || fit(b.cr, want || 3) - fit(a.cr, want || 3) || (a.defOrd ?? 9) - (b.defOrd ?? 9));
     for (let guard = 0; guard < 60 && totalL && totalL.rem > 0; guard++) {
@@ -407,19 +547,20 @@ export function plan(p: Profile, es: Enrollment[], ctx: Ctx, opts: PlanOpts = {}
     let after = audit(p, P.withRows(out), ctx), fails = P.failing(after), repaired = 0, budget = 40;
     for (let round = 0; round < 6 && fails.length && budget > 0; round++) {
       const idx = P.leafIdx(fails[0]); let fixed = false;
-      for (const c of cand.filter(c => !used.has(c) && idx.some(i => c.M[i])).slice(0, 20)) {
-        const t = place(c), tries: PlanRow[][] = t ? [[...out, { term: t, code: c.row.c, name: c.it.name, cr: c.cr, why: ['repair'] }]] : [];
+      for (const c of cand.filter(c => !used.has(c.row.c) && idx.some(i => c.M[i])).slice(0, 20)) {
+        const t = place(c), rowNew: PlanRow | null = t ? { term: t, code: c.row.c, name: c.it.name, cr: c.cr, why: ['repair'], ...(c.it.cat ? { cat: c.it.cat } : {}) } : null;
+        const tries: PlanRow[][] = rowNew ? [[...out, rowNew]] : [];
         for (const r of out) {
           if (tries.length >= 8) break;
           if (load[r.term] - r.cr + c.cr > lim[r.term] || !canIn(c, r.term)) continue;
-          tries.push(out.map(x => x === r ? { term: r.term, code: c.row.c, name: c.it.name, cr: c.cr, why: ['repair'] } : x));
+          tries.push(out.map(x => x === r ? { term: r.term, code: c.row.c, name: c.it.name, cr: c.cr, why: ['repair'], ...(c.it.cat ? { cat: c.it.cat } : {}) } : x));
         }
         for (const rs of tries) {
           if (budget-- <= 0) break;
           const a = audit(p, P.withRows(rs), ctx), fs2 = P.failing(a);
           if (fs2.length < fails.length) {
             out.length = 0; out.push(...rs); after = a; fails = fs2; repaired++; fixed = true;
-            used.clear(); rs.forEach(r => { const cc = cand.find(x => x.row.c === r.code); if (cc) used.add(cc); });
+            used.clear(); rs.forEach(r => used.add(r.code));
             Object.keys(load).forEach(tt => { load[tt] = baseLoad[tt] + rs.filter(r => r.term === tt).reduce((a2, r) => a2 + r.cr, 0); });
             break;
           }
@@ -447,20 +588,83 @@ export function plan(p: Profile, es: Enrollment[], ctx: Ctx, opts: PlanOpts = {}
     return { program: f.program, id: f.r.id, label: f.r.label, gap: f.r.need - f.r.have, reachable };
   });
   out.sort((a, b) => order(a.term) - order(b.term));
-  // 바꾸기 후보(키 '학기|학수번호'): 추천 과목이 채우는 요건 칸(졸업 학점 제외)을 모두 채우고, 학점이 같거나 많고,
-  // 그 학기에 들을 수 있고 학기 상한을 넘지 않는 다른 후보. 그래서 바꿔도 요건 판정은 나빠지지 않는다
-  const inOut = new Set(out.map(r => r.code)), byCode = new Map(cand.map(c => [c.row.c, c])), alts: Record<string, Alt[]> = {};
+  // 바꾸기 후보(키 '학기|학수번호'): 추천 과목을 다른 후보로 바꿔도 요건 부족분·학기 최소학점 부족분이 늘지 않고,
+  // 이월을 포함한 해당 학기 상한과 다음 학기 이월 상한을 넘지 않는 후보. 이미 여유가 있는 요건 칸(예: 전공심화 초과, 끝난 묶음)은 잠그지 않는다
+  const inOut = new Set(out.map(r => r.code)), byKey = new Map(cand.map(c => [`${c.row.c}|${c.it.cat}`, c])), byCode = new Map(cand.map(c => [c.row.c, c])), alts: Record<string, Alt[]> = {};
+  const rowCand = (r: PlanRow) => byKey.get(`${r.code}|${r.cat ?? ''}`) ?? byCode.get(r.code);
+  const liveL = (l: Leaf) => l.rem > 0 && (!l.group || l.group.rem > 0);
+  const got = L0.map((l, i) => out.reduce((s, r) => { const cc = rowCand(r); return s + (cc?.M[i] ? (l.kind === 'credits' ? cc.cr : 1) : 0); }, 0));
+  const grpLeaves = new Map<NonNullable<Leaf['group']>, number[]>();
+  L0.forEach((l, i) => { if (l.group && l.group.rem > 0) (grpLeaves.get(l.group) || grpLeaves.set(l.group, []).get(l.group)!).push(i); });
+  const grpGot = new Map<NonNullable<Leaf['group']>, number>();
+  for (const [g, idx] of grpLeaves) grpGot.set(g, idx.filter(i => L0[i].rem > 0 && got[i] >= L0[i].rem).length);
+  const donorNext = new Map(P.pairs);
+  const eLoadOut = { ...P.eBaseLoad };
+  for (const r of out) { const cc = rowCand(r); if (cc?.elearn) eLoadOut[r.term] = (eLoadOut[r.term] ?? 0) + r.cr; }
   for (const r of out) {
-    const c = byCode.get(r.code); if (!c) continue;
-    r.keys = L0.filter((l, i) => c.M[i] && l.rem > 0).map(l => `${l.program}.${l.id}`); if (c.it.cat) r.cat = c.it.cat;
-    const need = L0.map((l, i) => (c.M[i] && l.rem > 0 && !l.total ? i : -1)).filter(i => i >= 0);
-    const xs = cand.filter(x => x !== c && !inOut.has(x.row.c) && x.cr >= c.cr && canIn(x, r.term) && load[r.term] - c.cr + x.cr <= lim[r.term]
-      && need.every(i => x.M[i]) && (need.length > 0 || x.major === c.major))
-      .sort((a, b) => +b.interest - +a.interest || a.cr - b.cr || (a.defOrd ?? 99) - (b.defOrd ?? 99)).slice(0, 12);
+    const c = rowCand(r); if (!c) continue;
+    r.keys = L0.filter((l, i) => c.M[i] && liveL(l)).map(l => `${l.program}.${l.id}`); if (c.it.cat) r.cat = c.it.cat;
+    // 비-묶음 칸: c를 뺐을 때 남은 기여(got[i] - dc)가 l.rem보다 작아지면 x가 그만큼 메워야 한다
+    const reqLeaf: { i: number; minAdd: number }[] = [];
+    for (let i = 0; i < L0.length; i++) {
+      const l = L0[i];
+      if (l.group || l.rem <= 0 || !c.M[i]) continue;
+      const dc = l.kind === 'credits' ? c.cr : 1, afterDrop = got[i] - dc;
+      if (afterDrop < l.rem) reqLeaf.push({ i, minAdd: Math.min(dc, l.rem - afterDrop) });
+    }
+    // 고르기 묶음: c를 빼서 묶음 충족 개수가 g.rem 아래로 떨어지면 x가 같은 칸이나 다른 미충족 칸을 채워야 한다
+    const reqGrp: { g: NonNullable<Leaf['group']>; lost: number[]; needRecover: number; allIdx: number[] }[] = [];
+    for (const [g, idx] of grpLeaves) {
+      const lost = idx.filter(i => L0[i].rem > 0 && c.M[i] && got[i] >= L0[i].rem && got[i] - (L0[i].kind === 'credits' ? c.cr : 1) < L0[i].rem);
+      if (!lost.length) continue;
+      const gNow = grpGot.get(g) ?? 0;
+      if (gNow - lost.length < g.rem) reqGrp.push({ g, lost, needRecover: Math.min(lost.length, g.rem - (gNow - lost.length)), allIdx: idx });
+    }
+    const nextT = donorNext.get(r.term), minKeep = isSea(r.term) ? 0 : Math.min(load[r.term], minOf(r.term));
+    const okAlt = (x: Cand) => {
+      if (x === c || inOut.has(x.row.c) || !canIn(x, r.term)) return false;
+      const nl = load[r.term] - c.cr + x.cr;
+      if (nl > limOut[r.term] || nl < minKeep) return false;
+      if (x.elearn && (eLoadOut[r.term] ?? 0) - (c.elearn ? c.cr : 0) + x.cr > P.eLimOf(r.term)) return false;
+      if (nextT && load[nextT] > lim[nextT] + P.carryOf(r.term, nl)) return false;
+      for (const { i, minAdd } of reqLeaf) {
+        const dx = x.M[i] ? (L0[i].kind === 'credits' ? x.cr : 1) : 0;
+        if (dx < minAdd) return false;
+      }
+      for (const { g, lost, needRecover, allIdx } of reqGrp) {
+        if (g.disjoint) {
+          // 겹침 금지 묶음은 보수적으로: 빠진 칸을 그대로 채우고 다른 충족 칸과 겹치지 않는 후보만
+          if (!lost.every(i => x.M[i] && got[i] - (L0[i].kind === 'credits' ? c.cr : 1) + (L0[i].kind === 'credits' ? x.cr : 1) >= L0[i].rem)) return false;
+          if (allIdx.some(j => !lost.includes(j) && (L0[j].rem <= 0 || got[j] >= L0[j].rem) && x.M[j])) return false;
+        } else {
+          // 일반 고르기 묶음(예: 균형 3/5): 빠진 칸을 다시 채우거나, 아직 못 채운 다른 하위 칸을 새로 채우면 유지된다
+          let rec = 0;
+          for (const j of allIdx) {
+            if (L0[j].rem <= 0 || !x.M[j]) continue;
+            const dx = L0[j].kind === 'credits' ? x.cr : 1;
+            if (lost.includes(j)) {
+              const dc = L0[j].kind === 'credits' ? c.cr : 1;
+              if (got[j] - dc + dx >= L0[j].rem) rec++;
+            } else if (got[j] < L0[j].rem && got[j] + dx >= L0[j].rem) {
+              rec++;
+            }
+          }
+          if (rec < needRecover) return false;
+        }
+      }
+      return true;
+    };
+    const seenAlt = new Set<string>();
+    const xs = cand.filter(okAlt)
+      .sort((a, b) => +(a.sharedAlt) - +(b.sharedAlt) || +(b.major === c.major) - +(a.major === c.major) || +b.interest - +a.interest
+        || Math.abs(a.cr - c.cr) - Math.abs(b.cr - c.cr) || (a.defOrd ?? 99) - (b.defOrd ?? 99))
+      .filter(x => !seenAlt.has(x.row.c) && (seenAlt.add(x.row.c), true))
+      .slice(0, 12);
     if (xs.length) alts[`${r.term}|${r.code}`] = xs.map(x => ({ code: x.row.c, name: x.it.name, cr: x.cr, ...(x.it.cat ? { cat: x.it.cat } : {}) }));
   }
   return {
     alts, rows: out, fut, sea, load, lim: limOut, carry, lb, capacity, unmet, shortfall: P.shortfall(fails), after,
     repaired: g?.repaired ?? 0, strategy: ex ? 'milp' : 'greedy', ...(ex ? { exact: ex.info } : {}),
+    ...(P.warnCut ? { warnCut: P.warnCut } : {}), ...(P.overBlocked ? { overBlocked: P.overBlocked } : {}),
   };
 }

@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import path from 'node:path';
 import { loadUniv, ROOT } from './load.node.ts';
 import { audit, find } from './audit.ts';
+import { plan } from './plan.ts';
 import type { Enrollment, Profile } from './types.ts';
 
 const ctx = loadUniv(path.join(ROOT, 'data', 'smu-cheonan'));
@@ -25,4 +26,11 @@ test('카탈로그에 없는 과목도 샘물 교양영역으로 핵심·균형�
 test('직접 고친 영역이 샘물 값보다, 모르는 샘물 값은 카탈로그로', () => {
   assert.equal(find(r([{ ...gone[0], area: '일반교양' }]), 'core')!.have, 0);
   assert.equal(find(r([{ ...gone[0], cultArea: '균형교양' }]), 'core')!.have, 0); // 대응 없는 이름 + 카탈로그에도 없음
+});
+
+test('샘물 교양영역 괄호 안 과목명(akey)으로 이미 들은 과목은 다시 추천하지 않는다', () => {
+  const q: Profile = { univ: 'smu-cheonan', catalogYear: 2025, admission: 'freshman', student: 'domestic', startSemester: 1, programs: [{ id: 'software', role: 'primary' }], now: '2025-2', leaves: [], checks: {} };
+  const es: Enrollment[] = [{ name: '예전과목명', credits: 3, term: '2025-1', category: '교선', cultArea: '균형(인문)(세계문화의이해)', grade: 'A0' }];
+  const P = plan(q, es, ctx);
+  assert.ok(!P.rows.some(x => x.name.replace(/\s/g, '') === '세계문화의이해'));
 });
