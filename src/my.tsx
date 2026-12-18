@@ -65,7 +65,7 @@ export function MyPage(p: PageProps & AcctProps) {
     <GroupTitle>설정</GroupTitle>
     <List>
       <RowButton I={Pencil} t="정보 수정" sub={me.sno ? '학과·현재 학기·휴학' : '학과·다전공·편입·휴학'} onClick={() => setEdit('info')} />
-      {!!checks.count && <RowButton I={ClipboardCheck} t="직접 입력 항목" sub={`평점·인증 등 ${checks.count}개`} onClick={() => setEdit('checks')} />}
+      {!!checks.count && <RowButton I={ClipboardCheck} t="직접 입력 항목" sub={`인증·비교과 등 ${checks.count}개`} onClick={() => setEdit('checks')} />}
       {adminRole && <RowButton I={Shield} t="학사 문서 관리" sub="챗봇 규정·미해결 질문·권한 관리" onClick={() => { location.hash = '#/admin'; }} />}
     </List>
     <Account {...p} />
@@ -111,7 +111,7 @@ function ProfileForm({ s, dispatch, univ }: PageProps) {
     <div className="flex flex-col gap-3 border-t border-line pt-4">
       <label className={sw}><Switch on={leaveOn} set={v => { setLeaveOn(v); if (!v) set({ leaves: [] }); }} label="휴학한 학기가 있음" />휴학한 학기가 있음</label>
       {leaveOn && <div className="flex flex-wrap gap-1.5" role="group" aria-label="휴학 학기">{leaveTerms.map(t => { const on = me.leaves.includes(t);
-        return <PillToggle key={t} on={on} set={() => set({ leaves: on ? me.leaves.filter(x => x !== t) : [...me.leaves, t].sort((a, b) => termOrd(a) - termOrd(b)) })}>{t.replace('-', '년 ')}학기</PillToggle>; })}</div>}
+        return <PillToggle key={t} on={on} set={() => set({ leaves: on ? me.leaves.filter(x => x !== t) : [...me.leaves, t].sort((a, b) => termOrd(a) - termOrd(b)) })}>{t}</PillToggle>; })}</div>}
     </div>
   </div>;
 }
