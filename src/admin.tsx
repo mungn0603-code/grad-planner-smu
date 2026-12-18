@@ -48,7 +48,7 @@ const ACTION_LABEL: Record<string, string> = {
 };
 
 interface Grant { id: number; role: Role; part_id: number | null; part_name: string | null; dept: string | null; expires_at: string | null }
-interface RoleRow { id: number; user_id: string; role: Role; part_id: number | null; dept: string | null; expires_at: string | null }
+interface RoleRow { id: number; user_id: string; user_name?: string | null; role: Role; part_id: number | null; dept: string | null; expires_at: string | null }
 interface Part { id: number; name: string; chatbot_part_scopes: { id: number; dept: string | null; category: string | null }[] }
 
 interface DocRow {
@@ -80,7 +80,7 @@ interface UnresolvedLog {
 interface PendingAnswer { id: number; dept: string; question: string; answer: string }
 interface OverlapPair { a_id: number; a_title: string; a_years: string; b_id: number; b_title: string; b_years: string; dept: string; cosine_sim: number; year_overlap: boolean }
 interface AuditRow {
-  id: number; actor_id: string | null; actor_role: string; action: string; target_type: string; target_id: number | null;
+  id: number; actor_id: string | null; actor_name?: string | null; actor_role: string; action: string; target_type: string; target_id: number | null;
   dept: string | null; category: string | null; before_data: Record<string, unknown> | null; after_data: Record<string, unknown> | null; created_at: string;
 }
 
@@ -413,7 +413,7 @@ export function AdminPage({ toast }: { toast: (m: string) => void }) {
                     </div>
                     <div className="mt-0.5 flex flex-wrap gap-1.5 text-xs text-muted-foreground">
                       <span>{new Date(a.created_at).toLocaleString('ko-KR')}</span> ·
-                      <button type="button" className="hover:text-brand" onClick={() => setAuditActor(a.actor_id ?? '')}>{ROLE_LABEL[a.actor_role] ?? a.actor_role} {short(a.actor_id)}</button>
+                      <button type="button" className="hover:text-brand" onClick={() => setAuditActor(a.actor_id ?? '')} title={a.actor_id ?? undefined}>{ROLE_LABEL[a.actor_role] ?? a.actor_role}{a.actor_id && ` ${a.actor_name ?? short(a.actor_id)}`}</button>
                       {a.dept && <> · <span>{a.dept}</span></>}
                       {a.after_data?.text_changed === true && <> · <span>본문 바뀜</span></>}
                     </div>
@@ -460,7 +460,9 @@ export function AdminPage({ toast }: { toast: (m: string) => void }) {
             {roles.map(r => (
               <div key={r.id} className="flex items-center justify-between py-2.5 text-sm">
                 <span>
-                  <code>{short(r.user_id)}</code> · <b>{ROLE_LABEL[r.role]}</b>{' '}
+                  {r.user_name
+                    ? <><b>{r.user_name}</b> <code className="text-xs text-muted-foreground">({short(r.user_id)})</code></>
+                    : <code>{short(r.user_id)}</code>} · <b>{ROLE_LABEL[r.role]}</b>{' '}
                   {r.part_id ? parts.find(p => p.id === r.part_id)?.name : r.dept}
                   {r.expires_at && <span className="text-muted-foreground"> · {r.expires_at.slice(0, 10)}까지</span>}
                 </span>
