@@ -111,12 +111,17 @@ flowchart LR
 
 ### 얼마나 맞는지 어떻게 확인했나
 
-| 확인 | 결과 |
-|---|---|
-| 첫 앱과 판정 비교 (40개 학과, 3,700개 사례) | 설명 안 된 불일치 0 ([ADR 0004](docs/decisions/0004-oracle-verification.md)) |
-| 추천 품질 (3,700개 사례) | 하드 제약 위반 0, 최적 증명 3,700/3,700 ([ADR 0003](docs/decisions/0003-ilp-recommendation.md)) |
-| 추천 속도 | p50 28ms · p95 94ms (첫 저장소 측정) |
-| 샘물 기록과 대조 | 이수 기록은 샘물 값을 정답으로 봅니다 ([ADR 0016](docs/decisions/0016-smul-source-of-truth.md)) |
+모든 수치는 측정 대상·표본·시점과 함께 적습니다. 화면·계산 검증 표 7행과 범위 밖 시나리오는 [검증 기준·학사 용어 지도](docs/VERIFICATION.md)에 있습니다.
+
+| 확인 | 결과 | 측정 조건 (기간 · 표본 · 버전) |
+|---|---|---|
+| 첫 앱과 판정 비교 | 설명 안 된 불일치 0 ([ADR 0004](docs/decisions/0004-oracle-verification.md)) | 천안 40개 학과 · 가짜 학생 3,700개 사례 · `npm test` CI 매 PR 재검증 |
+| 추천 품질 | 하드 제약 위반 0, 최적 증명 3,700/3,700 ([ADR 0003](docs/decisions/0003-ilp-recommendation.md)) | 위 3,700개 사례 · HiGHS 정수계획 풀이기 |
+| 추천 속도 | p50 28ms · p95 94ms | 첫 저장소 벤치마크 측정(2026-10, 동일 3,700개 사례) |
+| 학사 챗봇 응답 속도 | 평균 1.04초 ([성능 보고서](docs/reports/chatbot-latency-context-optimization.md)) | 2026-12-11 실측 · 대표 학사 질문 5종 · `gemini-3.5-flash-lite` |
+| 실제 운영 사용 | 실사용자 350명 이상 방문 | 2026-11-08 ~ 2026-12-07 Vercel 운영 집계 (`v1.0.0`~`v1.11.0`) |
+| 화면·상태 경계 | 4상태·부분 합계·가상 분리·챗봇 학적 변경 감지 ([ADR 0049](docs/decisions/0049-honest-status-and-verification.md)) | 2026-12-17 · 검증 표 7행 · 단위 테스트 `src/status.test.ts` |
+| 샘물 기록과 대조 | 이수 기록은 샘물 값을 정답으로 봅니다 ([ADR 0016](docs/decisions/0016-smul-source-of-truth.md)) | 운영 샘물 가져오기 실계정 확인 · 차이 발생 시 `샘물과 다른 학점` 표시 |
 
 모든 PR에서 타입 검사·빌드·엔진 테스트·오라클 해시 검사를 돌리고, 앱 파일이 바뀌면 Android·iOS 빌드도 돌립니다.
 
@@ -188,6 +193,7 @@ GitHub Actions 비밀값 `ANDROID_KEYSTORE`·`ANDROID_KEYSTORE_PASSWORD`는 Andr
 | 문서 | 내용 |
 |---|---|
 | [작업명세서](docs/SPEC.md) | 무엇을, 왜, 어떤 순서로 만드는지. 전공제도 명세, 기능 범위, 개발 규칙, 이식 계획, 테스트 기준 |
+| [검증 기준·학사 용어 지도](docs/VERIFICATION.md) | 화면·계산 검증 표 7행, 범위 밖 시나리오 명시, 상명대 학사 용어·규칙 지도, 검산 10항목 대조표 |
 | [설계 결정 기록](docs/decisions/README.md) | 결정마다 근거와 검토한 대안 (ADR) |
 | [구현 기록](docs/ARCHITECTURE.md) | 첫 버전의 설계·검증 기록 |
 | [핸드오프](docs/handoff/2026-12-08-chatbot-ops.md) | 최근 상태(학사 챗봇 운영 가동·키 위치)와 다음 작업의 시작점 |
