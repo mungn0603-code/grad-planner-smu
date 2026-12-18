@@ -92,6 +92,20 @@ test('학점포기: 정규학기 수가 모자라면 반영하지 않는다', ()
   assert.equal(r.abandon!.gpa, r.final);
 });
 
+test('목표 평점이 없으면 자리가 넉넉해도 기본 최대 3과목까지만 추천한다', () => {
+  // 2학기 개설 과목 4개(모두 C0, 3학점), 자리는 19학점으로 넉넉함
+  const es = [
+    e('HBHA3011', '2023-2', 'D0'),
+    e('HBHA1011', '2023-2', 'C0'),
+    e('HBHA1021', '2023-2', 'C0'),
+    e('HBHA4373', '2023-1', 'C0'),
+  ];
+  const r3 = planRetake(p, es, ctx, room({ '2025-2': 19, '2026-1': 19 }), { expect: 4 })!;
+  assert.equal(r3.rows.length, 3);
+  const rAll = planRetake(p, es, ctx, room({ '2025-2': 19, '2026-1': 19 }), { expect: 4, maxCount: 0 })!;
+  assert.equal(rAll.rows.length, 4);
+});
+
 test('재수강 바꾸기 후보(alts)와 바꾸기 뒤 예상 평점 재계산(applyRetakeSwaps)', () => {
   // 자리 3학점에 2학기 개설 전공 2개: HBHA3011(3학점 D0, 이득 9)과 HBHA1011(3학점 C0, 이득 6), 그리고 1학기 개설 HBHA4373(C0)
   // 정수계획은 이득이 큰 HBHA3011을 고르고, 같은 2학기 자리에 들어가는 HBHA1011만 바꾸기 후보로 준다(1학기 과목 HBHA4373은 제외)
