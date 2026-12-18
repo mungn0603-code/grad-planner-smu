@@ -15,6 +15,8 @@ import { access } from './account.ts';
 import { modeOf, progName, type PageProps } from './state.ts';
 import { parseAnswerBlocks, type InlineSegment } from './chat-format.ts';
 import { formatStamp, isStaleTurn, summaryFingerprint } from './status.ts';
+import { answerCourseQuestion, type LocalCourse } from './chat-local.ts';
+import { flattenRequirements } from './chat-summary.ts';
 import type {
   ChatAskResponse,
   CitationLink,
@@ -82,17 +84,8 @@ function buildAnonymousSummary(p: PageProps): StudentSummary | null {
   const extraPrograms = s.me.ext.map(g => progName(univ, g)).filter(Boolean);
   const gpaVal = a.gpa?.gpa ?? (typeof profile.checks?.gpa === 'number' ? profile.checks.gpa : undefined);
 
-  // 프로그램별 최상위 졸업요건 항목의 숫자 요약만 전달 (과목 코드·이름·성적 미포함)
-  const reqs = a.programs
-    .flatMap(pr => (pr.result.children ?? [pr.result]).map(r => ({
-      label: r.label ?? r.id,
-      have: r.have,
-      done: r.done,
-      need: r.need,
-      ok: r.ok,
-      kind: r.kind,
-    })))
-    .slice(0, 24);
+  // 졸업요건 트리를 펼친 숫자 요약만 전달 (과목 코드·이름·성적 미포함, ADR 0049)
+  const reqs = flattenRequirements(a.programs, id => univ.programs[id]?.name ?? id);
 
   return {
     catalogYear: profile.catalogYear,
@@ -103,6 +96,25 @@ function buildAnonymousSummary(p: PageProps): StudentSummary | null {
     gpa: gpaVal,
     requirements: reqs,
   };
+}
+
+/**
+ * 이 기기의 내 수강 기록(과목명·학점·학기·성적). 브라우저 안에서 과목별 질문에 답할 때만 쓰고 서버로 보내지 않는다(ADR 0049).
+ */
+function buildLocalCourses(p: PageProps): LocalCourse[] {
+  const { s, a } = p;
+  if (!a) return [];
+  return a.items
+    .filter(it => !it.lump && it.name)
+    .map(it => ({
+      name: it.name,
+      credits: it.cr,
+      term: it.term,
+      grade: s.es[it.i]?.grade,
+      category: it.cat || undefined,
+      planned: it.planned,
+      excluded: it.out,
+    }));
 }
 
 interface ChatTurn {
@@ -247,6 +259,16 @@ export function ChatPage(p: PageProps) {
     const userTurn: ChatTurn = { id: `u-${Date.now()}`, role: 'user', text: q };
     setTurns(prev => [...prev, userTurn]);
     setInput('');
+
+    // 과목별 내 성적·학점 질문은 이 기기 기록으로 바로 답한다(외부 전송 없음, ADR 0049)
+    if (activeConsent.mode === 'full' && !selectedDocId) {
+      const local = answerCourseQuestion(q, buildLocalCourses(p));
+      if (local) {
+        setTurns(prev => [...prev, { id: `l-${Date.now()}`, role: 'bot', mode: 'answer', text: local, citations: [] }]);
+        return;
+      }
+    }
+
     setBusy(true);
 
     try {
