@@ -1,12 +1,11 @@
-// 학점 플래너 > 재수강 관리(ADR 0048): 목표 성적(일괄·과목별), 예상 평점, 바로 재수강·대체 과목 묶음 비교, 과목별 효과, 학점포기.
+// 학점 플래너 > 재수강 관리(ADR 0048): 목표 성적(일괄·과목별), 예상 평점, 과목별 효과, 학점포기.
 // 계산은 engine/retake.ts. 대체 과목을 모르는 과목(ask)은 예전 학점으로 계산하지만 화면에는 그렇게 쓰지 않는다(ADR 0018)
-import type { ReactNode } from 'react';
 import { Check, Copy } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import type { Retake, RetakeCand } from '../engine/retake.ts';
 import type { Univ } from '../engine/types.ts';
 import { gpaText, type PageProps, type State } from './state.ts';
-import { Box, BoxTitle, DataTable, Loading, Pill, PillToggle, Switch, cn } from './ui.tsx';
+import { Box, BoxTitle, Loading, Pill, PillToggle, Switch, cn } from './ui.tsx';
 import { Opt } from './major.tsx';
 import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
@@ -49,8 +48,7 @@ export function RetakeBox({ s, dispatch, toast, univ, R, busy, failed, expect }:
       <Opt label="학점 추천"><label className="inline-flex items-center gap-2.5 text-[15px]"><Switch on={rt.on} set={v => set({ on: v })} label="학기 계획에 재수강 과목 넣기" />학기 계획에 재수강 과목 넣기</label></Opt>
     </Box>
     {failed ? <Box className="border-l-4 border-l-bad">재수강을 계산하지 못했어요. 새로고침해 주세요.</Box> : !R ? <Loading /> : <>
-      <Result R={R} top={top} stale={stale} />
-      {R.cands.length > 0 && <Bundles R={R} stale={stale} />}
+      <Result R={R} stale={stale} />
       {R.cands.length > 0 && <Box className={cn('grid gap-1 transition-opacity', stale)}>
         <BoxTitle>과목별로 보기</BoxTitle>
         <ul className="grid">{R.cands.map(c => <Course key={c.code} c={c} all={all} grades={grades} scale={scale} own={!!rt.grades?.[c.code]} setOne={setOne} year={s.me.year} toast={toast} />)}</ul>
@@ -63,31 +61,15 @@ export function RetakeBox({ s, dispatch, toast, univ, R, busy, failed, expect }:
   </>;
 }
 
-function Result({ R, top, stale }: { R: Retake; top: string; stale: string }) {
+function Result({ R, stale }: { R: Retake; stale: string }) {
   const n = R.rows.length + R.held.length, cr = [...R.rows, ...R.held].reduce((x, r) => x + r.cr, 0);
   return <Box className={cn('grid gap-3 p-5 transition-opacity max-sm:p-4', stale)}>
-    <div className="grid gap-0.5"><span className="text-sm font-semibold text-muted-foreground">재수강하면 예상 평점</span>
+    <div className="grid gap-0.5"><span className="text-sm font-semibold text-muted-foreground">재수강하면 예상 평점평균</span>
       <b className="text-[28px] leading-tight font-extrabold tracking-[-0.03em] text-retake tabular-nums">{gpaText(R.final)}<small className="ml-2 text-base font-bold">{up(R.final - R.sets.base)}</small></b>
-      <span className="text-sm text-muted-foreground tabular-nums">재수강 없이 {gpaText(R.sets.base)} · 재수강 {n}과목 {cr}학점{R.held.length > 0 && ` (담은 ${R.held.length}과목 포함)`}</span>
-      {R.cands.length > 0 && <span className="text-sm text-muted-foreground tabular-nums">모두 {top}를 받으면 최대 {gpaText(R.best)}</span>}</div>
+      <span className="text-sm text-muted-foreground tabular-nums">재수강 없이 {gpaText(R.sets.base)} · 추천 {n}과목 {cr}학점{R.held.length > 0 && ` (담은 ${R.held.length}과목 포함)`}</span></div>
     {R.target != null && (R.met ? <p className="flex items-center gap-2 text-sm font-semibold text-ok"><Check className="size-4" />목표 {gpaText(R.target)} 이상이 될 수 있어요.</p>
       : <p className="text-sm font-semibold text-bad">목표 {gpaText(R.target)}까지는 어려워요. 평점을 가장 많이 올리는 과목으로 골랐어요.</p>)}
     {!R.rows.length && <p className="text-sm text-muted-foreground">남은 학기에 넣을 재수강 과목이 없어요.</p>}
-  </Box>;
-}
-
-// 묶음 비교: 대체 과목 묶음은 바로 재수강 묶음 위에 더했을 때 추가로 오르는 폭
-function Bundles({ R, stale }: { R: Retake; stale: string }) {
-  const { base, now, both, nowCr, altCr } = R.sets, nN = R.cands.filter(c => c.set === 'now').length, nA = R.cands.length - nN;
-  const row = (label: ReactNode, cr: number, v: number) => <tr><td className="!text-left font-semibold">{label}</td><td>{cr}학점</td><td className="font-bold text-retake">{up(v)}</td><td>{per(v, cr)}</td></tr>;
-  return <Box className={cn('grid gap-3 transition-opacity', stale)}>
-    <BoxTitle className="mb-1">묶음별로 보기</BoxTitle>
-    <DataTable head={['', '들을 학점', '오르는 폭', '학점당']}>
-      {nN > 0 && row(<>바로 재수강 {nN}과목</>, nowCr, now - base)}
-      {nA > 0 && row(<>대체 과목 {nA}과목 <small className="font-normal text-muted-foreground">따로 신청</small></>, altCr, both - now)}
-      {nN > 0 && nA > 0 && row('둘 다', nowCr + altCr, both - base)}
-    </DataTable>
-    {nN > 0 && nA > 0 && both - now <= (now - base) / 2 && <p className="text-sm text-muted-foreground">대체 과목은 오르는 폭이 작아요. 바로 재수강할 수 있는 과목부터 하는 걸 추천해요.</p>}
   </Box>;
 }
 
