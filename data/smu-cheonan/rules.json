@@ -28276,6 +28276,40 @@
     3
    ],
    "exemptFromOrd": 7
+  },
+  "early": {
+   "sems": [
+    6,
+    7
+   ],
+   "general": {
+    "gpaMin": 4,
+    "majorGpaMin": 4,
+    "majorGpaFromYear": 2021,
+    "applySems": [
+     5,
+     6
+    ],
+    "applyCredits": 108,
+    "applyCreditsBefore": {
+     "year": 2013,
+     "credits": 117
+    },
+    "noTransfer": true
+   },
+   "bsms": {
+    "applySems": [
+     5,
+     7
+    ],
+    "applyGpaMin": 3,
+    "earlyGpaMin": 3.5,
+    "normalGpaMin": 3,
+    "gradCredits": [
+     3,
+     6
+    ]
+   }
   }
  }
 }
