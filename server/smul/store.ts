@@ -2,6 +2,13 @@
 // 키는 HMAC(SMUL_KEY_SECRET, 'id:학번'|'ip:IP'|'ipf:IP') — 학번은 10⁹가지뿐이라 그냥 해시는 되돌릴 수 있다.
 export type Env = Record<string, string | undefined>;
 export const env = (): Env => (globalThis as { process?: { env: Env } }).process?.env ?? {};
+/** 단일 오리진 Origin 검사: Vercel(운영·미리보기)에서는 https://만, 로컬 개발에서는 http://·https:// 허용 */
+export function sameOrigin(req: Request, url: URL, e: Env = env()): boolean {
+  const origin = req.headers.get('origin') ?? '';
+  return e.VERCEL
+    ? origin === `https://${url.host}`
+    : origin === `https://${url.host}` || origin === `http://${url.host}`;
+}
 const hex = (b: ArrayBuffer) => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
 export async function hmac(secret: string, v: string) {
   const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);

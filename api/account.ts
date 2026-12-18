@@ -2,7 +2,7 @@
 // GET ?p=google|kakao&c=<PKCE challenge>  → 소셜 로그인 화면으로 보낸다
 // POST { op: 'token', code, verifier } | { op: 'refresh', rt }             → 세션 { at, rt, exp }
 // POST(Authorization: Bearer at) { op: 'load' } | { op: 'save', data } | { op: 'quit' }
-import { env } from '../server/smul/store.ts';
+import { env, sameOrigin } from '../server/smul/store.ts';
 import { PROVIDERS, authorizeUrl, token, user, load, saveCas, quit } from '../server/account.ts';
 
 const json = (status: number, body: object) => Response.json(body, { status, headers: { 'cache-control': 'no-store' } });
@@ -19,7 +19,7 @@ export default {
       return Response.redirect(authorizeUrl(e, p, c, `${url.origin}/`), 302);
     }
     if (req.method !== 'POST') return json(405, { error: 'GET·POST만 받습니다.' });
-    if ((req.headers.get('origin') ?? '').replace(/^https?:\/\//, '') !== url.host) return json(403, { error: '허용되지 않은 요청이에요.' });
+    if (!sameOrigin(req, url, e)) return json(403, { error: '허용되지 않은 요청이에요.' });
     const text = await req.text();
     if (text.length > MAX) return json(413, { error: '저장할 정보가 너무 커요.' });
     let b: any; try { b = JSON.parse(text); } catch { return json(400, { error: '잘못된 요청이에요.' }); }

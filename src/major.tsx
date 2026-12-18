@@ -20,7 +20,7 @@ export function useWhatIf({ s, univ, ctx }: PageProps, w: WhatIf | undefined) {
   const [cx, setCx] = useState<Ctx | null>(null); // 계획한 프로그램들의 카탈로그
   const ids = w && univ ? toProfile({ ...s.me, ext: w.ext }, univ, w.mds.length > 0).programs.map(p => p.id) : [];
   useEffect(() => { setCx(null); if (!univ || !ids.length) return; let off = false;
-    loadCtx(univ, ids).then(c => { if (!off) setCx(c); }, e => console.error(e)); return () => { off = true; }; }, [univ, ids.join()]); // eslint-disable-line
+    loadCtx(univ, ids).then(c => { if (!off) setCx(c); }, e => console.error(e)); return () => { off = true; }; }, [univ, ids.join()]);
   return useMemo(() => {
     if (!w || !univ || !ctx || !cx || cx.univ !== univ) return null;
     const md = w.mds.map(id => mdRulesOf(univ).find(r => r.id === id)).filter((r): r is MdRule => !!r), A = univ.policy.assign;
@@ -146,7 +146,7 @@ export function CompareBox({ s, univ }: PageProps & { univ: Univ }) {
   const [ids, setIds] = useState<string[]>([]), [cx, setCx] = useState<Ctx | null>(null);
   const me = (id: string): Me => ({ ...s.me, program: id, ext: [], tracks: [], base: undefined });
   useEffect(() => { setCx(null); if (!ids.length) return; let off = false;
-    loadCtx(univ, ids.flatMap(id => toProfile(me(id), univ).programs.map(p => p.id))).then(c => { if (!off) setCx(c); }, e => console.error(e)); return () => { off = true; }; }, [univ, ids.join()]); // eslint-disable-line
+    loadCtx(univ, ids.flatMap(id => toProfile(me(id), univ).programs.map(p => p.id))).then(c => { if (!off) setCx(c); }, e => console.error(e)); return () => { off = true; }; }, [univ, ids.join()]);
   const rows = useMemo(() => !cx ? [] : ids.map(id => {
     try {
       const p = toProfile(me(id), univ);
@@ -154,7 +154,7 @@ export function CompareBox({ s, univ }: PageProps & { univ: Univ }) {
       const moved = reassign(p, s.es, cx, [{ cat: FREE, of: { tags: ['major'], not: { codes } } }]);
       const r = audit(p, s.es.map((e, i) => moved[i] ? { ...e, category: moved[i] } : e), cx).programs[0].result, t = find(r, 'total'), m = find(r, 'major');
       return { id, left: t ? +Math.max(0, t.need - t.have).toFixed(1) : null, major: m ? `${+m.have.toFixed(1)} / ${m.need}` : '—', ok: r.ok };
-    } catch { return { id, left: null, major: '—', ok: null }; } }), [cx, ids, s.es, s.me]); // eslint-disable-line
+    } catch { return { id, left: null, major: '—', ok: null }; } }), [cx, ids, s.es, s.me]);
   return <Collapsible className="group/cmp rounded-2xl border border-line bg-white shadow-card">
     <CollapsibleTrigger className="flex w-full items-center gap-3 p-5 text-left max-sm:p-4"><span className="flex-1"><b className="block text-base font-bold">후보 전공 비교</b><small className="text-[13px] text-muted-foreground">세부전공을 아직 정하지 않았다면</small></span><Caret className="group-data-[state=open]/cmp:rotate-90" /></CollapsibleTrigger>
     <CollapsibleContent className="mx-5 border-t border-line-2 pb-5 max-sm:mx-4">
