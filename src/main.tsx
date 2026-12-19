@@ -17,6 +17,7 @@ import { MyPage } from './my.tsx';
 import { ChatPage } from './chat.tsx';
 import { AdminPage } from './admin.tsx';
 import { start, push, nudge, type Acct } from './account.ts';
+import { ErrorBoundary } from '@/components/ErrorBoundary';
 
 const KEY = 'credit-planner.v1';
 const store = { get: (k: string) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* 저장 불가(사생활 모드 등) */ } } };
@@ -72,7 +73,7 @@ function App() {
     lastSynced.current = JSON.stringify(d);
     dispatch({ t: 'load', s: d });
     if (r.fresh && pageOf() === 'join') location.hash = '#/result'; // 시작 화면에서 불러오기를 눌렀으면 바로 결과로
-  }); }, []); // eslint-disable-line
+  }); }, []);
   // 오류 창(원인·해결·바로 해결 버튼). retry: 다시 시도 버튼이 할 일(없으면 새로고침)
   const [oops, setOops] = useState<{ o: Oops; retry?: () => void } | null>(null);
   const save = (v: State, force = false) => {
@@ -97,14 +98,14 @@ function App() {
     if (!acct || ask || !has(s)) return;
     const t = setTimeout(() => save(s), 1500);
     return () => clearTimeout(t);
-  }, [s, acct, ask]); // eslint-disable-line
+  }, [s, acct, ask]);
 
   // ── 데이터: 대학(상명 천안 고정) → 프로그램 카탈로그 ──
   const [univ, setUniv] = useState<Univ | null>(null), [ctx, setCtx] = useState<Ctx | null>(null), [err, setErr] = useState('');
   const failed = (e: unknown) => { console.error(e); setErr(String(e)); setOops({ o: oopsOf(e) }); };
   useEffect(() => { let off = false; setUniv(null); setCtx(null); setErr('');
     if (s.me.univ) loadUniv(s.me.univ).then(u => { if (!off) setUniv(u); }, failed);
-    return () => { off = true; }; }, [s.me.univ]); // eslint-disable-line
+    return () => { off = true; }; }, [s.me.univ]);
   useEffect(() => { // 학과·연도 기본값(데이터에 있는 값으로)
     if (!univ) return;
     const ps = primaries(univ), program = ps.some(p => p.id === s.me.program) ? s.me.program : ps[0]?.id ?? '';
@@ -115,7 +116,7 @@ function App() {
   const progKey = profile?.programs.map(p => p.id).join() ?? '';
   useEffect(() => { let off = false;
     if (univ && profile) loadCtx(univ, profile.programs.map(p => p.id)).then(c => { if (!off) setCtx(c); }, failed);
-    return () => { off = true; }; }, [univ, progKey]); // eslint-disable-line
+    return () => { off = true; }; }, [univ, progKey]);
   const a = useMemo((): Audit | Error | null => {
     if (!ctx || !profile || ctx.univ !== univ) return null;
     try { return audit(profile, s.es, ctx); } catch (e) { console.error(e); return e as Error; }
@@ -186,4 +187,4 @@ function App() {
   </>;
 }
 
-createRoot(document.getElementById('root')!).render(<StrictMode><App /></StrictMode>);
+createRoot(document.getElementById('root')!).render(<StrictMode><ErrorBoundary><App /></ErrorBoundary></StrictMode>);
