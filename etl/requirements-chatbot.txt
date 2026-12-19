@@ -1,0 +1,12 @@
+# 학사 챗봇 주간 수집·업로드 OCR·Supabase 적재 워크플로(chatbot-sync.yml · chatbot-ingest.yml)용 Python 의존성
+-r requirements.txt
+# psycopg[binary]: Supabase Postgres 연결 및 COPY 적재(ingest_chatbot.py · process_upload.py), LGPL-3.0-only
+psycopg[binary]==3.3.10
+# numpy: 임베딩 정규화 및 청킹 유틸(ingest_chatbot.py · bench/chunk_bench.py), BSD-3-Clause
+numpy==2.5.5
+# rank-bm25: bench/chunk_bench.py 모듈 임포트 의존성, Apache-2.0
+rank-bm25==0.2.2
+# pdf2image: 업로드 스캔 PDF 페이지 이미지 변환(process_upload.py, poppler-utils 필요), MIT
+pdf2image==1.17.1
+# pytesseract: 업로드 스캔 PDF 한국어 OCR(process_upload.py, tesseract-ocr-kor 필요), Apache-2.0
+pytesseract==0.3.13
