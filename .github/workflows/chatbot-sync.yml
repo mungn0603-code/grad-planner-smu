@@ -30,7 +30,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y tesseract-ocr tesseract-ocr-kor poppler-utils
-          pip install -r etl/requirements.txt psycopg[binary] numpy rank_bm25
+          pip install -r etl/requirements-chatbot.txt
 
       - name: Collect latest school rules & notices
         run: |

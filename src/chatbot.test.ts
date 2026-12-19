@@ -17,6 +17,8 @@ import {
 import { handleChatAsk, type ChatServiceDeps } from '../server/chatbot/service.ts';
 import { createLlmClient } from '../server/chatbot/adapters.ts';
 import { parseAnswerBlocks, parseInlineBold } from './chat-format.ts';
+import chatHandler from '../api/chat.ts';
+import { hmac } from '../server/smul/store.ts';
 import {
   DEFAULT_THRESHOLDS,
   sanitizeStudentSummary,
@@ -573,3 +575,132 @@ describe('chat-format 답변 파서 (BotAnswer)', () => {
     assert.equal(/C\d/.test(JSON.stringify(blocks)), false);
   });
 });
+
+describe('api/chat.ts 보안 검사', () => {
+  const BASE_ENV = {
+    SUPABASE_URL: 'https://db.test',
+    SUPABASE_SERVICE_ROLE_KEY: 'svc',
+    SMUL_KEY_SECRET: 'chat-secret',
+    CF_ACCOUNT_ID: 'cf-acc',
+    CF_API_TOKEN: 'cf-tok',
+    GEMINI_API_KEY: 'gem-key',
+  };
+
+  async function withEnv(patch: Record<string, string | undefined>, fn: () => Promise<void>) {
+    const prev = { ...process.env };
+    for (const [k, v] of Object.entries(patch)) {
+      if (v === undefined) delete process.env[k];
+      else process.env[k] = v;
+    }
+    try {
+      await fn();
+    } finally {
+      process.env = prev;
+    }
+  }
+
+  it('Origin 검사: Vercel에서는 https://만 허용하고, 로컬에서는 http://도 허용한다', async () => {
+    await withEnv({ ...BASE_ENV, VERCEL: '1' }, async () => {
+      const rHttp = await chatHandler.fetch(new Request('https://app.test/api/chat', {
+        method: 'POST',
+        headers: { origin: 'http://app.test', 'content-type': 'application/json' },
+        body: JSON.stringify({ op: 'ask', question: '졸업학점' }),
+      }));
+      assert.equal(rHttp.status, 403);
+
+      const rNoScheme = await chatHandler.fetch(new Request('https://app.test/api/chat', {
+        method: 'POST',
+        headers: { origin: 'app.test', 'content-type': 'application/json' },
+        body: JSON.stringify({ op: 'ask', question: '졸업학점' }),
+      }));
+      assert.equal(rNoScheme.status, 403);
+    });
+
+    await withEnv({ ...BASE_ENV, VERCEL: undefined }, async () => {
+      // 로컬 http:// origin은 Origin 검사를 통과해 본문 검증(400)까지 도달한다
+      const rLocal = await chatHandler.fetch(new Request('http://localhost:5173/api/chat', {
+        method: 'POST',
+        headers: { origin: 'http://localhost:5173', 'content-type': 'application/json' },
+        body: JSON.stringify({ op: 'ask', question: '짧' }),
+      }));
+      assert.equal(rLocal.status, 400);
+    });
+  });
+
+  it('피드백 서명: 정상 HMAC은 통과하고 길이가 다르거나 위조된 서명은 403으로 거절한다', async () => {
+    const realFetch = globalThis.fetch;
+    let patchCalls = 0;
+    globalThis.fetch = (async (url: string, init?: RequestInit) => {
+      if (url.includes('/rest/v1/chatbot_logs?id=eq.42') && init?.method === 'PATCH') {
+        patchCalls += 1;
+        return new Response(null, { status: 204 });
+      }
+      return new Response('unexpected', { status: 404 });
+    }) as typeof fetch;
+
+    try {
+      await withEnv({ ...BASE_ENV, VERCEL: '1' }, async () => {
+        const post = (logToken: string) => chatHandler.fetch(new Request('https://app.test/api/chat', {
+          method: 'POST',
+          headers: { origin: 'https://app.test', 'content-type': 'application/json' },
+          body: JSON.stringify({ op: 'feedback', logId: 42, feedback: 1, logToken }),
+        }));
+
+        // 길이가 다른 토큰도 예외 없이 403 반환
+        assert.equal((await post('short')).status, 403);
+        const valid = await hmac('chat-secret', 'chat:fb:42');
+        const wrongSameLen = (valid[0] === 'a' ? 'b' : 'a') + valid.slice(1);
+        assert.equal((await post(wrongSameLen)).status, 403);
+        assert.equal(patchCalls, 0);
+
+        assert.equal((await post(valid)).status, 200);
+        assert.equal(patchCalls, 1);
+      });
+    } finally {
+      globalThis.fetch = realFetch;
+    }
+  });
+
+  it('IP 쿼터: VERCEL이 없으면 x-forwarded-for를 신뢰하지 않고, VERCEL=1이면 IP별로 분리한다', async () => {
+    const realFetch = globalThis.fetch;
+    const seenKeys: string[] = [];
+    globalThis.fetch = (async (url: string, init?: RequestInit) => {
+      if (url.endsWith('/rest/v1/rpc/smul_try')) {
+        const body = JSON.parse(String(init?.body)) as { p_key: string };
+        seenKeys.push(body.p_key);
+        // 분당 제한 초과(6)를 돌려주어 LLM 호출 없이 쿼터 키만 검증한다
+        return Response.json(6);
+      }
+      return new Response('unexpected', { status: 404 });
+    }) as typeof fetch;
+
+    const ask = (ip: string) => chatHandler.fetch(new Request('https://app.test/api/chat', {
+      method: 'POST',
+      headers: { origin: 'https://app.test', 'x-forwarded-for': `${ip}, 10.0.0.1`, 'content-type': 'application/json' },
+      body: JSON.stringify({ op: 'ask', question: '졸업학점 몇 학점인가요?' }),
+    }));
+
+    try {
+      await withEnv({ ...BASE_ENV, VERCEL: undefined }, async () => {
+        seenKeys.length = 0;
+        assert.equal((await ask('1.1.1.1')).status, 429);
+        assert.equal((await ask('2.2.2.2')).status, 429);
+        const expectedLocalMin = await hmac('chat-secret', 'chat:m:ip:local');
+        assert.equal(seenKeys.filter(k => k === expectedLocalMin).length, 2);
+      });
+
+      await withEnv({ ...BASE_ENV, VERCEL: '1' }, async () => {
+        seenKeys.length = 0;
+        assert.equal((await ask('1.1.1.1')).status, 429);
+        assert.equal((await ask('2.2.2.2')).status, 429);
+        const k1 = await hmac('chat-secret', 'chat:m:ip:1.1.1.1');
+        const k2 = await hmac('chat-secret', 'chat:m:ip:2.2.2.2');
+        assert.ok(seenKeys.includes(k1));
+        assert.ok(seenKeys.includes(k2));
+      });
+    } finally {
+      globalThis.fetch = realFetch;
+    }
+  });
+});
+

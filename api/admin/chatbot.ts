@@ -29,7 +29,7 @@
  * - audit.list          : 감사 기록 (행위 유형·등급·사람·기간으로 골라 보기)
  * - sync.trigger        : 주간 자동 수집 수동 실행 (관리자)
  */
-import { env } from '../../server/smul/store.ts';
+import { env, sameOrigin } from '../../server/smul/store.ts';
 import {
   createRlsClient,
   embedCuratedQuestion,
@@ -71,7 +71,7 @@ export default {
     const url = new URL(req.url);
 
     if (req.method !== 'POST') return json(405, { error: 'POST 요청만 받습니다.' });
-    if ((req.headers.get('origin') ?? '').replace(/^https?:\/\//, '') !== url.host) {
+    if (!sameOrigin(req, url, e)) {
       return json(403, { error: '허용되지 않은 요청이에요.' });
     }
     if (!e.SUPABASE_URL || !e.SUPABASE_ANON_KEY) {
