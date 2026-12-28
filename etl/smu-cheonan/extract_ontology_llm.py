@@ -10,7 +10,7 @@
 실행:
   set GEMINI_API_KEY=...
   set DATABASE_URL=...   (있으면 전에 뽑은 결과를 이어 쓴다)
-  python etl/smu-cheonan/extract_ontology_llm.py [--limit 50] [--model gemini-3.5-flash-lite]
+  python etl/smu-cheonan/extract_ontology_llm.py [--limit 300] [--model gemini-3.5-flash-lite]
 """
 import argparse
 import hashlib
@@ -79,12 +79,19 @@ def quota_hint(exc: Exception) -> str:
     return ' '.join(re.findall(r'"(?:quotaId|quotaValue|retryDelay)":\s*"[^"]*"', exc.read().decode('utf-8', 'replace')))
 
 
+class DailyLimit(Exception):
+    pass
+
+
 def with_retry(call, sleep=time.sleep):
     for wait in (*RETRY_WAITS, None):
         try:
             return call()
         except Exception as exc:
-            print(f'  [retry] {exc} {quota_hint(exc)}', flush=True)
+            hint = quota_hint(exc)
+            print(f'  [retry] {exc} {hint}', flush=True)
+            if 'PerDay' in hint:  # 하루 한도는 태평양 시간 자정에 풀린다. 기다려도 소용없다
+                raise DailyLimit from exc
             if wait is None:
                 raise
             sleep(wait)
@@ -110,7 +117,7 @@ def saved_info(saved: dict, doc_key: str, h: str):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--model', default=os.environ.get('GEMINI_INDEX_MODEL', 'gemini-3.5-flash-lite'))
-    ap.add_argument('--limit', type=int, default=0, help='테스트용 최대 호출 문서 수 (0=전체 변경분)')
+    ap.add_argument('--limit', type=int, default=300, help='한 번에 새로 묻는 문서 수. 무료 한도 하루 500건(2026-12-28 응답으로 확인)을 학생용 챗봇과 나눠 쓴다')
     ap.add_argument('--delay', type=float, default=4.0, help='호출 사이 대기(초). 실측 한도 분당 약 20건을 챗봇 답변과 나눠 쓴다(같은 키)')
     args = ap.parse_args()
 
@@ -120,7 +127,7 @@ def main():
 
     cache = json.loads(CACHE_PATH.read_text(encoding='utf-8')) if CACHE_PATH.exists() else {}
     saved = load_saved(os.environ['DATABASE_URL']) if os.environ.get('DATABASE_URL') else {}
-    done, skipped, failed, streak = 0, 0, 0, 0
+    done, skipped, failed, streak, left, stop = 0, 0, 0, 0, 0, False
     t0 = time.perf_counter()
 
     for f in sorted(DOCS_ROOT.glob('*/*.md')):
@@ -143,8 +150,9 @@ def main():
         if h in cache:
             skipped += 1
             continue
-        if args.limit and done >= args.limit:
-            break
+        if stop or done + failed >= args.limit:  # 저장된 결과는 끝까지 읽어야 하므로 반복은 멈추지 않는다
+            left += 1
+            continue
 
         try:
             cache[h] = with_retry(lambda: call_gemini(api_key, args.model, title, category, body))
@@ -154,16 +162,18 @@ def main():
                 CACHE_PATH.write_text(json.dumps(cache, ensure_ascii=False, indent=1), encoding='utf-8')
                 print(f'  extracted {done} (skipped={skipped}, failed={failed}, {time.perf_counter() - t0:.1f}s)', flush=True)
             time.sleep(args.delay)
+        except DailyLimit:
+            left, stop = left + 1, True
         except Exception as exc:
             failed, streak = failed + 1, streak + 1
             print(f'  [warn] {category}/{f.name}: {exc}', flush=True)
-            if streak == 3:  # 하루 한도나 키 문제면 기다려도 풀리지 않는다. 남은 문서는 다음 실행에서 이어서 한다
-                print('::warning::AI 주제 추출을 멈췄다. 남은 문서는 다음 실행에서 이어서 한다', flush=True)
-                break
+            stop = streak == 3  # 키 문제나 긴 장애
 
     CACHE_PATH.parent.mkdir(parents=True, exist_ok=True)
     CACHE_PATH.write_text(json.dumps(cache, ensure_ascii=False, indent=1), encoding='utf-8')
-    print(f'[done] extracted={done}, skipped={skipped}, failed={failed}, total_cache={len(cache)} in {time.perf_counter() - t0:.1f}s', flush=True)
+    if failed + left:
+        print(f'::warning::AI 주제 추출이 {failed + left}개 남았다. 다음 실행에서 이어서 한다', flush=True)
+    print(f'[done] extracted={done}, skipped={skipped}, failed={failed}, left={left}, total_cache={len(cache)} in {time.perf_counter() - t0:.1f}s', flush=True)
 
 
 if __name__ == '__main__':
