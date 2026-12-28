@@ -3,14 +3,24 @@
 설계 원리 (ADR 0046 C안):
   - 사람은 '틀(스키마: concepts, related_regulations, years_hint, summary)'만 고정한다.
   - 그 안의 의미 분류·개념 추출·관계 연결은 Gemini 하위 모델(gemini-3.5-flash-lite)이 수행한다.
-  - 문서 본문 SHA-256 해시로 로컬 캐시(.harness/ontology-llm-cache.json)에 저장하므로,
+  - 결과는 문서 본문 SHA-256 해시로 저장한다. 로컬은 .harness/ontology-llm-cache.json, 매번 새 컴퓨터에서 도는
+    자동 수집은 DB의 문서 노드(ingest_chatbot.py가 meta.llm에 저장)에서 먼저 읽어 온다.
     최초 1회(또는 내용이 바뀐 문서만) 호출하고 실시간 질문 시 추가 비용·지연은 0원·0ms다.
 
 실행:
   set GEMINI_API_KEY=...
+  set DATABASE_URL=...   (있으면 전에 뽑은 결과를 이어 쓴다)
   python etl/smu-cheonan/extract_ontology_llm.py [--limit 50] [--model gemini-3.5-flash-lite]
 """
-import argparse, hashlib, json, os, pathlib, re, time, urllib.request
+import argparse
+import hashlib
+import json
+import os
+import pathlib
+import re
+import time
+import urllib.error
+import urllib.request
 
 HERE = pathlib.Path(__file__).resolve().parent
 REPO = HERE.parents[1]
@@ -25,6 +35,15 @@ FRAME_SYSTEM_PROMPT = """당신은 대학 학사 문서 온톨로지 정리기�
   "years_hint": "전체 또는 적용 학번 범위 (예: 2023~, 2026, ~2022)",
   "summary": "문서 핵심 내용 1문장 요약 (60자 이내)"
 }"""
+
+
+def clean(parsed: dict) -> dict:
+    return {
+        'concepts': [str(c).strip()[:24] for c in parsed.get('concepts', []) if str(c).strip()][:5],
+        'related_regulations': [str(r).strip()[:40] for r in parsed.get('related_regulations', []) if str(r).strip()][:5],
+        'years_hint': str(parsed.get('years_hint', '전체')).strip()[:20] or '전체',
+        'summary': str(parsed.get('summary', '')).strip()[:100],
+    }
 
 
 def call_gemini(api_key: str, model: str, title: str, category: str, body: str) -> dict:
@@ -47,20 +66,52 @@ def call_gemini(api_key: str, model: str, title: str, category: str, body: str) 
     with urllib.request.urlopen(req, timeout=30) as resp:
         data = json.load(resp)
     text = data['candidates'][0]['content']['parts'][0]['text'].strip()
-    parsed = json.loads(text)
-    return {
-        'concepts': [str(c).strip()[:24] for c in parsed.get('concepts', []) if str(c).strip()][:5],
-        'related_regulations': [str(r).strip()[:40] for r in parsed.get('related_regulations', []) if str(r).strip()][:5],
-        'years_hint': str(parsed.get('years_hint', '전체')).strip()[:20] or '전체',
-        'summary': str(parsed.get('summary', '')).strip()[:100],
-    }
+    return clean(json.loads(text))
+
+
+RETRY_WAITS = (5, 15, 30, 60)  # 분당 한도는 1분이면 풀린다
+
+
+def quota_hint(exc: Exception) -> str:
+    """429가 어떤 한도(분당·하루) 때문인지 Google 응답에서 읽는다. 응답에 없으면 빈 문자열."""
+    if not isinstance(exc, urllib.error.HTTPError):
+        return ''
+    return ' '.join(re.findall(r'"(?:quotaId|quotaValue|retryDelay)":\s*"[^"]*"', exc.read().decode('utf-8', 'replace')))
+
+
+def with_retry(call, sleep=time.sleep):
+    for wait in (*RETRY_WAITS, None):
+        try:
+            return call()
+        except Exception as exc:
+            print(f'  [retry] {exc} {quota_hint(exc)}', flush=True)
+            if wait is None:
+                raise
+            sleep(wait)
+
+
+def load_saved(dsn: str) -> dict:
+    import psycopg
+    with psycopg.connect(dsn) as con:
+        return dict(con.execute("""
+            select n.id, n.meta->'llm' from public.chatbot_graph_nodes n join public.chatbot_documents d on d.id = n.doc_id
+            where n.id = 'doc:' || d.doc_key and n.meta ? 'llm'""").fetchall())
+
+
+def saved_info(saved: dict, doc_key: str, h: str):
+    """그 문서 자신이 저장한 결과만 쓴다. 학과 담당자도 자기 문서의 칸은 고칠 수 있어, 형식이 틀리면 버리고 새로 뽑는다."""
+    row = saved.get(f'doc:{doc_key}')
+    if not isinstance(row, dict) or row.get('hash') != h or not isinstance(row.get('info'), dict):
+        return None
+    lists = [row['info'].get(k, []) for k in ('concepts', 'related_regulations')]
+    return clean(row['info']) if all(isinstance(x, list) for x in lists) else None
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--model', default=os.environ.get('GEMINI_INDEX_MODEL', 'gemini-3.5-flash-lite'))
     ap.add_argument('--limit', type=int, default=0, help='테스트용 최대 호출 문서 수 (0=전체 변경분)')
-    ap.add_argument('--delay', type=float, default=0.35, help='무료/저가 티어 분당 호출 한도 완화 대기(초)')
+    ap.add_argument('--delay', type=float, default=4.0, help='호출 사이 대기(초). 실측 한도 분당 약 20건을 챗봇 답변과 나눠 쓴다(같은 키)')
     args = ap.parse_args()
 
     api_key = os.environ.get('GEMINI_API_KEY')
@@ -68,7 +119,8 @@ def main():
         raise RuntimeError('GEMINI_API_KEY 환경변수가 필요합니다.')
 
     cache = json.loads(CACHE_PATH.read_text(encoding='utf-8')) if CACHE_PATH.exists() else {}
-    done, skipped, failed = 0, 0, 0
+    saved = load_saved(os.environ['DATABASE_URL']) if os.environ.get('DATABASE_URL') else {}
+    done, skipped, failed, streak = 0, 0, 0, 0
     t0 = time.perf_counter()
 
     for f in sorted(DOCS_ROOT.glob('*/*.md')):
@@ -83,8 +135,11 @@ def main():
         title = meta.get('title', f.stem)
         category = f.parent.name
         body = (raw[m.end():] if m else raw).strip()
-        h = hashlib.sha256((title + '\n' + body).encode('utf-8')).hexdigest()
+        # 내용이 같은 다른 문서와 결과를 나눠 쓰지 않게 문서 이름을 함께 넣는다(ingest_chatbot.py와 같은 형식)
+        h = f"{category}/{f.name}:{hashlib.sha256((title + chr(10) + body).encode('utf-8')).hexdigest()}"
 
+        if h not in cache and (info := saved_info(saved, f'{category}/{f.name}', h)):
+            cache[h] = info
         if h in cache:
             skipped += 1
             continue
@@ -92,17 +147,19 @@ def main():
             break
 
         try:
-            cache[h] = call_gemini(api_key, args.model, title, category, body)
-            done += 1
+            cache[h] = with_retry(lambda: call_gemini(api_key, args.model, title, category, body))
+            done, streak = done + 1, 0
             if done % 20 == 0:
                 CACHE_PATH.parent.mkdir(parents=True, exist_ok=True)
                 CACHE_PATH.write_text(json.dumps(cache, ensure_ascii=False, indent=1), encoding='utf-8')
                 print(f'  extracted {done} (skipped={skipped}, failed={failed}, {time.perf_counter() - t0:.1f}s)', flush=True)
             time.sleep(args.delay)
         except Exception as exc:
-            failed += 1
+            failed, streak = failed + 1, streak + 1
             print(f'  [warn] {category}/{f.name}: {exc}', flush=True)
-            time.sleep(1.0)
+            if streak == 3:  # 하루 한도나 키 문제면 기다려도 풀리지 않는다. 남은 문서는 다음 실행에서 이어서 한다
+                print('::warning::AI 주제 추출을 멈췄다. 남은 문서는 다음 실행에서 이어서 한다', flush=True)
+                break
 
     CACHE_PATH.parent.mkdir(parents=True, exist_ok=True)
     CACHE_PATH.write_text(json.dumps(cache, ensure_ascii=False, indent=1), encoding='utf-8')

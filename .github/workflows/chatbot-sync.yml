@@ -39,6 +39,7 @@ jobs:
       - name: Extract ontology concepts for changed docs (Gemini, optional)
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          DATABASE_URL: ${{ secrets.SUPABASE_DATABASE_URL }}  # 전에 뽑은 결과를 읽어 바뀐 문서만 처리한다
         run: |
           if [ -n "$GEMINI_API_KEY" ]; then
             python etl/smu-cheonan/extract_ontology_llm.py
