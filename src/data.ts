@@ -67,12 +67,15 @@ export function primaries(u: Univ) {
 export const tracksOf = (u: Univ, primary: string) =>
   Object.keys(u.programs).filter(id => id.startsWith(`cdr.${primary}.`)).map(id => ({ id, name: u.programs[id].name }));
 export function yearsOf(u: Univ, program: string) {
-  const ys = u.sets.filter(s => s.program === program).flatMap(s => [s.years[0], s.years[1]]);
+  // 새 학과도 다전공 기준은 옛 학번부터 있으므로 주전공 기준이 있는 학번만 센다
+  const ys = u.sets.filter(s => s.program === program && (!s.when?.role || s.when.role === 'primary')).flatMap(s => [s.years[0], s.years[1]]);
   if (!ys.length) return [];
   const out: number[] = []; for (let y = Math.max(...ys); y >= Math.min(...ys); y--) out.push(y);
   return out;
 }
 export const collegesOf = (ps: { college: string }[]) => [...new Set(ps.map(p => p.college))].sort((a, b) => a.localeCompare(b, 'ko'));
+// 이 학과 학생이 다전공·부전공을 할 수 있는지(그 이수 형태의 주전공 기준이 있는지). 간호학과는 둘 다 못 한다(ADR 0054)
+export const canExt = (u: Univ, primary: string, w: 'double' | 'minor') => u.sets.some(s => s.program === primary && s.when?.with === w);
 // 다전공·부전공으로 고를 수 있는 프로그램(그 역할 세트가 있는 것). kind: 학과(dept)·연계(linked)·융합(fusion)·자기설계(ism)
 export const progsFor = (u: Univ, role: 'second' | 'minor') =>
   [...new Set(u.sets.filter(s => s.when?.role === role).map(s => s.program))].filter(id => u.programs[id])

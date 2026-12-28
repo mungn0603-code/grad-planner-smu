@@ -100,21 +100,20 @@ test('MJ09 마이크로전공 2개로 채울 때 주전공 학점', () => {
   assert.equal(m('nursing', 2023), 94);
 });
 
-test('MJ10 일반편입: 전공 60, 전공심화 해당없음, 교양 영역 확인 필요', () => {
+test('MJ10 일반편입: 전공 75(공과대학), 전공심화 해당없음, 교양 필수 영역 의무 없음(ADR 0054)', () => {
   const p: Profile = { ...P, admission: 'transfer', startSemester: 5 };
-  assert.equal(need(p, 'major'), 60);
+  assert.equal(need(p, 'major'), 75);
   assert.equal(need(p, 'deep'), 0);
   assert.equal(need(p, 'total'), 130);
-  assert.equal(find(res(p, [], 'software'), 'gearea')!.kind, 'check');
+  assert.equal(find(res(p, [], 'software'), 'gearea'), undefined);
   const d: Profile = { ...p, programs: [...p.programs, { id: 'green', role: 'second' }] };
   assert.equal(need(d, 'major'), 45); // 편입생도 다전공은 할 수 있다
 });
 
-test('MJ11 학사편입: 총 65, 전공 60, 교양 없음', () => {
-  const p: Profile = { ...P, admission: 'bachelor', startSemester: 5 };
-  assert.equal(need(p, 'total'), 65);
-  assert.equal(need(p, 'major'), 60);
-  assert.equal(need(p, 'ge'), 0);
+test('MJ11 학사편입: 일반편입과 같은 기준(전적대학 65학점 인정, 총 130, ADR 0055)', () => {
+  const p: Profile = { ...P, admission: 'bachelor', startSemester: 5 }, t: Profile = { ...p, admission: 'transfer' };
+  for (const id of ['total', 'major', 'deep', 'ge']) assert.equal(need(p, id), need(t, id), id);
+  assert.equal(need(p, 'total'), 130);
   assert.equal(find(res(p, [], 'software'), 'gearea'), undefined);
 });
 

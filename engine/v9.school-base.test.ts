@@ -19,12 +19,10 @@ test('학교 기준 숫자는 세트에 있는 이름만 덮어쓴다', () => {
   assert.equal(find(x, 'deep')!.need, 15);          // 학교 값이 없으면 데이터 값
 });
 
-test('편입생: 교양 필수 영역은 확인 필요(ok:null), 졸업 학점은 인정학점과 함께 센다', () => {
+test('편입생: 교양 필수 영역은 이수 의무가 없어 빠지고(ADR 0054), 졸업 학점은 인정학점과 함께 센다', () => {
   assert.notEqual(find(r(p), 'gearea')!.kind, 'check');
   const t = r({ ...p, admission: 'transfer', startSemester: 5, vars: { total: 130 } });
-  const g = find(t, 'gearea')!;
-  assert.equal(g.kind, 'check');
-  assert.equal(g.ok, null);
+  assert.equal(find(t, 'gearea'), undefined);
   assert.equal(find(t, 'total')!.have, 65);
 });
 

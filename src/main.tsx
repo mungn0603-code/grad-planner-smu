@@ -96,6 +96,9 @@ function App() {
   };
   useEffect(() => {
     if (!acct || ask || !has(s)) return;
+    // 계정에 있던 학생과 다른 학번(체험 계정·다른 사람)을 불러왔으면 묻지 않고 덮어쓰지 않는다
+    const saved: State | null = lastSynced.current && !forceNext.current ? JSON.parse(lastSynced.current) : null;
+    if (saved?.me.sno && s.me.sno && saved.me.sno !== s.me.sno) { setAsk({ s: saved, at: baseAt.current ?? undefined }); return; }
     const t = setTimeout(() => save(s), 1500);
     return () => clearTimeout(t);
   }, [s, acct, ask]);

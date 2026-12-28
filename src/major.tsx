@@ -2,9 +2,9 @@
 // 저장된 학적·기록은 바꾸지 않는다. 고른 전공의 교육과정 과목은 그 종류의 이수구분으로 옮긴 사본으로 평가한다(engine reassign).
 // 과목 배정(한 과목은 한 곳에만)과 다전공 과목 추천은 엔진이 한다(ADR 0024). 전공선택(후보 전공 비교)·자기설계 과목 입력도 여기 둔다
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { audit, reassign, find, type Ctx } from '../engine/audit.ts';
+import { audit, reassign, resolve, find, type Ctx } from '../engine/audit.ts';
 import type { Filter, Row, Univ } from '../engine/types.ts';
-import { loadCtx, primaries, progsFor } from './data.ts';
+import { loadCtx, primaries, progsFor, canExt } from './data.ts';
 import { toProfile, roleText, progName, canDeep, OWN, type Me, type PageProps, type Prog, type State, type WhatIf } from './state.ts';
 import { Caret, Fold, Icon, Loading, Box, Chip, Pill, DataTable, Collapsible, CollapsibleContent, CollapsibleTrigger } from './ui.tsx';
 import { Button } from '@/components/ui/button';
@@ -12,7 +12,7 @@ import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
 import { Toggle } from '@/components/ui/toggle';
 
-type MdRule = { id: string; label: string; courses: number; of: Filter };
+type MdRule = { id: string; label: string; courses: number; of: Filter; also: { credits: number; tags: string[] } };
 const mdRulesOf = (u: Univ) => { const m = u.blocks['md.all']; return (m && 'all' in m ? m.all : []) as MdRule[]; };
 const same = (x: Prog[], y: Prog[]) => x.map(g => g.id + g.role).join() === y.map(g => g.id + g.role).join();
 
@@ -33,16 +33,23 @@ export function useWhatIf({ s, univ, ctx }: PageProps, w: WhatIf | undefined) {
       ...md.map((r, k) => ({ cat: `${k + 1}MD`, of: { codes: r.of.codes, names: r.of.names } }))];
     // 샘물이 지금 이수 형태가 아닌 열을 0으로 줄 수 있어(실제 응답 확인 불가) 계획에서는 0을 학과 기준 숫자로 둔다(ADR 0017)
     const base = s.me.base && Object.fromEntries(Object.entries(s.me.base).filter(([, v]) => v > 0));
+    // 전공·교양과 겹쳐 인정하는 학점: 마이크로전공 2개로 졸업하면 하나당 정해진 학점까지, 심화전공·다전공·부전공으로 졸업하면 전 과목(ADR 0055)
+    const whole = w.ext.length > 0, dupMax = whole ? Infinity : md[0]?.also.credits ?? 0;
     // 마이크로전공은 고른 것만 칸(md1~md3)별로 판정해 겹치는 과목은 먼저 고른 쪽에만 든다(ADR 0017)
     const mdAll = univ.blocks['md.all'];
-    const u: Univ = md.length && mdAll && 'all' in mdAll ? { ...univ, blocks: { ...univ.blocks, 'md.all': { ...mdAll, all: md.map((r, k) => ({ ...r, of: { ...r.of, every: [`md${k + 1}`] } })) } } } : univ;
+    const u: Univ = md.length && mdAll && 'all' in mdAll ? { ...univ, blocks: { ...univ.blocks, 'md.all': { ...mdAll, all: md.map((r, k) => ({ ...r, of: { ...r.of, every: whole ? undefined : [`md${k + 1}`] } })) } } } : univ;
     try {
       const moved = picks.length ? reassign(toProfile(s.me, univ), s.es, ctx, picks) : {};
-      // 앞으로 들을 마이크로전공 과목은 카탈로그 이수구분을 쓰므로 카탈로그에도 먼저 고른 칸(1MD~3MD)을 입힌다(안 하면 추천 과목이 MD 칸을 못 채운다)
+      // 겹쳐 인정되는 만큼은 지금 이수구분에 그대로 둔다. 고른 마이크로전공 둘에 다 있는 과목은 먼저 고른 쪽 MD로 옮긴다
+      const taken = md.length ? resolve(toProfile(s.me, univ), s.es, ctx).items : [];
+      md.forEach((r, k) => { let left = dupMax;
+        for (const it of taken) { if (moved[it.i] !== `${k + 1}MD` || it.cr > left || !r.also.tags.some(t => it.tags.has(t)) || !whole && md.some((m, j) => j !== k && m.of.codes?.some(c => it.ids.has(c)))) continue;
+          left -= it.cr; delete moved[it.i]; } });
+      // 앞으로 들을 마이크로전공 과목은 카탈로그 이수구분을 쓰므로 카탈로그에도 먼저 고른 칸(1MD~3MD)을 입힌다(안 하면 추천 과목이 MD 칸을 못 채운다). 전 과목이 겹쳐 인정되면 전공·교양 과목은 그대로 둔다
       const slot = new Map<string, string>();
       md.forEach((r, k) => [...(r.of.codes ?? []), ...(r.of.names ?? [])].forEach(x => { if (!slot.has(x)) slot.set(x, `${k + 1}MD`); }));
       const catalogs = !slot.size ? cx.catalogs : Object.fromEntries(Object.entries(cx.catalogs).map(([id, cat]) => [id, { ...cat, editions: Object.fromEntries(Object.entries(cat.editions).map(([ed, rows]) => [ed,
-        rows.map(r => { const t = slot.get(r.c) ?? slot.get(r.n); return t ? { ...r, t } : r; })])) }]));
+        rows.map(r => { const t = slot.get(r.c) ?? slot.get(r.n); return t && !(whole && md[0].also.tags.some(x => univ.categories[r.t]?.includes(x))) ? { ...r, t } : r; })])) }]));
       const c: Ctx = { ...cx, univ: u, catalogs }, profile = toProfile({ ...s.me, ext: w.ext, base }, u, md.length > 0), es = s.es.map((e, i) => moved[i] ? { ...e, category: moved[i] } : e);
       return { profile, es, ctx: c, a: audit(profile, es, c), moved };
     } catch (e) { console.error(e); return null; }
@@ -79,8 +86,10 @@ export function ExtFields({ univ, primary, ext, set, deep = true, clear = () => 
   const role = kind === 'minor' ? 'minor' : 'second';
   const opts = progsFor(univ, role).filter(p => p.kind === (kind === 'minor' ? 'dept' : kind) && p.id !== primary && !ext.some(g => g.id === p.id));
   const full = role === 'second' && ext.filter(g => g.role === 'second').length >= 2;
+  const kinds = KINDS.filter(([k]) => k === 'deep' ? deep : canExt(univ, primary, k === 'minor' ? 'minor' : 'double')); // 간호학과는 다전공·부전공을 할 수 없다
+  if (!kinds.some(([k]) => k !== 'deep')) return <p className="text-sm text-muted-foreground md:pt-2">이 학과는 다전공·부전공을 할 수 없어요.</p>;
   return <div className="flex flex-col gap-2.5">
-    <Kinds radio label="전공제도 종류" items={KINDS.filter(([k]) => deep || k !== 'deep')} on={k => k === kind} set={k => { setKind(k as Kind); if (k === 'deep') clear(); }} />
+    <Kinds radio label="전공제도 종류" items={kinds} on={k => k === kind} set={k => { setKind(k as Kind); if (k === 'deep') clear(); }} />
     {kind !== 'deep' && <NativeSelect className="max-w-sm" value="" disabled={full || !opts.length} aria-label="전공 고르기" onChange={e => e.target.value && set([...ext, { id: e.target.value, role }])}>
       <option value="">{full ? '다전공 최대 2개 선택' : opts.length ? '전공 고르기' : '선택할 수 있는 전공이 없어요'}</option>{opts.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</NativeSelect>}
     {ext.length > 0 && <div className="flex flex-wrap gap-1.5">{ext.map(g => <Chip key={g.id + g.role} sub={roleText(univ, g)} label={`${progName(univ, g)} 빼기`} onRemove={() => set(ext.filter(x => x !== g))}>{progName(univ, g)}</Chip>)}</div>}
@@ -111,6 +120,7 @@ export function WhatIfBox({ s, univ, dispatch, moved }: PageProps & { univ: Univ
     <Fold title="신청 안내"><ul className="flex list-disc flex-col gap-1 pl-5 text-sm text-muted-foreground">
       <li>다전공·부전공을 신청하지 않으면 3학년 1학기에 심화전공으로 바뀌어요.</li>
       <li>다전공은 제3전공까지 신청할 수 있어요. 마이크로전공은 2개 이상 이수하면 다전공·부전공·심화전공을 대신해요.</li>
+      <li>마이크로전공 과목은 전공·교양과 겹쳐도 인정돼요. 마이크로전공 2개로 졸업하면 하나당 3학점까지예요.</li>
       <li>신청 전에 들은 과목을 반영하려면 학기 중(개강일~종강일)에 샘물에서 이수구분 정정을 신청해 주세요.</li>
       {d.mds.length > 1 && <li>두 마이크로전공에 겹치는 과목은 먼저 고른 쪽에 들어가요.</li>}
     </ul></Fold>

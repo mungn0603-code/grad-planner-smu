@@ -24,3 +24,8 @@ test('학교 합계와 같으면 경고가 없고, 다르면 이수구분별로 
   assert.match(w[0], /^1전선: 샘물 3학점, 학점플래너 6학점/);
   assert.match(w[1], /^1전심: 샘물 3학점, 학점플래너 0학점/);
 });
+
+test('편입생의 전적대학 인정 학점은 학교 합계와 견줄 때 함께 센다', () => {
+  const t: Enrollment[] = [{ name: '전적대학 인정(교필)', category: '교필', credits: 14, src: 'transfer', lump: true }];
+  assert.deepEqual(cmpDiff(resolve({ ...p, admission: 'transfer' }, t, ctx).items, t, { 교필: 14 }), []);
+});

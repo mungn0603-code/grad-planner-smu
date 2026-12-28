@@ -36,9 +36,13 @@ const CAT: Record<With, Record<string, string>> = {
 export const catNeed = (base: Record<string, number> | undefined, w: With): Record<string, number> => base ? pick(base, CAT[w]) : {};
 
 // 학적의 학과·전공 이름 → 그 역할 세트가 있는 프로그램 id. 값이 '대학 학과' 꼴일 수 있어 전체와 마지막 낱말을 맞춘다. 못 찾으면(코드 값 등) undefined
-export function programId(u: Univ, name: string, role: 'primary' | 'second' | 'minor'): string | undefined {
+// 이름이 바뀌거나 합쳐진 학과(aka)도 찾는다. year(입학년도)를 주면 그 학번 기준이 있는 프로그램만 고른다(예: 2024학번 AI미디어콘텐츠전공 = 디지털콘텐츠전공)
+export function programId(u: Univ, name: string, role: 'primary' | 'second' | 'minor', year?: number): string | undefined {
   const ks = [key(name), key(name.trim().split(/\s+/).pop() ?? '')].filter(Boolean);
-  return Object.keys(u.programs).find(id => ks.includes(key(u.programs[id].name)) && u.sets.some(s => s.program === id && s.when?.role === role));
+  const now = year != null && u.sets.some(s => s.years[0] <= year && year <= s.years[1]); // 어느 학과에도 기준이 없는 학번이면 연도를 따지지 않는다
+  const ok = (id: string) => u.sets.some(s => s.program === id && s.when?.role === role && (!now || (s.years[0] <= year! && year! <= s.years[1])));
+  const by = (names: (id: string) => string[]) => Object.keys(u.programs).find(id => names(id).some(n => ks.includes(key(n))) && ok(id));
+  return by(id => [u.programs[id].name]) ?? by(id => u.programs[id].aka ?? []);
 }
 
 // 학점이수상황표 기준을 프로그램에 넣는다: 주전공은 이수 형태별 열 → vars, 다전공·부전공은 각자의 need. 화면이 프로그램 목록을 바꿀 때도 쓴다
@@ -60,4 +64,12 @@ export function fromSmul(u: Univ, st: Student, base?: Record<string, number>, pr
   const student = /외국인/.test(st.entr) || st.intl ? 'international' : st.intl === false ? 'domestic' : undefined;
   const { programs, vars } = withBase([...(primary ? [{ id: primary, role: 'primary' as const }] : []), ...ext], base, { admission: admission ?? 'freshman', student: student ?? 'domestic' });
   return { programs, ...(admission ? { admission } : {}), ...(student ? { student } : {}), ...(vars ? { vars } : {}) };
+}
+
+// 요건 연도와 첫 학기. 편입생은 같이 졸업하는 학번(3학년 편입 = 입학년도 - 2)의 기준을 따르고, 학기는 실제 입학한 해의 5학기부터 센다.
+// 그 학번 기준이 없는 학과(새 학과, 2021학번 이전)는 가장 이른 학번으로 본다(ADR 0055)
+export function entryOf(u: Univ, program: string, year: number, admission: Profile['admission']): Pick<Profile, 'catalogYear' | 'startSemester' | 'startTerm'> {
+  if (admission === 'freshman' || !year) return { catalogYear: year, startSemester: admission === 'freshman' ? 1 : 5 };
+  const from = u.sets.filter(s => s.program === program && (!s.when?.role || s.when.role === 'primary')).map(s => s.years[0]);
+  return { catalogYear: from.length ? Math.max(year - 2, Math.min(...from)) : year - 2, startSemester: 5, startTerm: `${year}-1` };
 }
