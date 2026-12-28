@@ -1,10 +1,10 @@
 // 샘물 가져오기: 동의 → 학번·비밀번호 → 가져온 정보 확인 → 저장. 학적은 src/student.ts fromSmul로 학생 정보에 넣는다(ADR 0025)
 import { useEffect, useMemo, useState } from 'react';
 import type { Enrollment } from '../engine/types.ts';
-import { primaries, tracksOf, collegesOf } from './data.ts';
+import { primaries, tracksOf, collegesOf, yearsOf } from './data.ts';
 import { rowsToEnrollments, guessLeaves } from './paste.ts';
 import { fromSmul, programId, type Student } from './student.ts';
-import { termOrd, termLabel, termOptions, isPlanned, norm, toProfile, modeOf, type Major, type Me, type PageProps } from './state.ts';
+import { termOrd, termLabel, termOptions, isPlanned, norm, blank, toProfile, modeOf, type Major, type Me, type PageProps } from './state.ts';
 import { Loader2 } from 'lucide-react';
 import { Loading, LoginButtons, Box, BoxTitle, InfoTable, DataTable, Field, cn } from './ui.tsx';
 import { Button } from '@/components/ui/button';
@@ -32,28 +32,31 @@ export function JoinPage({ s, dispatch, univ, ctx, acct }: PageProps & { acct: A
   const runDemo = (id: string) => { setDbusy(id); setDerr(''); getSmul(id, DEMO_PW).then(g => { setQuick(true); setGot(g); }, x => setDerr(x.message)).finally(() => setDbusy('')); };
   useEffect(() => { let id: string | null = null; try { id = sessionStorage.getItem('demo'); sessionStorage.removeItem('demo'); } catch { /* 저장 불가 */ } if (id) runDemo(id); }, []); // eslint-disable-line
   const consent = !!s.consent;
-  const progs = univ ? primaries(univ) : [];
-  const auto = got && univ ? programId(univ, got.student.dept, 'primary') ?? '' : '';
-  const program = pick || auto, year = got && +got.id.slice(0, 4) > 2000 ? +got.id.slice(0, 4) : s.me.year;
+  // 다른 학번을 불러오면 앞 학생의 기록·설정을 이어받지 않는다(동의 시각만 남긴다)
+  const old = got && s.me.sno && s.me.sno !== got.id ? { ...blank(), consent: s.consent } : s;
+  const year = got && +got.id.slice(0, 4) > 2000 ? +got.id.slice(0, 4) : old.me.year;
+  // 그 입학년도 기준이 있는 학과만 고르게 한다(학과 개편). 어느 학과에도 없는 학번이면 모두 보인다
+  const all = univ ? primaries(univ) : [], mine = all.filter(p => yearsOf(univ!, p.id).includes(year)), progs = mine.length ? mine : all;
+  const auto = got && univ ? programId(univ, got.student.dept, 'primary', year) ?? '' : '', program = pick || auto;
   // 학적(입학구분·다전공·부전공·유학생)은 샘물 값으로 정한다. 값을 못 받으면 이전 값을 둔다
   const st = got?.student, sm = st && univ ? fromSmul(univ, st, undefined, program || undefined) : undefined;
-  const me: Me | undefined = sm && { ...s.me, program, year, ext: sm.programs.filter(g => g.role !== 'primary'), admission: sm.admission ?? s.me.admission, student: sm.student ?? s.me.student, base: got?.base };
+  const me: Me | undefined = sm && { ...old.me, program, year, ext: sm.programs.filter(g => g.role !== 'primary'), admission: sm.admission ?? old.me.admission, student: sm.student ?? old.me.student, base: got?.base };
   // 다시 가져오면 샘물 기록으로 바꾼다. 직접 넣은 학점교류·일괄 인정과 다음 학기 이후 계획은 남긴다(전적대학 인정학점을 샘물에서 받았으면 예전 편입 인정은 그 값으로 바꾼다)
   // 휴학 학기·SM-CDR(트랙·이수한 비교과)도 가져온 값으로 채운다. 휴학은 직접 넣은 값이 있으면 그대로 둔다
   const save = (es: Enrollment[]) => {
     if (!got || !st || !me) return;
-    const keep = s.es.filter(e => !(got.recg?.length && e.src === 'transfer') && (e.src || e.lump || (e.term && termOrd(e.term) > termOrd(s.me.now))));
+    const keep = old.es.filter(e => !(got.recg?.length && e.src === 'transfer') && (e.src || e.lump || (e.term && termOrd(e.term) > termOrd(old.me.now))));
     const recg: Enrollment[] = (got.recg ?? []).map(r => ({ name: `전적대학 인정(${r.cat || '이수구분 없음'})`, credits: r.cdt, ...(r.cat ? { category: r.cat } : {}), src: 'transfer', lump: true }));
-    const leaves = s.me.leaves.length || me.admission !== 'freshman' ? s.me.leaves : guessLeaves(es, year, s.me.now);
+    const leaves = old.me.leaves.length || me.admission !== 'freshman' ? old.me.leaves : guessLeaves(es, year, old.me.now);
     const cdr = got.cdr, tk = (x: string) => norm(x).replace(/SM-?CDR/gi, ''); // 트랙 이름 끝의 'SM-CDR'은 있어도 없어도 같게 본다(샘물 CDR_NM 실제 형태 확인 불가)
     const tracks = cdr?.tracks.length && univ ? tracksOf(univ, program).filter(t => cdr.tracks.some(n => tk(n) === tk(t.name))).map(t => t.id) : [];
-    dispatch({ t: 'load', s: { ...s, me: { ...me, name: st.name || s.me.name, sno: got.id, entr: st.entr || s.me.entr, majors: st.majors, leaves,
-      tracks: tracks.length ? tracks : program === s.me.program ? s.me.tracks : [], ...(cdr ? { done: cdr.done } : {}), cmp: got.cmp, retake: got.retake },
-      es: [...keep, ...recg, ...es.map(e => ({ ...e, ...(isPlanned(e.term, s.me.now) ? { planned: true as const } : {}) }))] } });
+    dispatch({ t: 'load', s: { ...old, me: { ...me, name: st.name || old.me.name, sno: got.id, entr: st.entr || old.me.entr, majors: st.majors, leaves,
+      tracks: tracks.length ? tracks : program === old.me.program ? old.me.tracks : [], ...(cdr ? { done: cdr.done } : {}), cmp: got.cmp, retake: got.retake },
+      es: [...keep, ...recg, ...es.map(e => ({ ...e, ...(isPlanned(e.term, old.me.now) ? { planned: true as const } : {}) }))] } });
     nudge.on(); location.hash = '#/result';
   };
   useEffect(() => { if (!quick || !got || !me || !program || !univ || !ctx) return; setQuick(false);
-    const res = rowsToEnrollments(got.rows); if (res.header) save(res.es.map(e => (e.term ? e : { ...e, term: s.me.now }))); }, [quick, got, me, program, univ, ctx]); // eslint-disable-line
+    const res = rowsToEnrollments(got.rows); if (res.header) save(res.es.map(e => (e.term ? e : { ...e, term: old.me.now }))); }, [quick, got, me, program, univ, ctx]); // eslint-disable-line
   const step = (on: boolean, t: string) => <span className={cn('rounded-full px-3 py-1 text-sm font-medium transition-colors', on ? 'bg-brand text-white' : 'bg-[#E6E8EC] text-muted-foreground')}>{t}</span>;
   return <div className="px-4 py-5 md:py-10"><div className="mx-auto grid max-w-5xl items-start gap-6 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
     <div className="hidden md:sticky md:top-[calc(var(--nav)+24px)] md:block"><BrandPanel /></div>
@@ -89,7 +92,7 @@ export function JoinPage({ s, dispatch, univ, ctx, acct }: PageProps & { acct: A
         <tr><td>졸업 기준학점</td><td>{got.base?.GRDT_CMP_CDT != null ? `${got.base.GRDT_CMP_CDT}학점` : <small className="text-muted-foreground">가져오지 못함</small>}</td></tr>
         <tr><td>SM-CDR</td><td>{got.cdr ? `${got.cdr.tracks.join(', ') || '신청한 트랙 없음'} · 이수한 비교과 ${got.cdr.done.length}개` : <small className="text-muted-foreground">가져오지 못함</small>}</td></tr>
       </InfoTable>
-      <Preview rows={got.rows} terms={termOptions(year || new Date().getFullYear())} now={s.me.now} add={save} onDone={() => setGot(null)}
+      <Preview rows={got.rows} terms={termOptions(year || new Date().getFullYear())} now={old.me.now} add={save} onDone={() => setGot(null)}
         label="저장하고 결과 보기" disabled={!program} />
     </Box>}
     </div>

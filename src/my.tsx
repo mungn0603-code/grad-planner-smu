@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useState, type ComponentProps, type ReactNode } from 'react';
 import type { Ctx } from '../engine/audit.ts';
 import type { Enrollment, Row, Univ } from '../engine/types.ts';
-import { primaries, yearsOf, collegesOf } from './data.ts';
+import { primaries, yearsOf, collegesOf, canExt } from './data.ts';
 import { termOrd, termLabel, termOptions, isPlanned, blank, modeOf, progName, roleText, canDeep, type Me, type PageProps } from './state.ts';
 import { useChecks } from './checks.tsx';
 import { MajorRows } from './join.tsx';
@@ -83,7 +83,7 @@ function ProfileForm({ s, dispatch, univ }: PageProps) {
   const [picked, setCollege] = useState<string | null>(null), college = picked ?? progs.find(p => p.id === me.program)?.college ?? ''; // 학과를 고르기 전 단과대만 바꾼 상태
   const inCollege = progs.filter(p => p.college === college);
   const leaveTerms = termOptions(me.year || thisYear, true).filter(t => !me.now || termOrd(t) <= termOrd(me.now) + 2);
-  const setProgram = (program: string) => set({ program, year: 0, tracks: [], ext: me.ext.filter(g => g.id !== program) });
+  const setProgram = (program: string) => set({ program, year: 0, tracks: [], ext: me.ext.filter(g => g.id !== program && (!univ || canExt(univ, program, g.role === 'minor' ? 'minor' : 'double'))) });
   const sw = 'flex items-start gap-3 text-[15px]';
   return <div className="flex flex-col gap-5">
     <div className="grid gap-4 sm:grid-cols-2">
@@ -108,6 +108,9 @@ function ProfileForm({ s, dispatch, univ }: PageProps) {
       : me.admission !== 'freshman' && <p className="text-sm text-muted-foreground">편입 인정학점은 과목 추가에서 '편입 인정(일괄)'로 넣어 주세요.</p>}
     <label className={sw}><Switch on={!!me.exempt} set={v => set({ exempt: v ? true : undefined })} label="전공제도 이수 제외 대상" />
       <span className="flex flex-col gap-0.5">전공제도 이수 제외 대상<small className="text-[13px] text-muted-foreground">공학인증·체육특기자·특수교육대상자 등</small></span></label>
+    {(univ?.policy.waive ?? []).filter(w => w.key && (w.from ?? 0) <= me.year && (!w.when?.admission || w.when.admission === me.admission)).map(w => { const k = w.key!, on = !!me.waive?.includes(k);
+      return <label key={k} className={sw}><Switch on={on} set={v => set({ waive: v ? [...(me.waive ?? []), k] : me.waive?.filter(x => x !== k) })} label={w.label ?? k} />
+        <span className="flex flex-col gap-0.5">{w.label}<small className="text-[13px] text-muted-foreground">{w.hint}</small></span></label>; })}
     <div className="flex flex-col gap-3 border-t border-line pt-4">
       <label className={sw}><Switch on={leaveOn} set={v => { setLeaveOn(v); if (!v) set({ leaves: [] }); }} label="휴학한 학기가 있음" />휴학한 학기가 있음</label>
       {leaveOn && <div className="flex flex-wrap gap-1.5" role="group" aria-label="휴학 학기">{leaveTerms.map(t => { const on = me.leaves.includes(t);
