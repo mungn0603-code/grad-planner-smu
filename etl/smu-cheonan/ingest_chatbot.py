@@ -204,11 +204,12 @@ def ingest_to_postgres(dsn: str, doc_rows, chunks_by_doc, graph, force: bool):
         llm_edges = []
         if llm_cache:
             for dr in doc_rows:
-                info = llm_cache.get(dr['source_hash'])
+                llm_key = f"{dr['doc_key']}:{dr['source_hash']}"
+                info = llm_cache.get(llm_key)
                 if not info:
                     continue
                 did = f"doc:{dr['doc_key']}"
-                graph['nodes'][did]['meta']['llm'] = {'hash': dr['source_hash'], 'info': info}  # 다음 실행이 이어 쓴다
+                graph['nodes'][did]['meta']['llm'] = {'hash': llm_key, 'info': info}  # 다음 실행이 이어 쓴다
                 for cname in info.get('concepts', []):
                     nid = f'concept:{cname}'
                     if nid not in graph['nodes']:
