@@ -93,7 +93,9 @@ def with_retry(call, sleep=time.sleep):
 def load_saved(dsn: str) -> dict:
     import psycopg
     with psycopg.connect(dsn) as con:
-        return dict(con.execute("select id, meta->'llm' from public.chatbot_graph_nodes where node_type = 'document' and meta ? 'llm'").fetchall())
+        return dict(con.execute("""
+            select n.id, n.meta->'llm' from public.chatbot_graph_nodes n join public.chatbot_documents d on d.id = n.doc_id
+            where n.id = 'doc:' || d.doc_key and n.meta ? 'llm'""").fetchall())
 
 
 def saved_info(saved: dict, doc_key: str, h: str):
@@ -133,7 +135,8 @@ def main():
         title = meta.get('title', f.stem)
         category = f.parent.name
         body = (raw[m.end():] if m else raw).strip()
-        h = hashlib.sha256((title + '\n' + body).encode('utf-8')).hexdigest()
+        # 내용이 같은 다른 문서와 결과를 나눠 쓰지 않게 문서 이름을 함께 넣는다(ingest_chatbot.py와 같은 형식)
+        h = f"{category}/{f.name}:{hashlib.sha256((title + chr(10) + body).encode('utf-8')).hexdigest()}"
 
         if h not in cache and (info := saved_info(saved, f'{category}/{f.name}', h)):
             cache[h] = info

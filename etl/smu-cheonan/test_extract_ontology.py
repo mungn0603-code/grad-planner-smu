@@ -69,6 +69,20 @@ def test_saved_documents_are_not_asked_again(run):
     assert calls == ['문서4'] and again == cache
 
 
+def test_ingest_finds_the_same_key(tmp_path, monkeypatch):
+    """적재가 찾는 열쇠(doc_key:source_hash)와 추출이 저장하는 열쇠가 실제 문서 전부에서 같아야 결과가 이어진다."""
+    ingest = pytest.importorskip('ingest_chatbot')
+    monkeypatch.setattr(ex, 'CACHE_PATH', tmp_path / 'none.json')
+    monkeypatch.setattr(ex.time, 'sleep', lambda _: None)
+    monkeypatch.setattr(sys, 'argv', ['x'])
+    monkeypatch.setenv('GEMINI_API_KEY', 'test')
+    monkeypatch.delenv('DATABASE_URL', raising=False)
+    monkeypatch.setattr(ex, 'call_gemini', lambda *_: ex.clean({}))
+    ex.main()
+    rows = ingest.prepare_payload('baseline')[0]
+    assert {f"{r['doc_key']}:{r['source_hash']}" for r in rows} == set(json.loads(ex.CACHE_PATH.read_text(encoding='utf-8')))
+
+
 def test_saved_result_is_used_only_by_its_own_document():
     row = {'hash': 'h', 'info': {'concepts': ['휴학']}}
     assert ex.saved_info({'doc:a': row}, 'a', 'h')['concepts'] == ['휴학']
