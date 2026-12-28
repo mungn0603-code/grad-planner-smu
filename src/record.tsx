@@ -44,7 +44,7 @@ function GpaSparkline({ trend, avg }: { trend: { t: string; g: number }[]; avg?:
       {diff !== 0 && <Pill tone={diff > 0 ? 'ok' : 'bad'} className="h-[22px] px-2 tabular-nums">최근 {diff > 0 ? `+${diff.toFixed(2)} ▲` : `${diff.toFixed(2)} ▼`}</Pill>}
     </div>
     <div className="no-scrollbar overflow-x-auto">
-      <svg viewBox={`0 0 ${W} ${H}`} className="block h-auto w-full min-w-[320px]" role="img" aria-label="학기별 평점 추이">
+      <svg viewBox={`0 0 ${W} ${H}`} className="block h-auto w-full" style={{ minWidth: Math.max(320, trend.length * 60) }} role="img" aria-label="학기별 평점 추이">
         <defs><linearGradient id="gpa-spark-fill" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor="#2A3FA8" stopOpacity="0.2" /><stop offset="100%" stopColor="#2A3FA8" stopOpacity="0.01" />
         </linearGradient></defs>

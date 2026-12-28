@@ -625,8 +625,8 @@ export function ChatPage(p: PageProps) {
             다시 보지 않기 (나중에 &lsquo;공유 설정&rsquo;에서 언제든 바꿀 수 있어요)
           </label>
           <div className="flex flex-col gap-2 pt-2 sm:flex-row">
-            <Button className="flex-1" onClick={() => chooseConsent('full')}>동의하고 맞춤 질문하기</Button>
-            <Button variant="outline" className="flex-1" onClick={() => chooseConsent('rules_only')}>동의 없이 규정만 질문하기</Button>
+            <Button className="sm:flex-1" onClick={() => chooseConsent('full')}>동의하고 맞춤 질문하기</Button>
+            <Button variant="outline" className="sm:flex-1" onClick={() => chooseConsent('rules_only')}>동의 없이 규정만 질문하기</Button>
           </div>
         </div>
       </Modal>

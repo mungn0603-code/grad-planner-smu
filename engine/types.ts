@@ -27,6 +27,7 @@ export interface Profile {
   admission: 'freshman' | 'transfer' | 'bachelor'; // bachelor: 학사편입
   student: 'domestic' | 'international';
   exempt?: true;                      // 전공제도 이수 의무 제외 대상(공학인증·체육특기자 등). 편입·외국인특별전형은 표시하지 않아도 제외
+  waive?: string[];                   // 학생이 표시한 면제 대상(policy.waive의 key, 예: 장애학생지원센터 등록)
   own?: Catalog;                      // 학생이 넣은 교육과정(자기설계융합전공 이수계획표). id가 같은 프로그램의 교육과정에 더한다
   startSemester: number;              // 1, 3학년 편입이면 5
   startTerm?: Term;                   // 첫 학기(기본 catalogYear-1). 편입·복학이면 실제 첫 학기
@@ -57,17 +58,19 @@ export interface Univ {
   nameStrip: string[];                  // 과목명 비교 전에 지울 정규식
   codeTags?: { re: string; tags: string[] }[]; // 학수번호 모양으로 붙이는 태그(예: 3000·4000단위 → 'level.34'). V2 연세대에서 추가
   equiv: Equiv[];
-  programs: Record<string, { name: string; college?: string; catalogs: string[]; kind?: string }>; // 과목을 찾을 카탈로그(앞이 우선), college: 단과대(화면에서 학과 고르기용), kind: 과목 배정 종류(policy.assign.by 키, 없으면 역할)
+  programs: Record<string, { name: string; aka?: string[]; college?: string; catalogs: string[]; kind?: string }>; // aka: 바뀌거나 합쳐지기 전·후의 이름(학적에서 찾을 때). // 과목을 찾을 카탈로그(앞이 우선), college: 단과대(화면에서 학과 고르기용), kind: 과목 배정 종류(policy.assign.by 키, 없으면 역할)
   blocks: Record<string, Rule>;
   sets: ReqSet[];
   policy: Policy;
 }
-export interface When { role?: Role; with?: With; admission?: Profile['admission']; student?: Profile['student'] }
+// with 'both': 다전공과 부전공을 함께 이수(policy.extra에서 쓴다)
+export interface When { role?: Role; with?: With | 'both'; admission?: Profile['admission']; student?: Profile['student'] }
 export interface ReqSet { program: string; years: [number, number]; when?: When; rule: Rule; src: string }
 export type N = number | `$${string}`;
 export type Rule = { id?: string; label?: string; hint?: string; w?: number } & ( // hint: 학생에게 보이는 설명(입력값을 어디서 확인하는지 등)
   | { credits: N; of: Filter; capped?: { of: Filter; max: N }[] }   // 학점 합 ≥. 상한을 넘는 학점은 뺀다
-  | { courses: N; of: Filter }                                      // 과목 수 ≥ (lump 제외)
+  // courses: 과목 수 ≥ (lump 제외). also: 다른 요건(tags)에 이미 센 과목도 of.every 없이 credits학점까지 겹쳐 센다(마이크로전공 중복 이수)
+  | { courses: N; of: Filter; also?: { credits: number; tags: string[] } }
   | { all: Rule[]; need?: N; disjoint?: true }                      // need 없으면 전부, 있으면 n개 이상. disjoint: 충족한 묶음끼리 같은 과목을 쓰지 않는 것만 센다(한 과목은 한 곳에만)
   | { check: string; min?: N; list?: string[] }                     // Profile.checks 값 ≥ min (true = 1). list: 인정되는 프로그램 이름(Profile.done과 맞춰 센다)
   | { use: string; vars?: Record<string, number> }                  // 공유 블록 + 숫자
@@ -98,12 +101,16 @@ export interface Policy {
   edition: 'term' | 'catalog';        // 지난 과목 속성을 읽을 판: 수강한 해 / 요건 연도
   noPlan: Filter[];                   // 하나라도 맞으면 추천하지 않음(교직, 다른 학과 전용 교양)
   intlOnly: Filter[];                 // 유학생에게만 추천
-  transferUnknown?: string[];         // 편입생 전용 세트가 없을 때, 신입 세트에서 편입생에게 같은지 모르는 묶음 id(예: 교양 필수 영역) → 확인 필요(ok:null)로 바꾼다
+  transferSkip?: string[];            // 편입생에게 이수 의무가 없는 묶음 id(예: 교양 필수 영역). 요건에서 뺀다
   gpa?: { check: string; scale: Record<string, number> }; // 성적표 성적 → 평점. 성적이 있으면 평점평균을 계산해 checks[check]에 넣는다(P·NP 등 척도에 없는 성적은 뺀다)
   // 다전공·부전공 과목 배정: tag가 붙은 과목을 학생 프로그램 하나에만 배정하고 '@프로그램id' 태그를 붙인다(한 과목은 한 곳에만).
   // by[종류]: 그 종류가 받는 이수구분 태그(tag)와 추천 과목에 붙일 이수구분(cat). 종류 = 프로그램 kind, 없으면 역할
   assign?: { tag: string; by: Record<string, { tag: string; cat: string }> };
-  extra?: { when: When; use: string; programs?: string[] }[]; // 주전공 세트에 덧붙이는 블록(예: 외국인특별전형 한국어졸업인증). programs: 이 학과들만
+  // 주전공 세트에 덧붙이는 블록(use, 예: 외국인특별전형 한국어졸업인증)과 덮어쓰는 숫자(vars, 학생별 기준보다 우선). programs: 이 학과들만
+  extra?: { when: When; use?: string; vars?: Record<string, number>; programs?: string[] }[];
+  // 이수 기준 면제: ids 묶음을 요건에서 뺀다(고르기 묶음은 필요한 개수도 그만큼 준다). 학점 기준은 줄지 않는다.
+  // key가 있으면 학생이 표시했을 때만(Profile.waive, label·hint는 화면 문구), 없으면 when에 맞는 학생에게 자동. from: 적용 시작 학번
+  waive?: { key?: string; label?: string; hint?: string; from?: number; when?: When; ids: string[] }[];
 }
 
 export interface EarlyPolicy {

@@ -60,7 +60,7 @@ export function regTerms(p: Profile, maxSem = 8): { term: Term; ord: number }[] 
 interface Leaf {
   program: string; id: string; label?: string; kind: 'credits' | 'courses';
   rem: number; need: number; have: number; of: Filter; w: number;
-  group?: { rem: number; need: number; disjoint?: boolean }; ident: boolean; total: boolean;
+  group?: { rem: number; need: number; disjoint?: boolean }; ident: boolean; total: boolean; used: number[]; // used: 이미 이 칸에 센 기록
 }
 // 평가 결과 트리와 규칙 트리를 나란히 따라가 '채울 수 있는 칸'(학점·과목 수)을 모은다. need < 자식 수인 all은 고르기 묶음(예: 균형 3/5).
 // 결과 트리를 같이 보는 이유: 이미 채운 양(have)과 변수 값(need)은 평가기가 계산한 값을 그대로 써야 기준이 하나로 남는다
@@ -76,7 +76,7 @@ function leaves(rule: Rule, res: Result, ctx: Ctx, program: string, w: number, g
     out.push({
       program, id: res.id, label: res.label, kind: 'credits' in rule ? 'credits' : 'courses',
       rem: res.need - res.have, need: res.need, have: res.have,
-      of, w: ww, group, ident, total: !ident && !of.tags && !of.every && !of.not,
+      of, w: ww, group, ident, total: !ident && !of.tags && !of.every && !of.not, used: res.used ?? [],
     });
   }
 }
@@ -169,7 +169,7 @@ function prepare(p: Profile, es: Enrollment[], ctx: Ctx, opts: PlanOpts) {
 
   // 후보: 프로그램 카탈로그의 최신 판 과목. 들은 과목·추천 제외·유학생 전용(내국인)·이미 채운 특정 과목 요건의 과목은 뺀다
   const taken = new Set<string>(), takenK = new Set<string>();
-  base.items.filter(it => !it.out).forEach(it => { it.ids.forEach(c => taken.add(c)); takenK.add(it.key); if (it.akey) takenK.add(it.akey); });
+  base.items.filter(it => !it.out).forEach(it => { it.ids.forEach(c => taken.add(c)); it.keys.forEach(k => takenK.add(k)); });
   const rows: Row[] = [], seen = new Set<string>();
   for (const c of cats) {
     const eds = Object.keys(c.editions).sort();
@@ -342,11 +342,12 @@ export function plan(p: Profile, es: Enrollment[], ctx: Ctx, opts: PlanOpts = {}
       .map(([c, v], i) => `${c < 0 ? '-' : i ? '+' : ''} ${num(Math.abs(c))} ${v}`).join(' ') || '0 zero';
     // 대칭 제거: 모델에 들어가는 성질(학점·채우는 칸·계절 가능·전공·개설 학기·관심·권장 학기)이 모두 같은 후보는 구별되지 않으므로
     // "그 묶음에서 학기 t에 몇 과목" 정수 변수 하나로 바꾼다. 공통 과목(같은 학수번호가 2개 이상 후보에 등장)은 별도 변수로 분리해 1회 제한을 건다
-    const codeCnt = new Map<string, number>();
-    for (const c of cand) codeCnt.set(c.row.c, (codeCnt.get(c.row.c) ?? 0) + 1);
+    // 학수번호가 달라도 이름이 같으면 같은 과목으로 본다(예: 스마트모빌리티 HBRO0068·HBEB0060). 이미 들은 과목을 이름으로 빼는 규칙(takenK)과 같다
+    const codeCnt = new Map<string, number>(), same = (c: Cand) => c.row.n.replace(/\s/g, '');
+    for (const c of cand) codeCnt.set(same(c), (codeCnt.get(same(c)) ?? 0) + 1);
     const cls = new Map<string, Cand[]>();
     for (const c of cand) {
-      const dup = (codeCnt.get(c.row.c) ?? 0) > 1 ? c.row.c : '';
+      const dup = (codeCnt.get(same(c)) ?? 0) > 1 ? same(c) : '';
       const k = [c.cr, c.M.map(b => +b).join(''), +c.seaOk, +c.major, +c.elearn, c.halves ? [...c.halves].sort().join('') : '*', +c.interest, c.defOrd ?? '', +c.sharedAlt, dup].join('|');
       (cls.get(k) || cls.set(k, []).get(k)!).push(c);
     }
@@ -373,7 +374,7 @@ export function plan(p: Profile, es: Enrollment[], ctx: Ctx, opts: PlanOpts = {}
     let ci = 0;
     for (const [code, cnt] of codeCnt) {
       if (cnt <= 1) continue;
-      const vs = vars.filter(([i]) => classes[i][0].row.c === code).map(x => x[2]);
+      const vs = vars.filter(([i]) => same(classes[i][0]) === code).map(x => x[2]);
       if (vs.length > 1) cons.push(`co${ci++}: ${vs.join(' + ')} <= 1`);
     }
     // 학점 이월: 앞 학기 a의 남은 학점 c(0~max)를 뒤 학기 b 상한에 더한다. z = 앞 학기 신청학점이 최소 이상(이월 자격).
@@ -433,7 +434,7 @@ export function plan(p: Profile, es: Enrollment[], ctx: Ctx, opts: PlanOpts = {}
         // 이미 들은 과목이 두 하위 칸에 동시에 걸치면 두 칸을 함께 고를 수 없다
         for (const it of P.base.items) {
           if (it.out || it.lump) continue;
-          const hit = idx.filter(i => fm(it, L0[i].of));
+          const hit = idx.filter(i => L0[i].used.includes(it.i));
           if (hit.length < 2) continue;
           const k = hit.join(','); if (seenHit.has(k)) continue; seenHit.add(k);
           cons.push(`djt${++dj}: ${hit.map(i => `y${i}`).join(' + ')} <= 1`);
@@ -469,7 +470,7 @@ export function plan(p: Profile, es: Enrollment[], ctx: Ctx, opts: PlanOpts = {}
     let r;
     // 허용 간격 0.5: 부족분(×1000 이상)·최소학점(×10)·학점(×1) 차이는 정수라 더 나은 해는 목적값이 최소 1 − 0.06(취향 합 상한)만큼 작다.
     // 그래서 0.5 간격에서 멈춰도 ①~③은 정확히 최적이고, ④ 취향(동점 처리)만 최선 노력이 된다
-    try { r = highs.solve(lp, { output_flag: false, time_limit: opts.timeLimit ?? 1, mip_rel_gap: 0, mip_abs_gap: 0.5 }); } catch { return null; }
+    try { r = highs.solve(lp, { output_flag: false, time_limit: opts.timeLimit ?? 3, mip_rel_gap: 0, mip_abs_gap: 0.5 }); } catch { return null; }
     const hasSol = r.Status === 'Optimal' || (r.Status === 'Time limit reached' && Object.values(r.Columns).some((c: any) => c.Primal != null));
     if (!hasSol) return null;
     // 묶음 → 실제 과목: 같은 묶음 안에서는 후보 순서대로(구별되지 않으므로 어느 과목이든 같은 판정)

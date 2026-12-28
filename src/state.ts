@@ -3,7 +3,7 @@ import type { Dispatch } from 'react';
 import { termOrd, gpaText, withOf, type Audit, type Ctx } from '../engine/audit.ts';
 import type { Enrollment, Profile, Row, Univ } from '../engine/types.ts';
 import { UNIVS, tracksOf } from './data.ts';
-import { withBase } from './student.ts';
+import { withBase, entryOf } from './student.ts';
 
 export { termOrd, gpaText };
 export type Prog = Profile['programs'][number];
@@ -11,11 +11,11 @@ export type Major = { kind: string; name: string };
 type RetakeDue = { code: string; year: string; sem: string; prev: string };
 
 // ext: 다전공(제2·3전공·연계·융합·자기설계)·부전공 프로그램. 샘물 학적 또는 직접 고른 값. 학생별 기준(vars)은 toProfile이 base로 채운다(ADR 0025)
-// exempt: 전공제도 이수 제외(공학인증·체육특기자 등, 샘물에 없어 직접 표시). own: 자기설계융합전공 이수계획표 과목
+// exempt: 전공제도 이수 제외(공학인증·체육특기자 등, 샘물에 없어 직접 표시). waive: 교양 이수 면제 표시(policy.waive의 key). own: 자기설계융합전공 이수계획표 과목
 // name·sno·entr·majors: 샘물에서 받은 이름·학번·입학구분·다전공(화면 표시용, 이 기기에만 저장). done: 이수한 비교과 프로그램(샘물 SM-CDR 이수조회 또는 직접 고름)
 // base: 샘물 학점이수상황표의 학생별 졸업 기준학점(학교 열 이름 그대로). retake: 이번 학기 재수강 대상(저장만)
 export interface Me {
-  univ: string; program: string; year: number; ext: Prog[]; exempt?: true; own?: Row[];
+  univ: string; program: string; year: number; ext: Prog[]; exempt?: true; waive?: string[]; own?: Row[];
   admission: Profile['admission']; student: Profile['student']; now: string; leaves: string[]; tracks: string[]; checks: Profile['checks'];
   name?: string; sno?: string; entr?: string; majors?: Major[]; done?: string[]; cmp?: Record<string, number>; base?: Record<string, number>; retake?: RetakeDue[];
 }
@@ -50,11 +50,11 @@ export const OWN = 'ism'; // 자기설계융합전공 프로그램 id. 학생이
 
 // micro: 전공제도 계획에서 마이크로전공을 골랐을 때(마이크로전공 2개 이상으로 다·부·심화전공 대신)
 export function toProfile(me: Me, u: Univ, micro = false): Profile {
-  const who = { admission: me.admission, student: me.student, ...(me.exempt ? { exempt: true as const } : {}) };
+  const who = { admission: me.admission, student: me.student, ...(me.exempt ? { exempt: true as const } : {}), ...(me.waive?.length ? { waive: me.waive } : {}) };
   const { programs, vars } = withBase([{ id: me.program, role: 'primary' }, ...me.ext.filter(g => u.programs[g.id]),
     ...(micro && u.programs.md ? [{ id: 'md', role: 'micro' as const }] : [])], me.base, who);
   return {
-    univ: me.univ, catalogYear: me.year, ...who, startSemester: me.admission === 'freshman' ? 1 : 5,
+    univ: me.univ, ...who, ...entryOf(u, me.program, me.year, me.admission),
     programs: [...programs, ...tracksOf(u, me.program).map(t => ({ id: t.id, role: 'track' as const }))],
     ...(me.own?.length ? { own: { id: OWN, name: u.programs[OWN]?.name ?? OWN, editions: { [String(me.year)]: me.own } } } : {}),
     ...(me.now ? { now: me.now } : {}), leaves: me.leaves, checks: me.checks, ...(me.done ? { done: me.done } : {}), ...(vars ? { vars } : {}),

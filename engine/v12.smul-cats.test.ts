@@ -26,7 +26,7 @@ test('다전공 2전심·주전공 1학기(학부기초) 과목이 전공 학점
 
 test('과목명이 바뀐 교양필수도 샘물 교양영역 이름으로 그 칸을 채운다', () => {
   const p: Profile = { univ: 'smu-cheonan', catalogYear: 2023, admission: 'freshman', student: 'domestic', startSemester: 1, programs: [{ id: 'green', role: 'primary' }], now: '2026-2', leaves: [], checks: {} };
-  const find = (r: Result): Result | undefined => r.label === '알고리즘과게임콘텐츠' ? r : r.children?.map(find).find(Boolean);
+  const find = (r: Result): Result | undefined => r.label === '문제해결과인공지능(옛 알고리즘과게임콘텐츠)' ? r : r.children?.map(find).find(Boolean);
   const got = (cultArea?: string) => find(audit(p, [{ name: '바뀐 이름의 알고리즘 과목', category: '교필', credits: 2, term: '2023-1', grade: 'A0', ...(cultArea ? { cultArea } : {}) }], ctx).programs[0].result)!;
   assert.equal(got().ok, false);
   assert.equal(got('기초(알고리즘과게임콘텐츠)').ok, true);
