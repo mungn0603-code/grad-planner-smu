@@ -284,7 +284,7 @@
 | P8 | `feature/P8-accounts` | 회원제(권장) | RLS 시험 통과 |
 | P9 | `feature/P9-app-wrap` | PWA(홈 화면 설치) + Capacitor 앱 포장(권장), iOS는 GitHub Actions macOS 러너로 빌드 | Android 앱 설치 파일, iOS 빌드 성공 |
 
-**진행:** 이식 파트 P0~P9는 2026-12-07까지 모두 끝났다. 그 뒤 확장 기능(F14~F16)과 현재 브랜치 상태는 [최근 작업 정리](handoff/2026-12-18-recent-updates.md)와 [GitHub Releases](https://github.com/mungn0603-code/grad-planner-smu/releases)에서 본다.
+**진행:** 이식 파트 P0~P9는 2026-12-07까지 모두 끝났다. 그 뒤 확장 기능(F14~F16)과 현재 브랜치 상태는 [최근 작업 정리](handoff/2026-12-29-feedback-3.md)와 [GitHub Releases](https://github.com/mungn0603-code/grad-planner-smu/releases)에서 본다.
 
 > 파트 경계는 테스트가 무엇에 기대는지로 나눴다. 판정 테스트는 천안 데이터가 있어야 돌고(P2), V4·V7은 추천 엔진(P4)을 쓴다. V2(다른 대학 골든)는 범위 밖이라 옮기지 않는다(P3).
 
