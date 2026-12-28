@@ -74,7 +74,7 @@ def test_ingest_finds_the_same_key(tmp_path, monkeypatch):
     ingest = pytest.importorskip('ingest_chatbot')
     monkeypatch.setattr(ex, 'CACHE_PATH', tmp_path / 'none.json')
     monkeypatch.setattr(ex.time, 'sleep', lambda _: None)
-    monkeypatch.setattr(sys, 'argv', ['x'])
+    monkeypatch.setattr(sys, 'argv', ['x', '--limit', '9999'])
     monkeypatch.setenv('GEMINI_API_KEY', 'test')
     monkeypatch.delenv('DATABASE_URL', raising=False)
     monkeypatch.setattr(ex, 'call_gemini', lambda *_: ex.clean({}))
@@ -97,3 +97,30 @@ def test_stops_after_three_failures(run):
         raise http_error(429)
 
     assert len(run({}, fail)[0]) == 3
+
+
+def test_daily_limit_stops_without_waiting():
+    waits = []
+
+    def call():
+        raise http_error(429, b'{"quotaId": "GenerateRequestsPerDayPerProjectPerModel-FreeTier"}')
+
+    with pytest.raises(ex.DailyLimit):
+        ex.with_retry(call, waits.append)
+    assert waits == []
+
+
+def test_run_limit_keeps_saved_results_after_it(run, monkeypatch):
+    _, cache = run({}, lambda: ex.clean({'concepts': ['휴학']}))
+    ex.CACHE_PATH.unlink()
+    key, info = list(cache.items())[4]
+    monkeypatch.setattr(sys, 'argv', ['x', '--limit', '2'])
+    calls, again = run({'doc:a/4.md': {'hash': key, 'info': info}}, lambda: ex.clean({}))
+    assert calls == ['문서0', '문서1'] and key in again and len(again) == 3
+
+
+def test_daily_limit_ends_the_run(run):
+    def fail():
+        raise ex.DailyLimit
+
+    assert len(run({}, fail)[0]) == 1
