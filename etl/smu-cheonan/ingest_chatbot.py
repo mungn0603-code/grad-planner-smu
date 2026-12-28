@@ -208,6 +208,7 @@ def ingest_to_postgres(dsn: str, doc_rows, chunks_by_doc, graph, force: bool):
                 if not info:
                     continue
                 did = f"doc:{dr['doc_key']}"
+                graph['nodes'][did]['meta']['llm'] = {'hash': dr['source_hash'], 'info': info}  # 다음 실행이 이어 쓴다
                 for cname in info.get('concepts', []):
                     nid = f'concept:{cname}'
                     if nid not in graph['nodes']:
@@ -258,7 +259,7 @@ def ingest_to_postgres(dsn: str, doc_rows, chunks_by_doc, graph, force: bool):
             values (%s, %s, %s, %s, %s::vector, %s::jsonb)
             on conflict (id) do update set
               label = excluded.label, doc_id = excluded.doc_id,
-              embedding = excluded.embedding, meta = excluded.meta
+              embedding = excluded.embedding, meta = chatbot_graph_nodes.meta || excluded.meta
             """,
             [
                 (
