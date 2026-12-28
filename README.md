@@ -123,7 +123,7 @@ flowchart LR
 |---|---|---|
 | 첫 앱과 판정 비교 | 설명 안 된 불일치 0 ([ADR 0004](docs/decisions/0004-oracle-verification.md)) | 천안 40개 학과, 합성 학생 3,700명, PR마다 CI에서 다시 확인 |
 | 추천 품질 | 제약 위반 0, 최적 증명 3,700/3,700 ([ADR 0003](docs/decisions/0003-ilp-recommendation.md)) | 위와 같은 3,700개 사례 |
-| 추천 속도 | p50 28ms, p95 94ms | 2026-10, v1.0 시점 측정. 이후 재수강 계산 방식이 바뀌어 다시 잴 예정 |
+| 추천 속도 | p50 65ms, p95 322ms | 2026-12-28, 3,700사례 측정(다른 검사와 함께 실행). 기준은 p95 1초 |
 | 챗봇 응답 속도 | 평균 1.04초 ([성능 보고서](docs/reports/chatbot-latency-context-optimization.md)) | 2026-12-11, 대표 질문 5종, `gemini-3.5-flash-lite` |
 | 챗봇 내 현황 질문 | 평가 세트 68/69 ([ADR 0049](docs/decisions/0049-chatbot-personal-route.md)) | 2026-12-12, 69문항 9분류, 모델 호출 없이(`--dry`) |
 | 실제 사용 | 실사용자 350명 이상 방문 | 2026-11-08 ~ 12-07 Vercel 집계 |
