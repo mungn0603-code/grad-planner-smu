@@ -60,12 +60,22 @@ def run(tmp_path, monkeypatch):
 
 
 def test_saved_documents_are_not_asked_again(run):
-    calls, saved = run({}, lambda: {'concepts': ['재수강']})
-    assert len(calls) == len(saved) == 5
+    calls, cache = run({}, lambda: ex.clean({'concepts': ['재수강']}))
+    assert len(calls) == len(cache) == 5
     ex.CACHE_PATH.unlink()  # 자동 수집은 매번 새 컴퓨터에서 돈다
-    first = dict(list(saved.items())[:4])
-    calls, again = run(first, lambda: {'concepts': ['재수강']})
-    assert calls == ['문서4'] and again == saved
+    saved = {f'doc:a/{i}.md': {'hash': h, 'info': info} for i, (h, info) in enumerate(cache.items())}
+    del saved['doc:a/4.md']
+    calls, again = run(saved, lambda: ex.clean({'concepts': ['재수강']}))
+    assert calls == ['문서4'] and again == cache
+
+
+def test_saved_result_is_used_only_by_its_own_document():
+    row = {'hash': 'h', 'info': {'concepts': ['휴학']}}
+    assert ex.saved_info({'doc:a': row}, 'a', 'h')['concepts'] == ['휴학']
+    assert ex.saved_info({'doc:a': row}, 'b', 'h') is None
+    assert ex.saved_info({'doc:a': row}, 'a', '바뀐 문서') is None
+    for bad in (None, [], 'x', {'hash': 'h'}, {'hash': 'h', 'info': []}, {'hash': 'h', 'info': {'concepts': None}}):
+        assert ex.saved_info({'doc:a': bad}, 'a', 'h') is None
 
 
 def test_stops_after_three_failures(run):

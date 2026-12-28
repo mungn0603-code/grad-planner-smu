@@ -37,6 +37,15 @@ FRAME_SYSTEM_PROMPT = """당신은 대학 학사 문서 온톨로지 정리기�
 }"""
 
 
+def clean(parsed: dict) -> dict:
+    return {
+        'concepts': [str(c).strip()[:24] for c in parsed.get('concepts', []) if str(c).strip()][:5],
+        'related_regulations': [str(r).strip()[:40] for r in parsed.get('related_regulations', []) if str(r).strip()][:5],
+        'years_hint': str(parsed.get('years_hint', '전체')).strip()[:20] or '전체',
+        'summary': str(parsed.get('summary', '')).strip()[:100],
+    }
+
+
 def call_gemini(api_key: str, model: str, title: str, category: str, body: str) -> dict:
     url = f'https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}'
     snippet = body[:3500]
@@ -57,13 +66,7 @@ def call_gemini(api_key: str, model: str, title: str, category: str, body: str) 
     with urllib.request.urlopen(req, timeout=30) as resp:
         data = json.load(resp)
     text = data['candidates'][0]['content']['parts'][0]['text'].strip()
-    parsed = json.loads(text)
-    return {
-        'concepts': [str(c).strip()[:24] for c in parsed.get('concepts', []) if str(c).strip()][:5],
-        'related_regulations': [str(r).strip()[:40] for r in parsed.get('related_regulations', []) if str(r).strip()][:5],
-        'years_hint': str(parsed.get('years_hint', '전체')).strip()[:20] or '전체',
-        'summary': str(parsed.get('summary', '')).strip()[:100],
-    }
+    return clean(json.loads(text))
 
 
 RETRY_WAITS = (5, 15, 30, 60)  # 분당 한도는 1분이면 풀린다
@@ -90,8 +93,16 @@ def with_retry(call, sleep=time.sleep):
 def load_saved(dsn: str) -> dict:
     import psycopg
     with psycopg.connect(dsn) as con:
-        rows = con.execute("select meta->'llm' from public.chatbot_graph_nodes where node_type = 'document' and meta ? 'llm'")
-        return {r[0]['hash']: r[0]['info'] for r in rows}
+        return dict(con.execute("select id, meta->'llm' from public.chatbot_graph_nodes where node_type = 'document' and meta ? 'llm'").fetchall())
+
+
+def saved_info(saved: dict, doc_key: str, h: str):
+    """그 문서 자신이 저장한 결과만 쓴다. 학과 담당자도 자기 문서의 칸은 고칠 수 있어, 형식이 틀리면 버리고 새로 뽑는다."""
+    row = saved.get(f'doc:{doc_key}')
+    if not isinstance(row, dict) or row.get('hash') != h or not isinstance(row.get('info'), dict):
+        return None
+    lists = [row['info'].get(k, []) for k in ('concepts', 'related_regulations')]
+    return clean(row['info']) if all(isinstance(x, list) for x in lists) else None
 
 
 def main():
@@ -106,8 +117,7 @@ def main():
         raise RuntimeError('GEMINI_API_KEY 환경변수가 필요합니다.')
 
     cache = json.loads(CACHE_PATH.read_text(encoding='utf-8')) if CACHE_PATH.exists() else {}
-    if os.environ.get('DATABASE_URL'):
-        cache.update(load_saved(os.environ['DATABASE_URL']))
+    saved = load_saved(os.environ['DATABASE_URL']) if os.environ.get('DATABASE_URL') else {}
     done, skipped, failed, streak = 0, 0, 0, 0
     t0 = time.perf_counter()
 
@@ -125,6 +135,8 @@ def main():
         body = (raw[m.end():] if m else raw).strip()
         h = hashlib.sha256((title + '\n' + body).encode('utf-8')).hexdigest()
 
+        if h not in cache and (info := saved_info(saved, f'{category}/{f.name}', h)):
+            cache[h] = info
         if h in cache:
             skipped += 1
             continue
