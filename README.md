@@ -42,7 +42,7 @@
 
 학점플래너는 이 계산을 대신해 **졸업까지 남은 것을 놓치지 않게** 하는 것을 첫 번째 목표로 합니다.
 
-2026-11 첫 배포 뒤 실사용자 350명 이상이 방문했고(2026-12-07 기준), 실제 학생 계정으로 샘물 가져오기를 확인했습니다. 최신 릴리스는 `v1.12.0`이며, 최근 작업 흐름은 [최근 작업 정리](docs/handoff/2026-12-18-recent-updates.md)에 있습니다.
+2026-11 첫 배포 뒤 실사용자 350명 이상이 방문했고(2026-12-07 기준), 실제 학생 계정으로 샘물 가져오기를 확인했습니다. 최신 릴리스는 `v1.12.0`이며, 최근 작업 흐름은 [최근 작업 정리](docs/handoff/2026-12-29-feedback-3.md)에 있습니다.
 
 ## 체험하기
 
@@ -122,12 +122,13 @@ flowchart LR
 | 확인 | 결과 | 측정 조건 |
 |---|---|---|
 | 첫 앱과 판정 비교 | 설명 안 된 불일치 0 ([ADR 0004](docs/decisions/0004-oracle-verification.md)) | 천안 40개 학과, 합성 학생 3,700명, PR마다 CI에서 다시 확인 |
-| 추천 품질 | 제약 위반 0, 최적 증명 3,700/3,700 ([ADR 0003](docs/decisions/0003-ilp-recommendation.md)) | 위와 같은 3,700개 사례 |
-| 추천 속도 | p50 65ms, p95 322ms | 2026-12-28, 3,700사례 측정(다른 검사와 함께 실행). 기준은 p95 1초 |
+| 추천 품질 | 제약 위반 0, 최적 증명 3,697/3,700 ([ADR 0003](docs/decisions/0003-ilp-recommendation.md)) | 2026-12-28, 위와 같은 3,700개 사례. 나머지 3건은 계산 제한 3초 안에 증명하지 못함 |
+| 졸업 기준 | 천안 졸업이수학점표 2022~2026과 모두 일치 ([ADR 0054](docs/decisions/0054-cheonan-guidebook-alignment.md)) | 2026-12-28, `engine/v14.guidebook.test.ts` |
+| 추천 속도 | p50 52ms, p95 240ms | 2026-12-28, 3,700사례 측정. 기준은 p95 1초 |
 | 챗봇 응답 속도 | 평균 1.04초 ([성능 보고서](docs/reports/chatbot-latency-context-optimization.md)) | 2026-12-11, 대표 질문 5종, `gemini-3.5-flash-lite` |
 | 챗봇 내 현황 질문 | 평가 세트 68/69 ([ADR 0049](docs/decisions/0049-chatbot-personal-route.md)) | 2026-12-12, 69문항 9분류, 모델 호출 없이(`--dry`) |
 | 실제 사용 | 실사용자 350명 이상 방문 | 2026-11-08 ~ 12-07 Vercel 집계 |
-| 엔진·서버 테스트 | 전부 통과 | 2026-12-18, `npm test` (엔진 `v1`·`v3`~`v16`, 계정·샘물·챗봇·화면 상태) |
+| 엔진·서버 테스트 | 전부 통과 | 2026-12-28, `npm test` (엔진 `v1`·`v3`~`v16`, 계정·샘물·챗봇·화면 상태) |
 
 이수 기록은 샘물 값을 정답으로 보고, 계산 결과가 샘물과 다르면 화면에 그 차이를 표시합니다([ADR 0016](docs/decisions/0016-smul-source-of-truth.md)). 모든 PR에서 타입 검사, 빌드, 엔진 테스트, 오라클 검사를 돌리고, 앱 파일이 바뀌면 Android·iOS 빌드도 돌립니다.
 
@@ -202,7 +203,8 @@ GitHub Actions 비밀값 `ANDROID_KEYSTORE`·`ANDROID_KEYSTORE_PASSWORD`는 Andr
 | [검증 기준](docs/VERIFICATION.md) | 학사 용어와 규칙, 시나리오별 확인 방법(자동·수동), 다루지 않는 경우, 검산 대조표 |
 | [설계 결정 기록](docs/decisions/README.md) | 결정마다 근거와 검토한 대안 (ADR). 처음이라면 맨 위 다섯 개부터 |
 | [구현 기록](docs/ARCHITECTURE.md) | 첫 버전의 설계·검증 기록 |
-| [최근 작업 정리](docs/handoff/2026-12-18-recent-updates.md) | 12월 중순 작업의 문제와 해결, 운영 반영 전에 할 일 |
+| [최근 작업 정리](docs/handoff/2026-12-29-feedback-3.md) | 3차 피드백 반영과 전체 점검, 남은 일 |
+| [12월 중순 작업 정리](docs/handoff/2026-12-18-recent-updates.md) | 재수강 개편, 상태 표시, 조기졸업, 여러 기기 저장 |
 | [챗봇 운영 핸드오프](docs/handoff/2026-12-08-chatbot-ops.md) | 학사 챗봇 운영 가동 현황·DB 적재·환경 변수 키 위치 |
 | [챗봇 성능 개선 보고서](docs/reports/chatbot-latency-context-optimization.md) | Gemini 3.5 추론 강도·문맥 실측 비교, 응답 속도(1.04초)·모바일 화면 최적화 기록 |
 
