@@ -260,7 +260,9 @@ def ingest_to_postgres(dsn: str, doc_rows, chunks_by_doc, graph, force: bool):
             values (%s, %s, %s, %s, %s::vector, %s::jsonb)
             on conflict (id) do update set
               label = excluded.label, doc_id = excluded.doc_id,
-              embedding = excluded.embedding, meta = chatbot_graph_nodes.meta || excluded.meta
+              embedding = excluded.embedding,
+              -- 저장해 둔 주제(meta.llm)는 남기되, 다른 문서가 만들어 둔 노드였으면 버린다
+              meta = case when chatbot_graph_nodes.doc_id is distinct from excluded.doc_id then '{}'::jsonb else chatbot_graph_nodes.meta end || excluded.meta
             """,
             [
                 (
