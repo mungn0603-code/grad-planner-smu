@@ -203,9 +203,6 @@
   "기초교양": [
    "ge.basic"
   ],
-  "핵심역량": [
-   "ge.core"
-  ],
   "일반교양": [],
   "해당 없음": [],
   "균형·인문": [
@@ -231,16 +228,32 @@
   "균형·브리지": [
    "ge.bal",
    "ge.bal.bridge"
+  ],
+  "핵심·전문지식탐구": [
+   "ge.core",
+   "ge.core.know"
+  ],
+  "핵심·창의적문제해결": [
+   "ge.core",
+   "ge.core.solve"
+  ],
+  "핵심·융복합": [
+   "ge.core",
+   "ge.core.fuse"
+  ],
+  "핵심·다양성존중": [
+   "ge.core",
+   "ge.core.div"
+  ],
+  "핵심·윤리실천": [
+   "ge.core",
+   "ge.core.ethic"
   ]
  },
  "cultAreas": [
   {
    "re": "^기초[(]",
    "area": "기초교양"
-  },
-  {
-   "re": "^핵심[(]",
-   "area": "핵심역량"
   },
   {
    "re": "^일반[(]",
@@ -273,6 +286,26 @@
   {
    "re": "^[*]$",
    "area": "해당 없음"
+  },
+  {
+   "re": "^핵심[(]전문지식탐구",
+   "area": "핵심·전문지식탐구"
+  },
+  {
+   "re": "^핵심[(]창의적문제해결",
+   "area": "핵심·창의적문제해결"
+  },
+  {
+   "re": "^핵심[(]융복합",
+   "area": "핵심·융복합"
+  },
+  {
+   "re": "^핵심[(]다양성존중",
+   "area": "핵심·다양성존중"
+  },
+  {
+   "re": "^핵심[(]윤리실천",
+   "area": "핵심·윤리실천"
   }
  ],
  "nameStrip": [
@@ -290,6 +323,10 @@
    "catalogs": [
     "smkorean",
     "ge"
+   ],
+   "aka": [
+    "한국언어문화학과",
+    "한국어문학과"
    ]
   },
   "cdr.smkorean.0": {
@@ -314,6 +351,9 @@
    "catalogs": [
     "smnihongo",
     "ge"
+   ],
+   "aka": [
+    "일본어문학과"
    ]
   },
   "cdr.smnihongo.0": {
@@ -338,6 +378,9 @@
    "catalogs": [
     "smuchina",
     "ge"
+   ],
+   "aka": [
+    "중국어문학과"
    ]
   },
   "cdr.smuchina.0": {
@@ -362,6 +405,9 @@
    "catalogs": [
     "depenglish",
     "ge"
+   ],
+   "aka": [
+    "영어영문학과"
    ]
   },
   "cdr.depenglish.0": {
@@ -390,6 +436,9 @@
    "catalogs": [
     "depfrance",
     "ge"
+   ],
+   "aka": [
+    "프랑스어문학과"
    ]
   },
   "cdr.depfrance.0": {
@@ -410,6 +459,9 @@
    "catalogs": [
     "german",
     "ge"
+   ],
+   "aka": [
+    "독일어문학과"
    ]
   },
   "cdr.german.0": {
@@ -430,6 +482,10 @@
    "catalogs": [
     "smurussia",
     "ge"
+   ],
+   "aka": [
+    "러시아어문학과",
+    "러시아어권지역학전공"
    ]
   },
   "cdr.smurussia.0": {
@@ -458,6 +514,10 @@
    "catalogs": [
     "visual",
     "ge"
+   ],
+   "aka": [
+    "시각디자인전공",
+    "시각디자인학과"
    ]
   },
   "cdr.visual.0": {
@@ -494,6 +554,9 @@
    "catalogs": [
     "fashion",
     "ge"
+   ],
+   "aka": [
+    "패션디자인학과"
    ]
   },
   "cdr.fashion.0": {
@@ -514,6 +577,9 @@
    "catalogs": [
     "textile",
     "ge"
+   ],
+   "aka": [
+    "텍스타일디자인학과"
    ]
   },
   "cdr.textile.0": {
@@ -554,6 +620,10 @@
    "catalogs": [
     "interior",
     "ge"
+   ],
+   "aka": [
+    "실내디자인전공",
+    "실내디자인학과"
    ]
   },
   "cdr.interior.0": {
@@ -586,6 +656,9 @@
    "catalogs": [
     "ceramic",
     "ge"
+   ],
+   "aka": [
+    "세라믹디자인학과"
    ]
   },
   "cdr.ceramic.0": {
@@ -606,6 +679,9 @@
    "catalogs": [
     "industrial",
     "ge"
+   ],
+   "aka": [
+    "산업디자인학과"
    ]
   },
   "cdr.industrial.0": {
@@ -662,6 +738,9 @@
    "catalogs": [
     "movie",
     "ge"
+   ],
+   "aka": [
+    "영화영상학과"
    ]
   },
   "cdr.movie.0": {
@@ -686,6 +765,9 @@
    "catalogs": [
     "dramatics",
     "ge"
+   ],
+   "aka": [
+    "연극학과"
    ]
   },
   "cdr.dramatics.0": {
@@ -714,6 +796,9 @@
    "catalogs": [
     "performance",
     "ge"
+   ],
+   "aka": [
+    "무대미술학과"
    ]
   },
   "cdr.performance.0": {
@@ -730,6 +815,10 @@
    "catalogs": [
     "photo",
     "ge"
+   ],
+   "aka": [
+    "사진영상미디어학과",
+    "사진영상콘텐츠학과"
    ]
   },
   "cdr.photo.0": {
@@ -754,6 +843,10 @@
    "catalogs": [
     "cartoonani",
     "ge"
+   ],
+   "aka": [
+    "만화ㆍ애니메이션학과",
+    "만화·애니메이션학과"
    ]
   },
   "cdr.cartoonani.0": {
@@ -814,6 +907,9 @@
    "catalogs": [
     "culturalart",
     "ge"
+   ],
+   "aka": [
+    "문화예술경영학과"
    ]
   },
   "cdr.culturalart.0": {
@@ -834,6 +930,10 @@
    "catalogs": [
     "digital",
     "ge"
+   ],
+   "aka": [
+    "디지털콘텐츠학과",
+    "AI미디어콘텐츠전공"
    ]
   },
   "cdr.digital.0": {
@@ -862,6 +962,10 @@
    "catalogs": [
     "aimedia",
     "ge"
+   ],
+   "aka": [
+    "디지털콘텐츠학과",
+    "디지털콘텐츠전공"
    ]
   },
   "cdr.aimedia.0": {
@@ -882,6 +986,11 @@
    "catalogs": [
     "globaladm",
     "ge"
+   ],
+   "aka": [
+    "글로벌금융경영학과",
+    "금융경영학과",
+    "보험경영학과"
    ]
   },
   "cdr.globaladm.0": {
@@ -906,6 +1015,9 @@
    "catalogs": [
     "plant",
     "ge"
+   ],
+   "aka": [
+    "식물식품공학과"
    ]
   },
   "cdr.plant.0": {
@@ -930,6 +1042,9 @@
    "catalogs": [
     "greensmartcity",
     "ge"
+   ],
+   "aka": [
+    "환경조경학과"
    ]
   },
   "cdr.greensmartcity.0": {
@@ -962,6 +1077,9 @@
    "catalogs": [
     "sportindustry",
     "ge"
+   ],
+   "aka": [
+    "스포츠경영전공"
    ]
   },
   "cdr.sportindustry.0": {
@@ -982,6 +1100,9 @@
    "catalogs": [
     "sportforall",
     "ge"
+   ],
+   "aka": [
+    "사회체육전공"
    ]
   },
   "cdr.sportforall.0": {
@@ -1002,6 +1123,12 @@
    "catalogs": [
     "sports",
     "ge"
+   ],
+   "aka": [
+    "스포츠산업학과",
+    "사회체육학과",
+    "스포츠경영전공",
+    "사회체육전공"
    ]
   },
   "primeee": {
@@ -1010,6 +1137,9 @@
    "catalogs": [
     "primeee",
     "ge"
+   ],
+   "aka": [
+    "컴퓨터시스템공학과"
    ]
   },
   "cdr.primeee.0": {
@@ -1030,6 +1160,9 @@
    "catalogs": [
     "software",
     "ge"
+   ],
+   "aka": [
+    "컴퓨터소프트웨어공학과"
    ]
   },
   "cdr.software.0": {
@@ -1062,6 +1195,9 @@
    "catalogs": [
     "it",
     "ge"
+   ],
+   "aka": [
+    "정보통신공학과"
    ]
   },
   "cdr.it.0": {
@@ -1106,6 +1242,10 @@
    "catalogs": [
     "green",
     "ge"
+   ],
+   "aka": [
+    "의생명공학과",
+    "환경공학과"
    ]
   },
   "cdr.green.0": {
@@ -1146,6 +1286,9 @@
    "catalogs": [
     "dis",
     "ge"
+   ],
+   "aka": [
+    "정보보호공학과"
    ]
   },
   "cdr.dis.0": {
@@ -1210,6 +1353,9 @@
    "catalogs": [
     "irobot",
     "ge"
+   ],
+   "aka": [
+    "지능형로봇공학과"
    ]
   },
   "aimobility": {
@@ -1375,6 +1521,7 @@
      "need": 4,
      "all": [
       {
+       "id": "basic.0",
        "label": "사고와표현",
        "courses": 1,
        "of": {
@@ -1387,6 +1534,7 @@
        }
       },
       {
+       "id": "basic.1",
        "label": "기초영어 또는 기초수학",
        "courses": 1,
        "of": {
@@ -1403,6 +1551,7 @@
        }
       },
       {
+       "id": "basic.2",
        "label": "컴퓨팅사고와데이터의이해",
        "courses": 1,
        "of": {
@@ -1417,10 +1566,12 @@
        }
       },
       {
-       "label": "알고리즘과게임콘텐츠",
+       "id": "basic.3",
+       "label": "문제해결과인공지능(옛 알고리즘과게임콘텐츠)",
        "courses": 1,
        "of": {
         "names": [
+         "문제해결과인공지능",
          "알고리즘과게임콘텐츠",
          "컴퓨팅사고와문제해결ii"
         ],
@@ -1433,15 +1584,61 @@
     },
     {
      "id": "core",
-     "label": "상명핵심역량교양",
+     "label": "상명핵심역량교양(서로 다른 역량)",
      "w": 6,
-     "courses": 2,
-     "of": {
-      "every": [
-       "ge",
-       "ge.core"
-      ]
-     }
+     "need": 2,
+     "all": [
+      {
+       "label": "핵심·전문지식탐구",
+       "courses": 1,
+       "of": {
+        "every": [
+         "ge",
+         "ge.core.know"
+        ]
+       }
+      },
+      {
+       "label": "핵심·창의적문제해결",
+       "courses": 1,
+       "of": {
+        "every": [
+         "ge",
+         "ge.core.solve"
+        ]
+       }
+      },
+      {
+       "label": "핵심·융복합",
+       "courses": 1,
+       "of": {
+        "every": [
+         "ge",
+         "ge.core.fuse"
+        ]
+       }
+      },
+      {
+       "label": "핵심·다양성존중",
+       "courses": 1,
+       "of": {
+        "every": [
+         "ge",
+         "ge.core.div"
+        ]
+       }
+      },
+      {
+       "label": "핵심·윤리실천",
+       "courses": 1,
+       "of": {
+        "every": [
+         "ge",
+         "ge.core.ethic"
+        ]
+       }
+      }
+     ]
     },
     {
      "id": "bal",
@@ -5490,6 +5687,7 @@
      "need": 4,
      "all": [
       {
+       "id": "basic.0",
        "label": "사고와표현",
        "courses": 1,
        "of": {
@@ -5502,6 +5700,7 @@
        }
       },
       {
+       "id": "basic.1",
        "label": "기초영어 또는 기초수학",
        "courses": 1,
        "of": {
@@ -5518,6 +5717,7 @@
        }
       },
       {
+       "id": "basic.2",
        "label": "컴퓨팅사고와데이터의이해",
        "courses": 1,
        "of": {
@@ -5532,10 +5732,12 @@
        }
       },
       {
-       "label": "알고리즘과게임콘텐츠",
+       "id": "basic.3",
+       "label": "문제해결과인공지능(옛 알고리즘과게임콘텐츠)",
        "courses": 1,
        "of": {
         "names": [
+         "문제해결과인공지능",
          "알고리즘과게임콘텐츠",
          "컴퓨팅사고와문제해결ii"
         ],
@@ -5548,15 +5750,61 @@
     },
     {
      "id": "core",
-     "label": "상명핵심역량교양",
+     "label": "상명핵심역량교양(서로 다른 역량)",
      "w": 6,
-     "courses": 2,
-     "of": {
-      "every": [
-       "ge",
-       "ge.core"
-      ]
-     }
+     "need": 2,
+     "all": [
+      {
+       "label": "핵심·전문지식탐구",
+       "courses": 1,
+       "of": {
+        "every": [
+         "ge",
+         "ge.core.know"
+        ]
+       }
+      },
+      {
+       "label": "핵심·창의적문제해결",
+       "courses": 1,
+       "of": {
+        "every": [
+         "ge",
+         "ge.core.solve"
+        ]
+       }
+      },
+      {
+       "label": "핵심·융복합",
+       "courses": 1,
+       "of": {
+        "every": [
+         "ge",
+         "ge.core.fuse"
+        ]
+       }
+      },
+      {
+       "label": "핵심·다양성존중",
+       "courses": 1,
+       "of": {
+        "every": [
+         "ge",
+         "ge.core.div"
+        ]
+       }
+      },
+      {
+       "label": "핵심·윤리실천",
+       "courses": 1,
+       "of": {
+        "every": [
+         "ge",
+         "ge.core.ethic"
+        ]
+       }
+      }
+     ]
     },
     {
      "id": "bal",
@@ -5891,7 +6139,8 @@
        "영화속의건축여행",
        "이미지시대의테크놀로지와예술",
        "프랑스예술감상",
-       "현대미술의이해"
+       "현대미술의이해",
+       "문제해결과인공지능"
       ],
       "every": [
        "ge"
@@ -11729,7 +11978,8 @@
        "연극감상과비평",
        "연극의이해",
        "예술,비즈니스,문화와함께하는지식재산권법입문",
-       "지역문화예술콘텐츠개발"
+       "지역문화예술콘텐츠개발",
+       "교양과인성(연극)"
       ],
       "every": [
        "ge"
@@ -16449,7 +16699,8 @@
        "인포메이션테크놀러지시대의디지털리터러시",
        "지역문화예술콘텐츠개발",
        "콘텐츠비지니스기획",
-       "프레젠테이션기법"
+       "프레젠테이션기법",
+       "IT트렌드와이슈"
       ],
       "every": [
        "ge"
@@ -16694,7 +16945,8 @@
        "지역문화예술콘텐츠개발",
        "콘텐츠비지니스기획",
        "파이썬빅데이터시각화",
-       "협력적의사소통"
+       "협력적의사소통",
+       "IT트렌드와이슈"
       ],
       "every": [
        "ge"
@@ -16830,7 +17082,8 @@
        "지역문화예술콘텐츠개발",
        "콘텐츠비지니스기획",
        "파이썬빅데이터시각화",
-       "협력적의사소통"
+       "협력적의사소통",
+       "IT트렌드와이슈"
       ],
       "every": [
        "ge"
@@ -16947,7 +17200,8 @@
        "지역문화예술콘텐츠개발",
        "컴퓨팅사고와데이터의이해",
        "콘텐츠비지니스기획",
-       "파이썬빅데이터시각화"
+       "파이썬빅데이터시각화",
+       "IT트렌드와이슈"
       ],
       "every": [
        "ge"
@@ -17472,6 +17726,7 @@
      "need": 4,
      "all": [
       {
+       "id": "basic.0",
        "label": "사고와표현",
        "courses": 1,
        "of": {
@@ -17484,6 +17739,7 @@
        }
       },
       {
+       "id": "basic.1",
        "label": "기초영어 또는 기초수학",
        "courses": 1,
        "of": {
@@ -17500,6 +17756,7 @@
        }
       },
       {
+       "id": "basic.2",
        "label": "컴퓨팅사고와데이터의이해",
        "courses": 1,
        "of": {
@@ -17514,10 +17771,12 @@
        }
       },
       {
-       "label": "알고리즘과게임콘텐츠",
+       "id": "basic.3",
+       "label": "문제해결과인공지능(옛 알고리즘과게임콘텐츠)",
        "courses": 1,
        "of": {
         "names": [
+         "문제해결과인공지능",
          "알고리즘과게임콘텐츠",
          "컴퓨팅사고와문제해결ii"
         ],
@@ -17530,15 +17789,61 @@
     },
     {
      "id": "core",
-     "label": "상명핵심역량교양",
+     "label": "상명핵심역량교양(서로 다른 역량)",
      "w": 6,
-     "courses": 2,
-     "of": {
-      "every": [
-       "ge",
-       "ge.core"
-      ]
-     }
+     "need": 2,
+     "all": [
+      {
+       "label": "핵심·전문지식탐구",
+       "courses": 1,
+       "of": {
+        "every": [
+         "ge",
+         "ge.core.know"
+        ]
+       }
+      },
+      {
+       "label": "핵심·창의적문제해결",
+       "courses": 1,
+       "of": {
+        "every": [
+         "ge",
+         "ge.core.solve"
+        ]
+       }
+      },
+      {
+       "label": "핵심·융복합",
+       "courses": 1,
+       "of": {
+        "every": [
+         "ge",
+         "ge.core.fuse"
+        ]
+       }
+      },
+      {
+       "label": "핵심·다양성존중",
+       "courses": 1,
+       "of": {
+        "every": [
+         "ge",
+         "ge.core.div"
+        ]
+       }
+      },
+      {
+       "label": "핵심·윤리실천",
+       "courses": 1,
+       "of": {
+        "every": [
+         "ge",
+         "ge.core.ethic"
+        ]
+       }
+      }
+     ]
     },
     {
      "id": "bal",
@@ -18368,6 +18673,7 @@
      "need": 4,
      "all": [
       {
+       "id": "basic.0",
        "label": "사고와표현",
        "courses": 1,
        "of": {
@@ -18380,6 +18686,7 @@
        }
       },
       {
+       "id": "basic.1",
        "label": "기초영어 또는 기초수학",
        "courses": 1,
        "of": {
@@ -18396,6 +18703,7 @@
        }
       },
       {
+       "id": "basic.2",
        "label": "컴퓨팅사고와데이터의이해",
        "courses": 1,
        "of": {
@@ -18410,10 +18718,12 @@
        }
       },
       {
-       "label": "알고리즘과게임콘텐츠",
+       "id": "basic.3",
+       "label": "문제해결과인공지능(옛 알고리즘과게임콘텐츠)",
        "courses": 1,
        "of": {
         "names": [
+         "문제해결과인공지능",
          "알고리즘과게임콘텐츠",
          "컴퓨팅사고와문제해결ii"
         ],
@@ -18426,15 +18736,61 @@
     },
     {
      "id": "core",
-     "label": "상명핵심역량교양",
+     "label": "상명핵심역량교양(서로 다른 역량)",
      "w": 6,
-     "courses": 2,
-     "of": {
-      "every": [
-       "ge",
-       "ge.core"
-      ]
-     }
+     "need": 2,
+     "all": [
+      {
+       "label": "핵심·전문지식탐구",
+       "courses": 1,
+       "of": {
+        "every": [
+         "ge",
+         "ge.core.know"
+        ]
+       }
+      },
+      {
+       "label": "핵심·창의적문제해결",
+       "courses": 1,
+       "of": {
+        "every": [
+         "ge",
+         "ge.core.solve"
+        ]
+       }
+      },
+      {
+       "label": "핵심·융복합",
+       "courses": 1,
+       "of": {
+        "every": [
+         "ge",
+         "ge.core.fuse"
+        ]
+       }
+      },
+      {
+       "label": "핵심·다양성존중",
+       "courses": 1,
+       "of": {
+        "every": [
+         "ge",
+         "ge.core.div"
+        ]
+       }
+      },
+      {
+       "label": "핵심·윤리실천",
+       "courses": 1,
+       "of": {
+        "every": [
+         "ge",
+         "ge.core.ethic"
+        ]
+       }
+      }
+     ]
     },
     {
      "id": "bal",
@@ -18507,6 +18863,7 @@
      "need": 4,
      "all": [
       {
+       "id": "basic.0",
        "label": "사고와표현",
        "courses": 1,
        "of": {
@@ -18519,6 +18876,7 @@
        }
       },
       {
+       "id": "basic.1",
        "label": "기초영어 또는 기초수학",
        "courses": 1,
        "of": {
@@ -18535,6 +18893,7 @@
        }
       },
       {
+       "id": "basic.2",
        "label": "컴퓨팅사고와데이터의이해",
        "courses": 1,
        "of": {
@@ -18549,10 +18908,12 @@
        }
       },
       {
-       "label": "알고리즘과게임콘텐츠",
+       "id": "basic.3",
+       "label": "문제해결과인공지능(옛 알고리즘과게임콘텐츠)",
        "courses": 1,
        "of": {
         "names": [
+         "문제해결과인공지능",
          "알고리즘과게임콘텐츠",
          "컴퓨팅사고와문제해결ii"
         ],
@@ -18565,15 +18926,61 @@
     },
     {
      "id": "core",
-     "label": "상명핵심역량교양",
+     "label": "상명핵심역량교양(서로 다른 역량)",
      "w": 6,
-     "courses": 2,
-     "of": {
-      "every": [
-       "ge",
-       "ge.core"
-      ]
-     }
+     "need": 2,
+     "all": [
+      {
+       "label": "핵심·전문지식탐구",
+       "courses": 1,
+       "of": {
+        "every": [
+         "ge",
+         "ge.core.know"
+        ]
+       }
+      },
+      {
+       "label": "핵심·창의적문제해결",
+       "courses": 1,
+       "of": {
+        "every": [
+         "ge",
+         "ge.core.solve"
+        ]
+       }
+      },
+      {
+       "label": "핵심·융복합",
+       "courses": 1,
+       "of": {
+        "every": [
+         "ge",
+         "ge.core.fuse"
+        ]
+       }
+      },
+      {
+       "label": "핵심·다양성존중",
+       "courses": 1,
+       "of": {
+        "every": [
+         "ge",
+         "ge.core.div"
+        ]
+       }
+      },
+      {
+       "label": "핵심·윤리실천",
+       "courses": 1,
+       "of": {
+        "every": [
+         "ge",
+         "ge.core.ethic"
+        ]
+       }
+      }
+     ]
     },
     {
      "id": "bal",
@@ -19824,7 +20231,8 @@
        "EnglishforAcademicPurposes",
        "알고리즘과게임콘텐츠",
        "사고와표현",
-       "컴퓨팅사고와데이터의이해"
+       "컴퓨팅사고와데이터의이해",
+       "문제해결과인공지능"
       ],
       "every": [
        "ge"
@@ -20606,6 +21014,7 @@
      "need": 4,
      "all": [
       {
+       "id": "basic.0",
        "label": "사고와표현",
        "courses": 1,
        "of": {
@@ -20618,6 +21027,7 @@
        }
       },
       {
+       "id": "basic.1",
        "label": "기초영어 또는 기초수학",
        "courses": 1,
        "of": {
@@ -20634,6 +21044,7 @@
        }
       },
       {
+       "id": "basic.2",
        "label": "컴퓨팅사고와데이터의이해",
        "courses": 1,
        "of": {
@@ -20648,10 +21059,12 @@
        }
       },
       {
-       "label": "알고리즘과게임콘텐츠",
+       "id": "basic.3",
+       "label": "문제해결과인공지능(옛 알고리즘과게임콘텐츠)",
        "courses": 1,
        "of": {
         "names": [
+         "문제해결과인공지능",
          "알고리즘과게임콘텐츠",
          "컴퓨팅사고와문제해결ii"
         ],
@@ -20664,15 +21077,61 @@
     },
     {
      "id": "core",
-     "label": "상명핵심역량교양",
+     "label": "상명핵심역량교양(서로 다른 역량)",
      "w": 6,
-     "courses": 2,
-     "of": {
-      "every": [
-       "ge",
-       "ge.core"
-      ]
-     }
+     "need": 2,
+     "all": [
+      {
+       "label": "핵심·전문지식탐구",
+       "courses": 1,
+       "of": {
+        "every": [
+         "ge",
+         "ge.core.know"
+        ]
+       }
+      },
+      {
+       "label": "핵심·창의적문제해결",
+       "courses": 1,
+       "of": {
+        "every": [
+         "ge",
+         "ge.core.solve"
+        ]
+       }
+      },
+      {
+       "label": "핵심·융복합",
+       "courses": 1,
+       "of": {
+        "every": [
+         "ge",
+         "ge.core.fuse"
+        ]
+       }
+      },
+      {
+       "label": "핵심·다양성존중",
+       "courses": 1,
+       "of": {
+        "every": [
+         "ge",
+         "ge.core.div"
+        ]
+       }
+      },
+      {
+       "label": "핵심·윤리실천",
+       "courses": 1,
+       "of": {
+        "every": [
+         "ge",
+         "ge.core.ethic"
+        ]
+       }
+      }
+     ]
     },
     {
      "id": "bal",
@@ -22380,7 +22839,8 @@
      "of": {
       "names": [
        "교양과인성(스마트정보통신)",
-       "컴퓨팅사고와데이터의이해"
+       "컴퓨팅사고와데이터의이해",
+       "교양과인성(스마트정보통신공학)"
       ],
       "every": [
        "ge"
@@ -22527,7 +22987,8 @@
      "of": {
       "names": [
        "교양과인성(스마트정보통신)",
-       "컴퓨팅사고와데이터의이해"
+       "컴퓨팅사고와데이터의이해",
+       "교양과인성(스마트정보통신공학)"
       ],
       "every": [
        "ge"
@@ -22702,7 +23163,8 @@
      "of": {
       "names": [
        "교양과인성(스마트정보통신)",
-       "컴퓨팅사고와데이터의이해"
+       "컴퓨팅사고와데이터의이해",
+       "교양과인성(스마트정보통신공학)"
       ],
       "every": [
        "ge"
@@ -24480,7 +24942,8 @@
        "유비쿼터스컴퓨팅과미래사회",
        "정보윤리와보안",
        "컴퓨터와정보사회",
-       "컴퓨팅사고와데이터의이해"
+       "컴퓨팅사고와데이터의이해",
+       "교양과인성(정보보안공학)"
       ],
       "every": [
        "ge"
@@ -24635,7 +25098,8 @@
        "유비쿼터스컴퓨팅과미래사회",
        "정보윤리와보안",
        "컴퓨터와정보사회",
-       "컴퓨팅사고와데이터의이해"
+       "컴퓨팅사고와데이터의이해",
+       "교양과인성(정보보안공학)"
       ],
       "every": [
        "ge"
@@ -24794,7 +25258,8 @@
        "유비쿼터스컴퓨팅과미래사회",
        "정보윤리와보안",
        "컴퓨터와정보사회",
-       "컴퓨팅사고와데이터의이해"
+       "컴퓨팅사고와데이터의이해",
+       "교양과인성(정보보안공학)"
       ],
       "every": [
        "ge"
@@ -26361,6 +26826,14 @@
         "src.exchange"
        ]
       }
+     },
+     "also": {
+      "credits": 3,
+      "tags": [
+       "major",
+       "major2",
+       "ge"
+      ]
      }
     },
     {
@@ -26382,6 +26855,14 @@
         "src.exchange"
        ]
       }
+     },
+     "also": {
+      "credits": 3,
+      "tags": [
+       "major",
+       "major2",
+       "ge"
+      ]
      }
     },
     {
@@ -26403,6 +26884,14 @@
         "src.exchange"
        ]
       }
+     },
+     "also": {
+      "credits": 3,
+      "tags": [
+       "major",
+       "major2",
+       "ge"
+      ]
      }
     },
     {
@@ -26424,6 +26913,14 @@
         "src.exchange"
        ]
       }
+     },
+     "also": {
+      "credits": 3,
+      "tags": [
+       "major",
+       "major2",
+       "ge"
+      ]
      }
     },
     {
@@ -26446,6 +26943,14 @@
         "src.exchange"
        ]
       }
+     },
+     "also": {
+      "credits": 3,
+      "tags": [
+       "major",
+       "major2",
+       "ge"
+      ]
      }
     },
     {
@@ -26468,6 +26973,14 @@
         "src.exchange"
        ]
       }
+     },
+     "also": {
+      "credits": 3,
+      "tags": [
+       "major",
+       "major2",
+       "ge"
+      ]
      }
     },
     {
@@ -26489,6 +27002,14 @@
         "src.exchange"
        ]
       }
+     },
+     "also": {
+      "credits": 3,
+      "tags": [
+       "major",
+       "major2",
+       "ge"
+      ]
      }
     },
     {
@@ -26511,6 +27032,14 @@
         "src.exchange"
        ]
       }
+     },
+     "also": {
+      "credits": 3,
+      "tags": [
+       "major",
+       "major2",
+       "ge"
+      ]
      }
     },
     {
@@ -26532,6 +27061,14 @@
         "src.exchange"
        ]
       }
+     },
+     "also": {
+      "credits": 3,
+      "tags": [
+       "major",
+       "major2",
+       "ge"
+      ]
      }
     },
     {
@@ -26552,6 +27089,14 @@
         "src.exchange"
        ]
       }
+     },
+     "also": {
+      "credits": 3,
+      "tags": [
+       "major",
+       "major2",
+       "ge"
+      ]
      }
     },
     {
@@ -26573,6 +27118,14 @@
         "src.exchange"
        ]
       }
+     },
+     "also": {
+      "credits": 3,
+      "tags": [
+       "major",
+       "major2",
+       "ge"
+      ]
      }
     },
     {
@@ -26594,6 +27147,14 @@
         "src.exchange"
        ]
       }
+     },
+     "also": {
+      "credits": 3,
+      "tags": [
+       "major",
+       "major2",
+       "ge"
+      ]
      }
     },
     {
@@ -26614,6 +27175,14 @@
         "src.exchange"
        ]
       }
+     },
+     "also": {
+      "credits": 3,
+      "tags": [
+       "major",
+       "major2",
+       "ge"
+      ]
      }
     },
     {
@@ -26634,6 +27203,14 @@
         "src.exchange"
        ]
       }
+     },
+     "also": {
+      "credits": 3,
+      "tags": [
+       "major",
+       "major2",
+       "ge"
+      ]
      }
     },
     {
@@ -26655,6 +27232,14 @@
         "src.exchange"
        ]
       }
+     },
+     "also": {
+      "credits": 3,
+      "tags": [
+       "major",
+       "major2",
+       "ge"
+      ]
      }
     },
     {
@@ -26676,6 +27261,14 @@
         "src.exchange"
        ]
       }
+     },
+     "also": {
+      "credits": 3,
+      "tags": [
+       "major",
+       "major2",
+       "ge"
+      ]
      }
     },
     {
@@ -26696,6 +27289,14 @@
         "src.exchange"
        ]
       }
+     },
+     "also": {
+      "credits": 3,
+      "tags": [
+       "major",
+       "major2",
+       "ge"
+      ]
      }
     },
     {
@@ -26716,6 +27317,14 @@
         "src.exchange"
        ]
       }
+     },
+     "also": {
+      "credits": 3,
+      "tags": [
+       "major",
+       "major2",
+       "ge"
+      ]
      }
     },
     {
@@ -26736,6 +27345,14 @@
         "src.exchange"
        ]
       }
+     },
+     "also": {
+      "credits": 3,
+      "tags": [
+       "major",
+       "major2",
+       "ge"
+      ]
      }
     },
     {
@@ -26757,6 +27374,14 @@
         "src.exchange"
        ]
       }
+     },
+     "also": {
+      "credits": 3,
+      "tags": [
+       "major",
+       "major2",
+       "ge"
+      ]
      }
     },
     {
@@ -26777,6 +27402,14 @@
         "src.exchange"
        ]
       }
+     },
+     "also": {
+      "credits": 3,
+      "tags": [
+       "major",
+       "major2",
+       "ge"
+      ]
      }
     },
     {
@@ -26797,6 +27430,14 @@
         "src.exchange"
        ]
       }
+     },
+     "also": {
+      "credits": 3,
+      "tags": [
+       "major",
+       "major2",
+       "ge"
+      ]
      }
     },
     {
@@ -26817,6 +27458,14 @@
         "src.exchange"
        ]
       }
+     },
+     "also": {
+      "credits": 3,
+      "tags": [
+       "major",
+       "major2",
+       "ge"
+      ]
      }
     },
     {
@@ -26837,6 +27486,14 @@
         "src.exchange"
        ]
       }
+     },
+     "also": {
+      "credits": 3,
+      "tags": [
+       "major",
+       "major2",
+       "ge"
+      ]
      }
     },
     {
@@ -26857,6 +27514,14 @@
         "src.exchange"
        ]
       }
+     },
+     "also": {
+      "credits": 3,
+      "tags": [
+       "major",
+       "major2",
+       "ge"
+      ]
      }
     },
     {
@@ -26877,6 +27542,14 @@
         "src.exchange"
        ]
       }
+     },
+     "also": {
+      "credits": 3,
+      "tags": [
+       "major",
+       "major2",
+       "ge"
+      ]
      }
     },
     {
@@ -26898,6 +27571,14 @@
         "src.exchange"
        ]
       }
+     },
+     "also": {
+      "credits": 3,
+      "tags": [
+       "major",
+       "major2",
+       "ge"
+      ]
      }
     },
     {
@@ -26918,6 +27599,14 @@
         "src.exchange"
        ]
       }
+     },
+     "also": {
+      "credits": 3,
+      "tags": [
+       "major",
+       "major2",
+       "ge"
+      ]
      }
     },
     {
@@ -26939,6 +27628,14 @@
         "src.exchange"
        ]
       }
+     },
+     "also": {
+      "credits": 3,
+      "tags": [
+       "major",
+       "major2",
+       "ge"
+      ]
      }
     },
     {
@@ -26961,6 +27658,14 @@
         "src.exchange"
        ]
       }
+     },
+     "also": {
+      "credits": 3,
+      "tags": [
+       "major",
+       "major2",
+       "ge"
+      ]
      }
     },
     {
@@ -26982,6 +27687,14 @@
         "src.exchange"
        ]
       }
+     },
+     "also": {
+      "credits": 3,
+      "tags": [
+       "major",
+       "major2",
+       "ge"
+      ]
      }
     },
     {
@@ -27002,6 +27715,14 @@
         "src.exchange"
        ]
       }
+     },
+     "also": {
+      "credits": 3,
+      "tags": [
+       "major",
+       "major2",
+       "ge"
+      ]
      }
     },
     {
@@ -27024,6 +27745,14 @@
         "src.exchange"
        ]
       }
+     },
+     "also": {
+      "credits": 3,
+      "tags": [
+       "major",
+       "major2",
+       "ge"
+      ]
      }
     },
     {
@@ -27044,6 +27773,14 @@
         "src.exchange"
        ]
       }
+     },
+     "also": {
+      "credits": 3,
+      "tags": [
+       "major",
+       "major2",
+       "ge"
+      ]
      }
     },
     {
@@ -27064,6 +27801,14 @@
         "src.exchange"
        ]
       }
+     },
+     "also": {
+      "credits": 3,
+      "tags": [
+       "major",
+       "major2",
+       "ge"
+      ]
      }
     },
     {
@@ -27084,6 +27829,14 @@
         "src.exchange"
        ]
       }
+     },
+     "also": {
+      "credits": 3,
+      "tags": [
+       "major",
+       "major2",
+       "ge"
+      ]
      }
     },
     {
@@ -27104,6 +27857,14 @@
         "src.exchange"
        ]
       }
+     },
+     "also": {
+      "credits": 3,
+      "tags": [
+       "major",
+       "major2",
+       "ge"
+      ]
      }
     },
     {
@@ -27124,6 +27885,14 @@
         "src.exchange"
        ]
       }
+     },
+     "also": {
+      "credits": 3,
+      "tags": [
+       "major",
+       "major2",
+       "ge"
+      ]
      }
     },
     {
@@ -27144,6 +27913,14 @@
         "src.exchange"
        ]
       }
+     },
+     "also": {
+      "credits": 3,
+      "tags": [
+       "major",
+       "major2",
+       "ge"
+      ]
      }
     },
     {
@@ -27164,6 +27941,14 @@
         "src.exchange"
        ]
       }
+     },
+     "also": {
+      "credits": 3,
+      "tags": [
+       "major",
+       "major2",
+       "ge"
+      ]
      }
     },
     {
@@ -27184,6 +27969,14 @@
         "src.exchange"
        ]
       }
+     },
+     "also": {
+      "credits": 3,
+      "tags": [
+       "major",
+       "major2",
+       "ge"
+      ]
      }
     },
     {
@@ -27204,6 +27997,14 @@
         "src.exchange"
        ]
       }
+     },
+     "also": {
+      "credits": 3,
+      "tags": [
+       "major",
+       "major2",
+       "ge"
+      ]
      }
     },
     {
@@ -27224,6 +28025,14 @@
         "src.exchange"
        ]
       }
+     },
+     "also": {
+      "credits": 3,
+      "tags": [
+       "major",
+       "major2",
+       "ge"
+      ]
      }
     },
     {
@@ -27244,6 +28053,14 @@
         "src.exchange"
        ]
       }
+     },
+     "also": {
+      "credits": 3,
+      "tags": [
+       "major",
+       "major2",
+       "ge"
+      ]
      }
     },
     {
@@ -27264,6 +28081,14 @@
         "src.exchange"
        ]
       }
+     },
+     "also": {
+      "credits": 3,
+      "tags": [
+       "major",
+       "major2",
+       "ge"
+      ]
      }
     },
     {
@@ -27284,6 +28109,14 @@
         "src.exchange"
        ]
       }
+     },
+     "also": {
+      "credits": 3,
+      "tags": [
+       "major",
+       "major2",
+       "ge"
+      ]
      }
     },
     {
@@ -27304,6 +28137,14 @@
         "src.exchange"
        ]
       }
+     },
+     "also": {
+      "credits": 3,
+      "tags": [
+       "major",
+       "major2",
+       "ge"
+      ]
      }
     },
     {
@@ -27324,6 +28165,14 @@
         "src.exchange"
        ]
       }
+     },
+     "also": {
+      "credits": 3,
+      "tags": [
+       "major",
+       "major2",
+       "ge"
+      ]
      }
     },
     {
@@ -27344,6 +28193,14 @@
         "src.exchange"
        ]
       }
+     },
+     "also": {
+      "credits": 3,
+      "tags": [
+       "major",
+       "major2",
+       "ge"
+      ]
      }
     },
     {
@@ -27365,6 +28222,14 @@
         "src.exchange"
        ]
       }
+     },
+     "also": {
+      "credits": 3,
+      "tags": [
+       "major",
+       "major2",
+       "ge"
+      ]
      }
     },
     {
@@ -27386,6 +28251,14 @@
         "src.exchange"
        ]
       }
+     },
+     "also": {
+      "credits": 3,
+      "tags": [
+       "major",
+       "major2",
+       "ge"
+      ]
      }
     },
     {
@@ -27407,6 +28280,14 @@
         "src.exchange"
        ]
       }
+     },
+     "also": {
+      "credits": 3,
+      "tags": [
+       "major",
+       "major2",
+       "ge"
+      ]
      }
     }
    ],
@@ -27662,16 +28543,6 @@
     ]
    }
   },
-  "m2.nursing": {
-   "id": "m2",
-   "label": "전공 학점",
-   "credits": "$need",
-   "of": {
-    "tags": [
-     "@nursing"
-    ]
-   }
-  },
   "m2.sportindustry": {
    "id": "m2",
    "label": "전공 학점",
@@ -27821,12 +28692,6 @@
      "@ism"
     ]
    }
-  },
-  "gearea.transfer": {
-   "id": "gearea",
-   "label": "교양 필수 영역(편입생 기준 확인 필요)",
-   "check": "transfer.gearea",
-   "hint": "편입생에게 이 기준이 같은지 학점플래너 데이터로는 알 수 없습니다. 샘물 학점이수상황표에서 확인하고, 충족했으면 켜 주세요."
   },
   "topik.4": {
    "id": "topik",
@@ -28011,6 +28876,555 @@
      "@lk-aivideo"
     ]
    }
+  },
+  "gearea.hum24": {
+   "id": "gearea",
+   "label": "교양 필수 영역",
+   "all": [
+    {
+     "id": "basic",
+     "label": "기초교양",
+     "w": 7,
+     "need": 4,
+     "all": [
+      {
+       "id": "basic.0",
+       "label": "사고와표현",
+       "courses": 1,
+       "of": {
+        "names": [
+         "사고와표현"
+        ],
+        "every": [
+         "ge"
+        ]
+       }
+      },
+      {
+       "id": "basic.1",
+       "label": "기초영어 또는 기초수학",
+       "courses": 1,
+       "of": {
+        "names": [
+         "englishforacademicpurposes",
+         "englishforacademicpuposes",
+         "englishfoundations",
+         "englishfoundation",
+         "기초수학"
+        ],
+        "every": [
+         "ge"
+        ]
+       }
+      },
+      {
+       "id": "basic.2",
+       "label": "컴퓨팅사고와데이터의이해",
+       "courses": 1,
+       "of": {
+        "names": [
+         "컴퓨팅사고와데이터의이해",
+         "컴퓨팅사고와게임디자인",
+         "컴퓨팅사고와문제해결i"
+        ],
+        "every": [
+         "ge"
+        ]
+       }
+      },
+      {
+       "id": "basic.3",
+       "label": "문제해결과인공지능(옛 알고리즘과게임콘텐츠)",
+       "courses": 1,
+       "of": {
+        "names": [
+         "문제해결과인공지능",
+         "알고리즘과게임콘텐츠",
+         "컴퓨팅사고와문제해결ii"
+        ],
+        "every": [
+         "ge"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "core",
+     "label": "상명핵심역량교양(서로 다른 역량)",
+     "w": 6,
+     "need": 2,
+     "all": [
+      {
+       "label": "핵심·전문지식탐구",
+       "courses": 1,
+       "of": {
+        "every": [
+         "ge",
+         "ge.core.know"
+        ]
+       }
+      },
+      {
+       "label": "핵심·창의적문제해결",
+       "courses": 1,
+       "of": {
+        "every": [
+         "ge",
+         "ge.core.solve"
+        ]
+       }
+      },
+      {
+       "label": "핵심·융복합",
+       "courses": 1,
+       "of": {
+        "every": [
+         "ge",
+         "ge.core.fuse"
+        ]
+       }
+      },
+      {
+       "label": "핵심·다양성존중",
+       "courses": 1,
+       "of": {
+        "every": [
+         "ge",
+         "ge.core.div"
+        ]
+       }
+      },
+      {
+       "label": "핵심·윤리실천",
+       "courses": 1,
+       "of": {
+        "every": [
+         "ge",
+         "ge.core.ethic"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "bal",
+     "label": "균형교양(서로 다른 영역)",
+     "w": 6,
+     "need": 3,
+     "all": [
+      {
+       "label": "균형·사회",
+       "courses": 1,
+       "of": {
+        "every": [
+         "ge",
+         "ge.bal.soc"
+        ]
+       }
+      },
+      {
+       "label": "균형·자연/공학",
+       "courses": 1,
+       "of": {
+        "tags": [
+         "ge.bal.nat",
+         "ge.bal.eng"
+        ],
+        "every": [
+         "ge"
+        ]
+       }
+      },
+      {
+       "label": "균형·예술",
+       "courses": 1,
+       "of": {
+        "every": [
+         "ge",
+         "ge.bal.art"
+        ]
+       }
+      },
+      {
+       "label": "균형·브리지",
+       "courses": 1,
+       "of": {
+        "every": [
+         "ge",
+         "ge.bal.bridge"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  "gearea.art24": {
+   "id": "gearea",
+   "label": "교양 필수 영역",
+   "all": [
+    {
+     "id": "basic",
+     "label": "기초교양",
+     "w": 7,
+     "need": 4,
+     "all": [
+      {
+       "id": "basic.0",
+       "label": "사고와표현",
+       "courses": 1,
+       "of": {
+        "names": [
+         "사고와표현"
+        ],
+        "every": [
+         "ge"
+        ]
+       }
+      },
+      {
+       "id": "basic.1",
+       "label": "기초영어 또는 기초수학",
+       "courses": 1,
+       "of": {
+        "names": [
+         "englishforacademicpurposes",
+         "englishforacademicpuposes",
+         "englishfoundations",
+         "englishfoundation",
+         "기초수학"
+        ],
+        "every": [
+         "ge"
+        ]
+       }
+      },
+      {
+       "id": "basic.2",
+       "label": "컴퓨팅사고와데이터의이해",
+       "courses": 1,
+       "of": {
+        "names": [
+         "컴퓨팅사고와데이터의이해",
+         "컴퓨팅사고와게임디자인",
+         "컴퓨팅사고와문제해결i"
+        ],
+        "every": [
+         "ge"
+        ]
+       }
+      },
+      {
+       "id": "basic.3",
+       "label": "문제해결과인공지능(옛 알고리즘과게임콘텐츠)",
+       "courses": 1,
+       "of": {
+        "names": [
+         "문제해결과인공지능",
+         "알고리즘과게임콘텐츠",
+         "컴퓨팅사고와문제해결ii"
+        ],
+        "every": [
+         "ge"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "core",
+     "label": "상명핵심역량교양(서로 다른 역량)",
+     "w": 6,
+     "need": 2,
+     "all": [
+      {
+       "label": "핵심·전문지식탐구",
+       "courses": 1,
+       "of": {
+        "every": [
+         "ge",
+         "ge.core.know"
+        ]
+       }
+      },
+      {
+       "label": "핵심·창의적문제해결",
+       "courses": 1,
+       "of": {
+        "every": [
+         "ge",
+         "ge.core.solve"
+        ]
+       }
+      },
+      {
+       "label": "핵심·융복합",
+       "courses": 1,
+       "of": {
+        "every": [
+         "ge",
+         "ge.core.fuse"
+        ]
+       }
+      },
+      {
+       "label": "핵심·다양성존중",
+       "courses": 1,
+       "of": {
+        "every": [
+         "ge",
+         "ge.core.div"
+        ]
+       }
+      },
+      {
+       "label": "핵심·윤리실천",
+       "courses": 1,
+       "of": {
+        "every": [
+         "ge",
+         "ge.core.ethic"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "bal",
+     "label": "균형교양(서로 다른 영역)",
+     "w": 6,
+     "need": 3,
+     "all": [
+      {
+       "label": "균형·인문",
+       "courses": 1,
+       "of": {
+        "every": [
+         "ge",
+         "ge.bal.hum"
+        ]
+       }
+      },
+      {
+       "label": "균형·사회",
+       "courses": 1,
+       "of": {
+        "every": [
+         "ge",
+         "ge.bal.soc"
+        ]
+       }
+      },
+      {
+       "label": "균형·자연/공학",
+       "courses": 1,
+       "of": {
+        "tags": [
+         "ge.bal.nat",
+         "ge.bal.eng"
+        ],
+        "every": [
+         "ge"
+        ]
+       }
+      },
+      {
+       "label": "균형·브리지",
+       "courses": 1,
+       "of": {
+        "every": [
+         "ge",
+         "ge.bal.bridge"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  "gearea.soc24": {
+   "id": "gearea",
+   "label": "교양 필수 영역",
+   "all": [
+    {
+     "id": "basic",
+     "label": "기초교양",
+     "w": 7,
+     "need": 4,
+     "all": [
+      {
+       "id": "basic.0",
+       "label": "사고와표현",
+       "courses": 1,
+       "of": {
+        "names": [
+         "사고와표현"
+        ],
+        "every": [
+         "ge"
+        ]
+       }
+      },
+      {
+       "id": "basic.1",
+       "label": "기초영어 또는 기초수학",
+       "courses": 1,
+       "of": {
+        "names": [
+         "englishforacademicpurposes",
+         "englishforacademicpuposes",
+         "englishfoundations",
+         "englishfoundation",
+         "기초수학"
+        ],
+        "every": [
+         "ge"
+        ]
+       }
+      },
+      {
+       "id": "basic.2",
+       "label": "컴퓨팅사고와데이터의이해",
+       "courses": 1,
+       "of": {
+        "names": [
+         "컴퓨팅사고와데이터의이해",
+         "컴퓨팅사고와게임디자인",
+         "컴퓨팅사고와문제해결i"
+        ],
+        "every": [
+         "ge"
+        ]
+       }
+      },
+      {
+       "id": "basic.3",
+       "label": "문제해결과인공지능(옛 알고리즘과게임콘텐츠)",
+       "courses": 1,
+       "of": {
+        "names": [
+         "문제해결과인공지능",
+         "알고리즘과게임콘텐츠",
+         "컴퓨팅사고와문제해결ii"
+        ],
+        "every": [
+         "ge"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "core",
+     "label": "상명핵심역량교양(서로 다른 역량)",
+     "w": 6,
+     "need": 2,
+     "all": [
+      {
+       "label": "핵심·전문지식탐구",
+       "courses": 1,
+       "of": {
+        "every": [
+         "ge",
+         "ge.core.know"
+        ]
+       }
+      },
+      {
+       "label": "핵심·창의적문제해결",
+       "courses": 1,
+       "of": {
+        "every": [
+         "ge",
+         "ge.core.solve"
+        ]
+       }
+      },
+      {
+       "label": "핵심·융복합",
+       "courses": 1,
+       "of": {
+        "every": [
+         "ge",
+         "ge.core.fuse"
+        ]
+       }
+      },
+      {
+       "label": "핵심·다양성존중",
+       "courses": 1,
+       "of": {
+        "every": [
+         "ge",
+         "ge.core.div"
+        ]
+       }
+      },
+      {
+       "label": "핵심·윤리실천",
+       "courses": 1,
+       "of": {
+        "every": [
+         "ge",
+         "ge.core.ethic"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "bal",
+     "label": "균형교양(서로 다른 영역)",
+     "w": 6,
+     "need": 3,
+     "all": [
+      {
+       "label": "균형·인문",
+       "courses": 1,
+       "of": {
+        "every": [
+         "ge",
+         "ge.bal.hum"
+        ]
+       }
+      },
+      {
+       "label": "균형·자연/공학",
+       "courses": 1,
+       "of": {
+        "tags": [
+         "ge.bal.nat",
+         "ge.bal.eng"
+        ],
+        "every": [
+         "ge"
+        ]
+       }
+      },
+      {
+       "label": "균형·예술",
+       "courses": 1,
+       "of": {
+        "every": [
+         "ge",
+         "ge.bal.art"
+        ]
+       }
+      },
+      {
+       "label": "균형·브리지",
+       "courses": 1,
+       "of": {
+        "every": [
+         "ge",
+         "ge.bal.bridge"
+        ]
+       }
+      }
+     ]
+    }
+   ]
   }
  },
  "policy": {
@@ -28092,9 +29506,6 @@
    ]
   },
   "edition": "term",
-  "transferUnknown": [
-   "gearea"
-  ],
   "noPlan": [
    {
     "tags": [
@@ -28144,7 +29555,8 @@
      "한국사회의이해(유학생)",
      "한국문화입문(유학생)",
      "대화와자기표현(유학생)",
-     "재무회계입문(유학생)"
+     "재무회계입문(유학생)",
+     "외국인학생을위한실용한국어"
     ]
    }
   ],
@@ -28247,6 +29659,24 @@
      "irobot",
      "aimobility"
     ]
+   },
+   {
+    "when": {
+     "student": "international",
+     "with": "exempt"
+    },
+    "vars": {
+     "major": 60,
+     "deep": 0
+    }
+   },
+   {
+    "when": {
+     "with": "both"
+    },
+    "vars": {
+     "major": 45
+    }
    }
   ],
   "elearning": {
@@ -28310,6 +29740,45 @@
      6
     ]
    }
-  }
+  },
+  "transferSkip": [
+   "gearea"
+  ],
+  "waive": [
+   {
+    "when": {
+     "student": "international"
+    },
+    "ids": [
+     "basic.2",
+     "basic.3"
+    ]
+   },
+   {
+    "key": "disability",
+    "label": "장애학생지원센터 등록 학생",
+    "hint": "기초영어·기초컴퓨터 이수 면제",
+    "when": {
+     "admission": "freshman"
+    },
+    "ids": [
+     "basic.1",
+     "basic.2",
+     "basic.3"
+    ]
+   },
+   {
+    "key": "english",
+    "label": "기초영어 대체 승인",
+    "hint": "공인어학성적으로 샘물에서 승인받은 학생",
+    "from": 2023,
+    "when": {
+     "admission": "freshman"
+    },
+    "ids": [
+     "basic.1"
+    ]
+   }
+  ]
  }
 }

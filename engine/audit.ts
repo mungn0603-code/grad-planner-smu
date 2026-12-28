@@ -23,7 +23,8 @@ export interface Item {
   i: number; code?: string; name: string; cr: number; cat: string; area?: string; term?: string;
   planned: boolean; lump: boolean; ed?: string; cat0?: Catalog;
   tags: Set<string>; ids: Set<string>; key: string;
-  akey?: string; // 샘물 교양영역 괄호 안 이름(예: 기초(알고리즘과게임콘텐츠)). 과목명이 바뀐 교양필수도 영역 이름으로 그 칸에 든다(이슈 #89)
+  keys: Set<string>; // 같은 과목을 가리키는 이름 전부: 기록의 이름, 이름만 바뀐 과목의 교육과정 이름, 샘물 교양영역 괄호 안 이름(이슈 #89). 이름 비교는 모두 이것으로 한다
+  same?: string; // 재수강으로 묶이는 같은 과목 표시(resolve가 정한다). 학점과 평점이 같은 기준을 쓴다
   out?: 'retake' | 'dup' | 'fail';    // 셈에서 빠진 이유
 }
 export interface Gpa { gpa: number; cr: number; terms: Record<string, { gpa: number; cr: number }> } // cr: 평점에 넣은 학점
@@ -122,26 +123,32 @@ export function resolve(p: Profile, es: Enrollment[], ctx: Ctx): { items: Item[]
       } // 카탈로그에 없는 학수번호도 샘물의 과목명·이수구분·학점으로 그대로 센다(경고하지 않는다)
     }
     const name = e.name ?? row?.n ?? e.code ?? '', cat = e.category ?? row?.t ?? '';
-    // 영역: 직접 고친 값 → 샘물 이수 당시 교양영역(없어진 과목·개편된 영역도 학교 기록대로) → 카탈로그
-    const area = e.area ?? (e.cultArea ? univ.cultAreas?.find(m => new RegExp(m.re).test(e.cultArea!))?.area : undefined) ?? row?.a;
+    // 영역: 직접 고친 값(지금 있는 영역일 때) → 샘물 이수 당시 교양영역(없어진 과목·개편된 영역도 학교 기록대로) → 카탈로그
+    const area = (e.area && univ.areas[e.area] ? e.area : undefined) ?? (e.cultArea ? univ.cultAreas?.find(m => new RegExp(m.re).test(e.cultArea!))?.area : undefined) ?? row?.a;
     const tags = new Set<string>(univ.categories[cat] ?? []);
     if (!(cat in univ.categories) && cat) warnings.push(`${name}: 이수구분 '${cat}'은 졸업 학점에만 넣었습니다`);
     for (const t of (area && univ.areas[area]) || []) tags.add(t);
     if (e.src) tags.add('src.' + e.src);
     if (e.code) for (const ct of univ.codeTags || []) if (new RegExp(ct.re).test(e.code)) ct.tags.forEach(t => tags.add(t));
     const ids = new Set<string>(); if (e.code) { ids.add(e.code); if (x && ed) for (const t of mapping(x, ed, e.code)) ids.add(t); }
+    const key = nameKey(name, st), keys = new Set([key]);
+    // 기록의 이름이 교육과정 어느 판에도 없으면 이름만 바뀐 과목으로 보고 교육과정 이름도 쓴다.
+    // 교육과정에 있는 이름이면 더하지 않는다: 같은 학수번호를 다른 과목에 다시 쓴 학과가 있다(예: AR·VR HBIT0011 디자인스튜디오Ⅱ → 포트폴리오)
+    if (row && row.n !== name && ![...x!.byCode.get(e.code!)!.values()].some(r => nameKey(r.n, st) === key)) keys.add(nameKey(row.n, st));
+    const alias = e.cultArea?.match(/\(([^()]+)\)\s*$/)?.[1]; if (alias) keys.add(nameKey(alias, st));
     const it: Item = {
       i, code: e.code, name, cr: e.credits ?? row?.cr ?? 0, cat, area, term: e.term,
-      planned: !!e.planned, lump: !!e.lump, ed, cat0: x?.cat, tags, ids, key: nameKey(name, st),
+      planned: !!e.planned, lump: !!e.lump, ed, cat0: x?.cat, tags, ids, key, keys,
     };
-    const alias = e.cultArea?.match(/\(([^()]+)\)\s*$/)?.[1]; if (alias) it.akey = nameKey(alias, st);
     if (e.grade && /^(F|NP|U)$/i.test(e.grade)) it.out = 'fail';
     return it;
   });
-  // 재수강: 같은 과목(같은 코드 또는 1:1 대응)은 하나만 남긴다(가장 최근 기록. 재수강이 F여도 이전 기록은 지워진다)
-  const groups = new Map<string, Item[]>();
-  for (const it of items) if (it.code && it.cat0 && it.ed) {
-    const k = canon(index(it.cat0, univ), it.ed, it.code);
+  // 재수강: 같은 과목(1:1 대응, 또는 학수번호와 이름이 같은 기록)은 하나만 남긴다(가장 최근 기록. 재수강이 F여도 이전 기록은 지워진다)
+  // 교육과정에 없는 과목(없어진 교양 등)과, 나중에 다른 과목이 된 학수번호도 학수번호와 이름이 같으면 재수강이다
+  const groups = new Map<string, Item[]>(), at = new Map<string, string>();
+  for (const it of items) if (it.code) {
+    const n = it.code + '|' + it.key, k = at.get(n) ?? (it.cat0 && it.ed ? canon(index(it.cat0, univ), it.ed, it.code) : n);
+    at.set(n, k); it.same = k;
     (groups.get(k) || groups.set(k, []).get(k)!).push(it);
   }
   for (const g of groups.values()) if (g.length > 1) {
@@ -166,30 +173,37 @@ export const withOf = (p: Pick<Profile, 'programs' | 'admission' | 'student' | '
   : p.programs.some(g => g.role === 'minor') ? 'minor'
   : p.programs.some(g => g.role === 'micro') ? 'micro'
   : p.exempt || p.admission !== 'freshman' || p.student === 'international' ? 'exempt' : 'single';
-const whenOk = (w: When | undefined, p: Profile, prog: { role: string }, wi: With) => !w || ((!w.role || w.role === prog.role) && (!w.with || w.with === wi) &&
-  (!w.admission || w.admission === p.admission) && (!w.student || w.student === p.student));
+const whenOk = (w: When | undefined, p: Profile, prog: { role: string }, wi: With) => !w || ((!w.role || w.role === prog.role)
+  && (!w.with || w.with === wi || (w.with === 'both' && wi === 'double' && p.programs.some(g => g.role === 'minor')))
+  && (!w.admission || w.admission === p.admission) && (!w.student || w.student === p.student));
+// 묶음 안에서 면제된 칸을 뺀다. 고르기 묶음(need)은 필요한 개수도 뺀 만큼 준다. 뺄 칸이 없으면 같은 규칙을 그대로 돌려준다
+function prune(r: Rule, off: Set<string>): Rule {
+  if (!('all' in r)) return r;
+  const all = r.all.filter(x => !(x.id && off.has(x.id))).map(x => prune(x, off)), cut = r.all.length - all.length;
+  if (!cut && all.every((x, i) => x === r.all[i])) return r;
+  return { ...r, all, ...(cut && typeof r.need === 'number' ? { need: Math.max(0, r.need - cut) } : {}) };
+}
 export function pickSet(p: Profile, prog: { id: string; role: string; vars?: Record<string, number> }, univ: Univ): ReqSet | null {
-  const w = withOf(p), ok = univ.sets.filter(s => s.program === prog.id
+  const w = withOf(p), P = univ.policy, ok = univ.sets.filter(s => s.program === prog.id
     && s.years[0] <= p.catalogYear && p.catalogYear <= s.years[1] && whenOk(s.when, p, prog, w));
   if (!ok.length) return null;
   // 조건이 더 구체적인 세트가 이긴다. 구체성이 같은 세트가 둘이면 데이터 오류라 조용히 고르지 않고 멈춘다
   const spec = (s: ReqSet) => Object.keys(s.when || {}).length;
   ok.sort((a, b) => spec(b) - spec(a));
   if (ok.length > 1 && spec(ok[0]) === spec(ok[1])) throw new Error(`요건 세트 겹침: ${prog.id} ${p.catalogYear}`);
-  const ex = prog.role === 'primary' ? (univ.policy.extra ?? []).filter(x => (!x.programs || x.programs.includes(prog.id)) && whenOk(x.when, p, prog, w)) : [];
-  const s0 = ok[0], s = ex.length && 'all' in s0.rule ? { ...s0, rule: { ...s0.rule, all: [...s0.rule.all, ...ex.map((x): Rule => ({ use: x.use }))] } } : s0;
-  const v = prog.role === 'primary' ? p.vars : prog.vars;
-  const tu = p.admission === 'transfer' && !s.when?.admission ? univ.policy.transferUnknown ?? [] : [];
-  if (!(v && Object.keys(v).length) && !tu.length || !('all' in s.rule)) return s;
-  // 세트 맨 위 묶음마다: 학교 기준 숫자는 세트에 있는 이름만 덮어쓰고, 편입생에게 같은지 모르는 묶음은 확인 필요 항목으로 바꾼다
-  const all = s.rule.all.map((r): Rule => {
-    if (!('use' in r)) return r;
-    const b = univ.blocks[r.use], id = b?.id ?? r.use;
-    if (tu.includes(id)) return { id, label: `${b?.label ?? id}(편입생 기준 확인 필요)`, check: `transfer.${id}`,
-      hint: '샘물 학점이수상황표에서 확인하고, 충족했으면 켜 주세요.' };
-    return v && r.vars ? { ...r, vars: { ...r.vars, ...Object.fromEntries(Object.entries(v).filter(([k]) => k in r.vars!)) } } : r;
+  const s = ok[0]; if (!('all' in s.rule)) return s;
+  const ex = prog.role === 'primary' ? (P.extra ?? []).filter(x => (!x.programs || x.programs.includes(prog.id)) && whenOk(x.when, p, prog, w)) : [];
+  // 학교 기준 숫자는 세트에 있는 이름만 덮어쓴다
+  const v: Record<string, number> = Object.assign({}, prog.role === 'primary' ? p.vars : prog.vars, ...ex.map(x => x.vars));
+  const off = new Set([...(p.admission !== 'freshman' ? P.transferSkip ?? [] : []), ...(P.waive ?? [])
+    .filter(x => (!x.key || p.waive?.includes(x.key)) && (x.from ?? 0) <= p.catalogYear && whenOk(x.when, p, prog, w)).flatMap(x => x.ids)]);
+  const all = s.rule.all.flatMap((r): Rule[] => {
+    if (!('use' in r)) return [r];
+    const b = univ.blocks[r.use]; if (off.has(b?.id ?? r.use)) return [];
+    const cut = b && off.size ? prune(b, off) : b; if (cut !== b) return [cut]; // 면제 칸이 있는 묶음은 $변수를 쓰지 않는다
+    return [r.vars ? { ...r, vars: { ...r.vars, ...Object.fromEntries(Object.entries(v).filter(([k]) => k in r.vars!)) } } : r];
   });
-  return { ...s, rule: { ...s.rule, all } };
+  return { ...s, rule: { ...s.rule, all: [...all, ...ex.flatMap(x => (x.use ? [{ use: x.use }] : []))] } };
 }
 
 // ── 6. 규칙 평가(match·evaluate) ──
@@ -199,7 +213,7 @@ export function match(it: Item, f: Filter, nameSet?: Set<string>): boolean {
   if (f.codes || f.names) {
     if (it.lump) return false;
     const byCode = !!f.codes && f.codes.some(c => it.ids.has(c));
-    const byName = !!f.names && !!nameSet && (nameSet.has(it.key) || (!!it.akey && nameSet.has(it.akey)));
+    const byName = !!f.names && !!nameSet && [...it.keys].some(k => nameSet.has(k));
     if (!byCode && !byName) return false;
   }
   if (f.tags && !f.tags.some(t => it.tags.has(t))) return false;
@@ -240,6 +254,10 @@ export function evaluate(rule: Rule, items: Item[], p: Profile, ctx: Ctx, st: Re
   }
   if ('courses' in rule) {
     const need = num(rule.courses), hit = pick(rule.of).filter(it => !it.lump);
+    // 중복 이수 인정: 전공·교양 등으로 센 과목도 정해진 학점까지 이 묶음에 겹쳐 센다(총학점은 과목마다 한 번만 세므로 그대로다)
+    let left = rule.also?.credits ?? 0;
+    if (left) for (const it of pick({ ...rule.of, every: undefined }).filter(it => !it.lump && !hit.includes(it) && rule.also!.tags.some(t => it.tags.has(t))).sort((a, b) => a.cr - b.cr))
+      if (it.cr <= left) { left -= it.cr; hit.push(it); }
     return {
       ...base, kind: 'courses', ok: hit.length >= need, have: hit.length,
       done: hit.filter(it => !it.planned).length, need, used: hit.map(it => it.i),
@@ -276,11 +294,11 @@ function disjointMax(rs: Result[], cap: number): number {
 }
 
 // ── 7. 평점·샘물 대조 ──
-// 재수강으로 지워진 기록인가: 같은 과목(같은 학수번호·대응 과목)을 나중에 다시 들어 성적이 나왔으면 지워진다.
+// 재수강으로 지워진 기록인가: 같은 과목(resolve의 same)을 나중에 다시 들어 성적이 나왔으면 지워진다.
 // 다시 듣는 중이거나 계획만 한 재수강은 아직 성적이 없으므로 학교 성적표처럼 예전 성적이 평점에 남는다
 export const replaced = (items: Item[], es: Enrollment[]) => (it: Item) =>
   items.some(o => o !== it && !o.planned && !!es[o.i]?.grade && termOrd(o.term) > termOrd(it.term)
-    && [...o.ids].some(c => it.ids.has(c)));
+    && !!it.same && o.same === it.same);
 
 // 평점평균: 척도에 있는 성적(P·NP 등은 빼고)을 학점으로 가중 평균한다. 계획 과목·중복은 빼고,
 // 재수강 이전 기록과 F는 나중에 다시 들어 성적이 나왔으면 뺀다(replaced). 학기 평점은 그 학기 성적표 그대로(재수강 여부와 상관없이) 계산한다
@@ -310,11 +328,11 @@ export function gpa(items: Item[], es: Enrollment[], scale: Record<string, numbe
   return { ...avg(all), terms };
 }
 
-// 학교가 판정한 이수구분별 취득학점(샘물 학점이수상황표)과 앱이 센 값을 견준다. 성적이 나온 기록만 센다(수강 중·계획·F·재수강 이전·중복 제외).
+// 학교가 판정한 이수구분별 취득학점(샘물 학점이수상황표)과 앱이 센 값을 견준다. 성적이 나온 기록과 전적대학 등 일괄 인정만 센다(수강 중·계획·F·재수강 이전·중복 제외).
 // 다르면 과목 이수구분이 성적표와 졸업 판정에서 다르게 잡힌 것이라(교육과정 개편·이수구분 변경 등) 학생에게 알린다
 export function cmpDiff(items: Item[], es: Enrollment[], school: Record<string, number>): string[] {
   const mine: Record<string, number> = {};
-  for (const it of items) if (!it.out && !it.planned && es[it.i]?.grade) mine[it.cat] = (mine[it.cat] ?? 0) + it.cr;
+  for (const it of items) if (!it.out && !it.planned && (es[it.i]?.grade || it.lump)) mine[it.cat] = (mine[it.cat] ?? 0) + it.cr;
   return [...new Set([...Object.keys(school), ...Object.keys(mine)])]
     .filter(c => Math.abs((school[c] ?? 0) - (mine[c] ?? 0)) > 1e-9)
     .map(c => `${c || '이수구분 없음'}: 샘물 ${school[c] ?? 0}학점, 학점플래너 ${mine[c] ?? 0}학점`);

@@ -4,7 +4,7 @@
 // (b) 시간 안에 최적 증명 ≥ 99%
 // (c) 모델 일치: 풀이기가 본 칸별 부족분 = 평가기가 판정한 칸별 부족분(최적 사례 100%)
 // (d) 지배: E 부족분 ≤ L 부족분(현재 앱 계획이 유효할 때), E ≤ G (최적 사례 100%)
-// (e) 전체 계획 p95 < 200ms
+// (e) 전체 계획 p95 < 1초(사용자 결정 2026-12-28, ADR 0055)
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -91,5 +91,5 @@ test('V3 추천 품질(최적해 기준)', { skip: !files.length && 'oracle/expe
     '하한 대비 추가 학점 p50/p90': [q(extra, 0.5), q(extra, 0.9)] }, null, 1));
   if (ex.length) console.log(ex.join('\n'));
   assert.equal(hardBad, 0, '(a)'); assert.ok(optimal >= n * 0.99, '(b)'); assert.equal(consBad, 0, '(c)');
-  assert.equal(domL, 0, '(d) 현재 앱'); assert.equal(domG, 0, '(d) 탐욕'); assert.ok(q(times, 0.95) < 200, '(e)');
+  assert.equal(domL, 0, '(d) 현재 앱'); assert.equal(domG, 0, '(d) 탐욕'); assert.ok(q(times, 0.95) < 1000, '(e)');
 });

@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { loadUniv, ROOT } from './load.node.ts';
-import { audit, find, match, strips, catalogsOf } from './audit.ts';
+import { audit, find, match, strips, catalogsOf, withOf } from './audit.ts';
 import { nameKey } from './data.ts';
 import { fromLegacy } from './fromLegacy.ts';
 
@@ -37,6 +37,15 @@ function explainCdr(a: any, st: any, i: number, k: 'deep' | 'sel', field: 'have'
   return why.size && near(legacy, want) && !near(got, want) ? [...why].join('+') : null;
 }
 
+// 첫 앱의 졸업 학점 숫자가 학교 문서와 달라 고친 칸(ADR 0054). 문서에 있는 조합과 숫자일 때만 설명으로 받아들인다
+const NEED_FIX = (id: string, p: any, k: string, got: number, want: number) => { const w = withOf(p), y = p.catalogYear;
+  return (k === 'major' && y === 2022 && ((w === 'double' && got === 36 && want === 45) || (w === 'minor' && got === 74 && want === 60 && ctx.univ.programs[id].college === '공과대학')))
+    || (k === 'ext' && w === 'minor' && id === 'irobot' && got === 21 && want === 24) ? 'legacy-need-vs-guidebook' : null; };
+// 첫 앱이 이름이 조금 달라 못 알아본 SM-CDR 지정 교양. 차이가 딱 그 과목 학점만큼일 때만
+const GE_ALIAS = new Set(['교양과인성(연극)', '교양과인성(스마트정보통신공학)', '교양과인성(정보보안공학)', 'IT트렌드와이슈', '문제해결과인공지능'].map(n => nameKey(n, [])));
+const explainGe = (a: any, field: 'have' | 'done', got: number, want: number) =>
+  near(got - want, a.items.filter((it: any) => !it.out && GE_ALIAS.has(it.key) && (field === 'have' || !it.planned)).reduce((s: number, it: any) => s + it.cr, 0)) ? 'legacy-cdr-ge-name' : null;
+
 export function compare(c: any, st: any) {
   const L = { univ: 'smu-cheonan', dept: ctx.catalogs[st.id], tracks: st.TRK.map((_: string, i: number) => `cdr.${st.id}.${i}`), trackNames: st.TRK };
   const { profile, enrollments } = fromLegacy(c.state, L);
@@ -47,14 +56,19 @@ export function compare(c: any, st: any) {
     (w ? known : diffs).push(`${k}: 엔진 ${got} ≠ 현재 앱 ${want}${w ? ' [' + w + ']' : ''}`); };
   for (const k of ['total', 'major', 'deep', 'ge', 'ext']) {
     const r = find(prim, k); chk(k + '.have', r?.have, A.all[k]); chk(k + '.done', r?.done, A.done[k]);
-    if (k !== 'deep' || A.req.deep) chk(k + '.need', r?.need, A.req[k] || 0);
+    if (k !== 'deep' || A.req.deep) chk(k + '.need', r?.need, A.req[k] || 0, () => NEED_FIX(st.id, profile, k, r!.need, A.req[k] || 0));
   }
-  chk('basic', find(prim, 'basic')?.have, A.ge.basic); chk('core', find(prim, 'core')?.have, A.ge.core); chk('bal', find(prim, 'bal')?.have, A.ge.bal);
+  chk('basic', find(prim, 'basic')?.have, A.ge.basic);
+  // 첫 앱은 핵심역량을 과목 수로, 2024학번 이후 균형교양의 자연·공학을 두 영역으로 셌다(ADR 0054). 첫 앱 방식으로 다시 센 값이 첫 앱과 같을 때만 설명으로 받아들인다
+  const on = (t: string) => a.items.filter(it => !it.out && it.tags.has('ge') && it.tags.has(t)).length;
+  const noArea = a.items.filter(it => !it.out && it.tags.has('ge') && enrollments[it.i].area === '핵심역량').length; // 첫 앱에서 직접 넣은 과목: 어느 역량인지 적혀 있지 않다
+  chk('core', find(prim, 'core')?.have, A.ge.core, () => (on('ge.core') + noArea === A.ge.core ? 'legacy-core-same-area' : null));
+  chk('bal', find(prim, 'bal')?.have, A.ge.bal, () => (profile.catalogYear >= 2024 && on('ge.bal.nat') && on('ge.bal.eng') && find(prim, 'bal')!.have + 1 === A.ge.bal ? 'legacy-bal-nat-eng' : null));
   st.TRK.forEach((t: string, i: number) => {
     const r = a.programs.find(p => p.id === `cdr.${st.id}.${i}`)!.result, x = A.cdr[t];
     for (const k of ['deep', 'sel', 'ge'] as const) for (const fd of ['have', 'done'] as const) {
       const got = find(r, k)?.[fd], want = (fd === 'have' ? x.all : x.done)[k];
-      chk(`cdr${i}.${k}.${fd}`, got, want, k === 'ge' ? undefined : () => explainCdr(ax, st, i, k, fd, got!, want));
+      chk(`cdr${i}.${k}.${fd}`, got, want, () => k === 'ge' ? explainGe(a, fd, got!, want) : explainCdr(ax, st, i, k, fd, got!, want));
     }
     chk(`cdr${i}.ex`, find(r, 'ex')?.have, x.ex);
   });

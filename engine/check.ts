@@ -8,7 +8,7 @@ export function check(univ: Univ, catalogs: Record<string, Catalog>): string[] {
   for (const a of areas) if (!(a in univ.areas)) err.push(`영역 '${a}' 태그 대응 없음`);
   for (const ct of univ.codeTags || []) { try { new RegExp(ct.re); } catch { err.push(`codeTags 정규식 오류 ${ct.re}`); } }
   for (const [id, p] of Object.entries(univ.programs)) for (const c of p.catalogs) if (!catalogs[c]) err.push(`프로그램 ${id}: 카탈로그 ${c} 없음`);
-  for (const x of univ.policy.extra ?? []) { if (!univ.blocks[x.use]) err.push(`덧붙이는 블록 ${x.use} 없음`); for (const g of x.programs ?? []) if (!univ.programs[g]) err.push(`덧붙이는 블록 ${x.use}: 프로그램 ${g} 없음`); }
+  for (const x of univ.policy.extra ?? []) { if (x.use && !univ.blocks[x.use]) err.push(`덧붙이는 블록 ${x.use} 없음`); for (const g of x.programs ?? []) if (!univ.programs[g]) err.push(`덧붙이는 블록 ${x.use}: 프로그램 ${g} 없음`); }
   for (const [id, p] of Object.entries(univ.programs)) if (p.kind && !univ.policy.assign?.by[p.kind]) err.push(`프로그램 ${id}: 배정 종류 ${p.kind} 없음`);
   // 재수강·학점포기(ADR 0045·0048): 성적은 평점 척도에 있어야 하고, 대체 과목은 어느 카탈로그에 있어야 한다
   const { retake, abandon, gpa } = univ.policy;

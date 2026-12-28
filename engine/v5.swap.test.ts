@@ -79,7 +79,7 @@ test('이미 채운 균형교양 묶음은 추천 이유에 붙지 않고 바꾸
   const es: Enrollment[] = [
     { name: '사회교양1', credits: 3, term: '2025-1', category: '교선', area: '균형·사회', grade: 'A0' },
     { name: '자연교양1', credits: 3, term: '2025-1', category: '교선', area: '균형·자연', grade: 'A0' },
-    { name: '공학교양1', credits: 3, term: '2025-2', category: '교선', area: '균형·공학', grade: 'A0' },
+    { name: '예술교양1', credits: 3, term: '2025-2', category: '교선', area: '균형·예술', grade: 'A0' }, // 자연·공학은 2024학번부터 한 영역이라 예술로 채운다(ADR 0054)
   ];
   const P = plan(p, es, ctx);
   assert.ok(P.rows.every(r => !r.why.some(w => w.startsWith('bal.'))), '이미 끝난 균형교양 묶음이 why에 붙었다');
