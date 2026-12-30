@@ -134,7 +134,28 @@ def is_seoul(text: str) -> bool:
     return bool(re.search(r'국어교육|역사콘텐츠|휴먼지능', text)) and not re.search(r'간호|그린화학', text)
 
 
+# 학생 정보는 저장하지 않는다(ADR 0056). 학교가 일부를 *로 가린 학번·이름도 명단으로 센다
+STUDENT_ID = r'(?<![\d*-])(?:19[89]|20[0-3])\d{6}(?![\d*-])'
+MASKED_ID = r'(?<![\w*])(?!\*+\d+\*+(?![\d*]))(?=\d*\*)(?=\**\d+)[\d*]{8,10}(?![\w*])'
+MASKED_NAME = r'(?<![가-힣*])[가-힣]\*{1,3}[가-힣]{0,2}(?![가-힣*])'
+STUDENT = re.compile(f'{STUDENT_ID}|{MASKED_ID}|{MASKED_NAME}')
+ROSTER_NAME = re.compile(r'명단|배정\s*(표|현황)|지도\s*학생|논문\s*대상자|(심사|발표)\s*결과')
+
+
+def is_roster(name: str, text: str) -> bool:
+    """첨부가 학생 명단인가: 파일 이름이 명단이거나, 학번·가린 이름이 세 번 넘게 나온다."""
+    return bool(ROSTER_NAME.search(name)) or len(STUDENT.findall(text)) >= 3
+
+
+def hide_students(text: str) -> str:
+    """본문에 섞인 명단 행은 빼고, 남은 학번과 바로 뒤 이름은 가린다."""
+    if len(STUDENT.findall(text)) >= 3:
+        text = '\n'.join(line for line in text.split('\n') if not STUDENT.search(line))
+    return re.sub(rf'{STUDENT_ID}(?:([\s|]+)[가-힣]{{2,4}}(?![가-힣]))?', lambda m: '*' * 9 + (f'{m[1]}***' if m[1] else ''), text)
+
+
 def save(cat: str, slug: str, title: str, url: str, body: str, index: list, **extra):
+    body = hide_students(body)
     d = OUT / cat
     d.mkdir(parents=True, exist_ok=True)
     meta = {'title': title, 'category': cat, 'url': url, 'campus': '공통', 'dept': '전체', 'years': '전체', 'fetched': TODAY, **extra}
@@ -161,6 +182,8 @@ def attachments(node, page_url: str, cat: str, slug: str, title: str, index: lis
         text = pdf_text(data) if ext == 'pdf' else hwp_text(f)
         if is_seoul(text):  # 졸업이수학점 첨부는 서울·천안 표가 섞여 있다. 서울 표는 혼동을 주므로 뺀다(사용자 결정 2026-11-30)
             print(f'  서울캠퍼스 표 뺌: {name}')
+        elif is_roster(name, text):
+            print(f'  학생 명단 뺌: {cat}/{slug} 첨부{n}')
         elif text:
             extra = {'attachment_of': page_url}
             if slug == 'credits' or slug == 'cheonan-guidebook':  # 천안 자료만 남긴 첨부
