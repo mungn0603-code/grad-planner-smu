@@ -120,6 +120,7 @@ def load_docs():
             'years': meta.get('years', '전체'),
             'year_range': parse_year_range(meta.get('years', '전체')),
             'revised': meta.get('revised', ''),
+            'posted': meta.get('posted', ''),
             'url': meta.get('url', ''),
             'body': (raw[m.end():] if m else raw).strip(),
         })
