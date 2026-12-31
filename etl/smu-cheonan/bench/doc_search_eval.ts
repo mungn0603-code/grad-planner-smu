@@ -6,7 +6,7 @@
  *
  * - 운영과 같은 임베딩·검색 함수·거르기를 쓴다. DB는 읽기만 하고 질문 기록(chatbot_logs)은 남기지 않는다.
  * - retrieval.json에는 2단계(doc_answer_eval.ts)가 쓸 조각이 들어간다. oracle은 정답 문서 하나만 놓고 검색한 조각이다.
- * - 결과가 공개 저장소에 남으므로, 저장소 문서에 없는 본문(수집 전이라 DB에만 남은 옛 내용)은 비우고 stale로 표시한다.
+ * - 결과가 공개되므로, 학과 공지에서 저장소에 없는 줄(DB에만 남은 옛 내용)은 빼고 stale로 표시한다.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -50,9 +50,11 @@ const fileText = (doc: string) => {
   }
   return files.get(doc)!;
 };
+// 학과 공지는 DB에만 남은 옛 학생 정보가 있을 수 있어, 저장소에 없는 줄을 뺀다. 다른 문서는 DB 내용 그대로 쓴다
 const slim = (c: RetrievedChunk) => {
-  const stale = !fileText(c.docKey).includes(flat(c.content));
-  return { ...c, content: stale ? '' : c.content, prefix: '', ...(stale ? { stale } : {}) };
+  if (!c.docKey.startsWith('15_') || fileText(c.docKey).includes(flat(c.content))) return { ...c, prefix: '' };
+  const content = c.content.split('\n').filter(l => fileText(c.docKey).includes(flat(l))).join('\n');
+  return { ...c, content, prefix: '', stale: true };
 };
 
 async function once({ doc, q }: { doc: string | null; q: string }) {
