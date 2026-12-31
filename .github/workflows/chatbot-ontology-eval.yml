@@ -7,9 +7,6 @@ on:
       base:
         description: '비교할 이전 커밋이나 브랜치'
         default: 'dev'
-  push:
-    branches: [feature/P14-ontology-entities]
-    paths: ['.github/workflows/chatbot-ontology-eval.yml', 'supabase/migrations/20261231120000_chatbot_entities.sql', 'etl/smu-cheonan/ontology_entities.py']
 
 permissions:
   contents: read
@@ -39,7 +36,7 @@ jobs:
       CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
       SUPABASE_URL: http://localhost:3000
       SUPABASE_SERVICE_ROLE_KEY: local
-      BASE: ${{ inputs.base || 'fix/P14-answer-quality' }}
+      BASE: ${{ inputs.base }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -69,10 +66,6 @@ jobs:
       - if: matrix.side == 'before'
         run: EVAL_GRAPH=off node etl/smu-cheonan/bench/doc_search_eval.ts out/off --all
       - run: node etl/smu-cheonan/bench/doc_search_eval.ts out/${{ matrix.side }} --all
-      - if: matrix.side == 'after'
-        run: |
-          EVAL_GRAPH=0 node etl/smu-cheonan/bench/doc_search_eval.ts out/after-0 --all
-          EVAL_GRAPH=0.25 node etl/smu-cheonan/bench/doc_search_eval.ts out/after-025 --all
       - uses: actions/upload-artifact@v4
         with:
           name: ontology-${{ matrix.side }}
