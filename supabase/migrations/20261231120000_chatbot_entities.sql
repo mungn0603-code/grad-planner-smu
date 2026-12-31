@@ -230,7 +230,7 @@ with
         + coalesce(1.0 / (p_rrf_k + bt.rn), 0.0)
         + coalesce(p_graph_weight / (p_rrf_k + gd.doc_rn), 0.0)
         + d.meta_boost
-        + case when cc.chunk_id is not null then 0.015 else 0.0 end
+        + case when cc.chunk_id is not null then 0.025 else 0.0 end
         + case when nd.same_term then 0.015 when nd.asked_term then -0.006 when nd.outdated then -0.004 else 0.0 end
       )::real as rrf_score
     from all_cands ac

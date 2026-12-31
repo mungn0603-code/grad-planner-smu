@@ -69,6 +69,10 @@ jobs:
       - if: matrix.side == 'before'
         run: EVAL_GRAPH=off node etl/smu-cheonan/bench/doc_search_eval.ts out/off --all
       - run: node etl/smu-cheonan/bench/doc_search_eval.ts out/${{ matrix.side }} --all
+      - if: matrix.side == 'after'
+        run: |
+          EVAL_GRAPH=0 node etl/smu-cheonan/bench/doc_search_eval.ts out/after-0 --all
+          EVAL_GRAPH=0.25 node etl/smu-cheonan/bench/doc_search_eval.ts out/after-025 --all
       - uses: actions/upload-artifact@v4
         with:
           name: ontology-${{ matrix.side }}

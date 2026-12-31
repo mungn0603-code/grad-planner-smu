@@ -49,9 +49,12 @@ def add_entities(docs: list[dict], chunks: list[tuple[str, str]], keys: list[str
         nodes.setdefault(nid, {'type': ntype, 'label': label, 'meta': {}})
         edges.append({'src': f'doc:{doc}', 'rel': rel, 'dst': nid, 'meta': meta})
 
-    # 과목. 공지에 자주 나오는 말(졸업논문, 캡스톤디자인 등)은 과목 이름으로 보지 않는다
+    # 과목. 공지에 자주 나오는 말(졸업논문, 캡스톤디자인 등)은 과목 이름으로 보지 않는다.
+    # 교양 과목은 공지 본문의 수강 안내에 이름이 자주 나오므로 제목만 본다
     notices = [d for d in docs if d['folder'] == '15_학과공지']
     notice_text = [norm(d['title'] + d['body']) for d in notices]
+    notice_title = [norm(d['title']) for d in notices]
+    ge = {norm(n) for d in docs if d['folder'] == '13_교양' for n in RE_GE_ROW.findall(d['body'])}
     texts = defaultdict(list)
     for (doc, text), key in zip(chunks, keys):
         texts[doc].append((int(key.rsplit('#', 1)[1]), text))
@@ -68,7 +71,7 @@ def add_entities(docs: list[dict], chunks: list[tuple[str, str]], keys: list[str
             if len(n) < 3:
                 continue
             if n not in common:
-                common[n] = sum(n in t for t in notice_text) >= 3
+                common[n] = sum(n in t for t in (notice_title if n in ge else notice_text)) >= 3
             at = [i for i, t in texts[d['doc']] if name in t]
             if at and not common[n]:
                 link(d['doc'], 'teaches', f'course:{n}', 'course', name, {'chunks': at})

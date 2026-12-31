@@ -38,12 +38,12 @@ const questions: Question[] = [
     ...(extra.relation_questions as { exp_any: string[]; q: string }[]).map(x => ({ set: '기존 관계 10', docs: x.exp_any, q: x.q })),
   ].map(x => ({ ...x, doc: x.docs[0] })) : []),
 ];
-// 온톨로지 비교용: off는 관계 점수와 과목·학기 후보를 모두 끈다
-const GRAPH_OFF = env.EVAL_GRAPH === 'off';
-if (GRAPH_OFF) {
+// 온톨로지 비교용: off는 관계 점수와 과목·학기 후보를 모두 끈다. 숫자는 관계 점수의 비중만 바꾼다
+if (env.EVAL_GRAPH) {
+  const over = env.EVAL_GRAPH === 'off' ? { p_graph_weight: 0, p_concept_ids: [] } : { p_graph_weight: Number(env.EVAL_GRAPH) };
   const orig = globalThis.fetch;
   globalThis.fetch = (u, init) => orig(u, String(u).endsWith('/rpc/match_chatbot_chunks')
-    ? { ...init, body: JSON.stringify({ ...JSON.parse(String(init!.body)), p_graph_weight: 0, p_concept_ids: [] }) } : init);
+    ? { ...init, body: JSON.stringify({ ...JSON.parse(String(init!.body)), ...over }) } : init);
 }
 const deptNames = (read(path.join(ROOT, 'data/smu-cheonan/dept-names.json')) as { name: string }[]).map(p => p.name);
 const embedder = createWorkersAiEmbedder(env);
