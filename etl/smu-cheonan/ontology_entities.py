@@ -5,8 +5,12 @@
 - 공지 순서      : 같은 학과·같은 종류의 새 공지 -[newer_than]-> 바로 앞 공지
 과목 이름은 norm()으로 맞춘다. server/chatbot/gate.ts의 normCourse()와 같은 규칙이어야 한다.
 """
+import json
+import pathlib
 import re
 from collections import defaultdict
+
+GE_JSON = pathlib.Path(__file__).resolve().parents[2] / 'data/smu-cheonan/gen/ge.json'
 
 RE_TERM = re.compile(r'(?<!\d)(20\d\d)\s*(?:학년도|년도|학년|년)?\s*[-,]?\s*제?\s*([12])\s*학기|(?<!\d)(20\d\d)-([12])(?!\d)')
 RE_COURSE_HEAD = re.compile(r'^## (.+?)(?:\s*\([A-Z]{4}\d{4}\))?\s*$', re.M)
@@ -40,6 +44,37 @@ def notice_term(d: dict) -> str | None:
 
 def notice_kind(title: str) -> str | None:
     return next((k for k, pat in NOTICE_KINDS if re.search(pat, title)), None)
+
+
+RE_GE_TABLE = re.compile(r'^(\S+?교양\S*) (?:(\S+) )?([A-Z]{4}\d{4})\.? (.+?) (\d+|상이) (\S+) (\d) (1,2|1|2)$')
+
+
+def ge_lines(text: str, names: dict) -> str:
+    """교양 표 PDF 글자를 과목마다 뜻이 드러나는 한 줄로 바꾼다. 과목 줄이 아닌 것은 표 머리글이라 뺀다.
+
+    파일은 원본 그대로 둔다. elearning.ts, ge-semesters.ts, v14.guidebook.test.ts가 원본 표를 읽는다.
+    """
+    out = []
+    for line in text.splitlines():
+        if m := RE_GE_TABLE.match(line.strip()):
+            kind, area, code, name, _, dept, cr, terms = m.groups()
+            name = re.sub(r'^(?:(?:●|e|b|HUSSe|한양대e) )+', '', name)
+            if re.search(r'[^\w\s가-힣Ⅰ-Ⅻ,.:&·/()\-+!?~\'"]|[\u0080-\u024f]', name):  # PDF 글꼴이 깨진 과목만 앱 데이터 이름을 쓴다
+                if code not in names:
+                    continue
+                name = names[code]
+            term = '1·2학기' if terms == '1,2' else f'{terms}학기'
+            out.append(f'- {name} ({code}): {cr}학점, {term} 개설, {" ".join(filter(None, [kind, area]))}, 주관 {dept}')
+    return '\n'.join(out)
+
+
+def chat_body(doc_key: str, body: str) -> str:
+    """챗봇에 넣을 본문. 적재(graph_bench.load_docs)와 개념 추출(extract_ontology_llm.py)이 같은 본문을 봐야 열쇠가 맞는다."""
+    if not doc_key.startswith('13_교양/천안_2026_'):
+        return body
+    editions = json.loads(GE_JSON.read_text(encoding='utf-8'))['editions']
+    lines = ge_lines(body, {x['c']: x['n'] for rows in editions.values() for x in rows})
+    return body.split('\n\n', 1)[0] + '\n\n' + lines if lines else body
 
 
 def add_entities(docs: list[dict], chunks: list[tuple[str, str]], keys: list[str], graph: dict) -> None:

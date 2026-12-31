@@ -22,6 +22,8 @@ import time
 import urllib.error
 import urllib.request
 
+from ontology_entities import chat_body
+
 HERE = pathlib.Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 DOCS_ROOT = REPO / 'data/smu-cheonan/rules-docs'
@@ -141,7 +143,7 @@ def main():
                     meta[km.group(1)] = km.group(2)
         title = meta.get('title', f.stem)
         category = f.parent.name
-        body = (raw[m.end():] if m else raw).strip()
+        body = chat_body(f'{category}/{f.name}', (raw[m.end():] if m else raw).strip())
         # 내용이 같은 다른 문서와 결과를 나눠 쓰지 않게 문서 이름을 함께 넣는다(ingest_chatbot.py와 같은 형식)
         h = f"{category}/{f.name}:{hashlib.sha256((title + chr(10) + body).encode('utf-8')).hexdigest()}"
 

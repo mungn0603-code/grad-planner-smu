@@ -14,9 +14,12 @@
 실행:
   python etl/smu-cheonan/bench/graph_bench.py
 """
-import hashlib, json, os, pathlib, re, time, urllib.request
+import hashlib, json, os, pathlib, re, sys, time, urllib.request
 from collections import defaultdict
 import numpy as np
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
+from ontology_entities import chat_body  # noqa: E402
 from rank_bm25 import BM25Okapi
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -112,6 +115,7 @@ def load_docs():
                 if km:
                     meta[km.group(1)] = km.group(2)
         doc_key = f'{f.parent.name}/{f.name}'
+        body = chat_body(doc_key, (raw[m.end():] if m else raw).strip())
         docs.append({
             'doc': doc_key,
             'folder': f.parent.name,
@@ -122,7 +126,7 @@ def load_docs():
             'revised': meta.get('revised', ''),
             'posted': meta.get('posted', ''),
             'url': meta.get('url', ''),
-            'body': (raw[m.end():] if m else raw).strip(),
+            'body': body,
         })
     return docs
 

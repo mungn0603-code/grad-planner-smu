@@ -67,34 +67,13 @@ def sm_cdr(g: Path, index: list):
              campus='천안', dept=dept, fetched=COLLECTED)
 
 
-RE_GE_ROW = re.compile(r'^(\S+?교양\S*) (?:(\S+) )?([A-Z]{4}\d{4})\.? (.+?) (\d+|상이) (\S+) (\d) (1,2|1|2)$')
-
-
-def ge_lines(text: str, names: dict) -> str:
-    """교양 표 PDF 글자를 과목마다 뜻이 드러나는 한 줄로 바꾼다. 과목 줄이 아닌 것은 표 머리글이라 뺀다."""
-    out = []
-    for line in text.splitlines():
-        if m := RE_GE_ROW.match(line.strip()):
-            kind, area, code, name, _, dept, cr, terms = m.groups()
-            name = re.sub(r'^(?:(?:●|e|b|HUSSe|한양대e) )+', '', name)
-            if re.search(r'[^\w\s가-힣Ⅰ-Ⅻ,.:&·/()\-+!?~\'"]|[\u0080-\u024f]', name):  # PDF 글꼴이 깨진 과목만 앱 데이터 이름을 쓴다
-                if code not in names:
-                    continue
-                name = names[code]
-            term = '1·2학기' if terms == '1,2' else f'{terms}학기'
-            out.append(f'- {name} ({code}): {cr}학점, {term} 개설, {" ".join(filter(None, [kind, area]))}, 주관 {dept}')
-    return '\n'.join(out)
-
-
 def general_ed(g: Path, index: list):
     d = json.loads((GEN / 'ge.json').read_text(encoding='utf-8'))
-    names = {x['c']: x['n'] for rows in d['editions'].values() for x in rows}
     for year, rows in d['editions'].items():
         body = table('영역 | 이수구분 | 학수번호 | 과목명 | 학점', sorted((x.get('a'), x['t'], x['c'], x['n'], x['cr']) for x in rows))
         save('13_교양', f'ge-{year}', f'천안캠퍼스 교양 교과목({year})', 'https://www.smu.ac.kr/kor/life/curriculum_2026.do', body, index, campus='천안')
     for p in sorted((g / '05_교양교과목').glob('천안_2026_*.pdf')):
-        raw = pdf_text(p.read_bytes())
-        save('13_교양', p.stem, p.stem.replace('_', ' '), 'https://www.smu.ac.kr/kor/life/curriculum_2026.do', ge_lines(raw, names) or raw, index,
+        save('13_교양', p.stem, p.stem.replace('_', ' '), 'https://www.smu.ac.kr/kor/life/curriculum_2026.do', pdf_text(p.read_bytes()), index,
              campus='천안', years='2026', fetched=COLLECTED)
 
 

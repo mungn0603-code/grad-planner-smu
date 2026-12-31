@@ -1,4 +1,4 @@
-from ontology_entities import add_entities, norm, notice_term, terms_in
+from ontology_entities import add_entities, chat_body, norm, notice_term, terms_in
 
 
 def doc(key, title, body, dept='가나학과', posted=''):
@@ -26,3 +26,9 @@ def test_edges():
     assert ('doc:11_교육과정/desc-1.md', 'teaches', 'course:회로망론1') in got
     assert ('doc:15_학과공지/a.md', 'held_in', 'term:2024-1') in got
     assert ('doc:15_학과공지/b.md', 'newer_than', 'doc:15_학과공지/a.md') in got
+
+
+def test_general_ed_rows_become_readable_lines():
+    raw = '# 천안 2026 균형교양\n\n구분 영역 학수번호\n균형교양 인문 HBLA0340 e ● 문명속의수학 90 계당교양교육원 2 1,2'
+    assert chat_body('13_교양/천안_2026_균형교양.md', raw).endswith('- 문명속의수학 (HBLA0340): 2학점, 1·2학기 개설, 균형교양 인문, 주관 계당교양교육원')
+    assert chat_body('13_교양/ge-2026.md', raw) == raw
