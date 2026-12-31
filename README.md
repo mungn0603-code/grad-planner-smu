@@ -127,6 +127,7 @@ flowchart LR
 | 추천 속도 | p50 52ms, p95 240ms | 2026-12-28, 3,700사례 측정. 기준은 p95 1초 |
 | 챗봇 응답 속도 | 평균 1.04초 ([성능 보고서](docs/reports/chatbot-latency-context-optimization.md)) | 2026-12-11, 대표 질문 5종, `gemini-3.5-flash-lite` |
 | 챗봇 내 현황 질문 | 평가 세트 68/69 ([ADR 0049](docs/decisions/0049-chatbot-personal-route.md)) | 2026-12-12, 69문항 9분류, 모델 호출 없이(`--dry`) |
+| 챗봇 문서 찾기 | 문서별 질문 649개 중 96.1%에서 정답 문서를 찾음 ([ADR 0058](docs/decisions/0058-chatbot-course-term-ontology.md)) | 2026-12-31, 운영 DB, AI에 주는 8개 문단 기준 |
 | 실제 사용 | 실사용자 350명 이상 방문 | 2026-11-08 ~ 12-07 Vercel 집계 |
 | 엔진·서버 테스트 | 전부 통과 | 2026-12-28, `npm test` (엔진 `v1`·`v3`~`v16`, 계정·샘물·챗봇·화면 상태) |
 
@@ -203,7 +204,8 @@ GitHub Actions 비밀값 `ANDROID_KEYSTORE`·`ANDROID_KEYSTORE_PASSWORD`는 Andr
 | [검증 기준](docs/VERIFICATION.md) | 학사 용어와 규칙, 시나리오별 확인 방법(자동·수동), 다루지 않는 경우, 검산 대조표 |
 | [설계 결정 기록](docs/decisions/README.md) | 결정마다 근거와 검토한 대안 (ADR). 처음이라면 맨 위 다섯 개부터 |
 | [구현 기록](docs/ARCHITECTURE.md) | 첫 버전의 설계·검증 기록 |
-| [최근 작업 정리](docs/handoff/2026-12-29-feedback-3.md) | 3차 피드백 반영과 전체 점검, 남은 일 |
+| [최근 작업 정리](docs/handoff/2026-12-31-chatbot-quality.md) | 챗봇 검색·답변 개선, 운영 DB 적용, 남은 일 |
+| [3차 피드백 작업 정리](docs/handoff/2026-12-29-feedback-3.md) | 3차 피드백 반영과 전체 점검 |
 | [12월 중순 작업 정리](docs/handoff/2026-12-18-recent-updates.md) | 재수강 개편, 상태 표시, 조기졸업, 여러 기기 저장 |
 | [챗봇 운영 핸드오프](docs/handoff/2026-12-08-chatbot-ops.md) | 학사 챗봇 운영 가동 현황·DB 적재·환경 변수 키 위치 |
 | [챗봇 성능 개선 보고서](docs/reports/chatbot-latency-context-optimization.md) | Gemini 3.5 추론 강도·문맥 실측 비교, 응답 속도(1.04초)·모바일 화면 최적화 기록 |
