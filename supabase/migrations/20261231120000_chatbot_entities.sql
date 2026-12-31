@@ -9,7 +9,7 @@ create or replace function public.match_chatbot_chunks(
   p_selected_doc_id bigint default null,
   p_limit int default 8,
   p_rrf_k int default 60,
-  p_graph_weight real default 0.5
+  p_graph_weight real default 0.25
 )
 returns table (
   chunk_id bigint,

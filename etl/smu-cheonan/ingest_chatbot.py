@@ -278,6 +278,8 @@ def ingest_to_postgres(dsn: str, doc_rows, chunks_by_doc, graph, force: bool):
             ],
         )
 
+        # 과목·학기·공지 순서는 문서에서 매번 새로 만들므로 옛 관계를 지우고 넣는다(조각 번호나 바로 앞 공지가 바뀔 수 있다)
+        cur.execute("delete from public.chatbot_graph_edges where rel in ('teaches', 'held_in', 'newer_than')")
         cur.executemany(
             """
             insert into public.chatbot_graph_edges (src_id, rel, dst_id, weight, meta)
