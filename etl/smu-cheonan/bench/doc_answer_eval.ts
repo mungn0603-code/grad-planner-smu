@@ -1,26 +1,28 @@
 /**
  * 문서별 질문 평가 2단계: 1단계(doc_search_eval.ts)가 저장한 검색 결과로 답변 생성만 따로 재고, 틀린 원인을 단계별로 나눈다.
  *
- *   GEMINI_API_KEY=... node etl/smu-cheonan/bench/doc_answer_eval.ts <1단계 결과 폴더> [--limit=40]
+ *   GEMINI_API_KEY=... node etl/smu-cheonan/bench/doc_answer_eval.ts <1단계 결과 폴더> [--limit=40] [--oracle=0] [--context=8]
  *
  * 답변은 두 번 만든다. 프롬프트·모델·출처 검사는 운영 코드 그대로다.
  *   real   : 검색이 실제로 가져온 조각 → 학생이 받는 답
- *   oracle : 정답 문서만 준 조각 → 검색 실수를 뺀 답변 생성 능력
+ *   oracle : 정답 문서만 준 조각 → 검색 실수를 뺀 답변 생성 능력 (--oracle=0이면 건너뜀)
+ * 되묻기·거절 판정은 저장된 값 대신 지금 코드의 기준값으로 다시 계산한다.
  * 채점은 같은 Gemini 모델이 추론을 켜고 한다. 결과를 사람이 표본으로 다시 확인해야 한다.
  * 이미 만든 답·채점은 answers.json에서 이어서 쓴다. 무료 하루 한도에 닿거나 비용이 --budget(달러)을 넘으면 멈춘다.
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import { ROOT } from '../../../engine/load.node.ts';
-import { buildPrompts, verifyLlmOutput } from '../../../server/chatbot/gate.ts';
+import { buildPrompts, evaluateSearchGate, MAX_CONTEXT_CHUNKS, verifyLlmOutput } from '../../../server/chatbot/gate.ts';
 import { createLlmClient } from '../../../server/chatbot/adapters.ts';
-import type { RetrievedChunk } from '../../../server/chatbot/types.ts';
+import { DEFAULT_THRESHOLDS, type RetrievedChunk } from '../../../server/chatbot/types.ts';
 
 const dir = process.argv[2];
 const opt = (k: string, d: number) => Number(process.argv.find(a => a.startsWith(`--${k}=`))?.split('=')[1] ?? d);
 const LIMIT = opt('limit', Infinity);
 const BUDGET = opt('budget', 4);
 const PARALLEL = opt('parallel', 12);
+const CONTEXT = opt('context', MAX_CONTEXT_CHUNKS); // AI에 주는 조각 수를 바꿔 비교할 때만 쓴다
 const PRICE = { in: 0.30 / 1e6, out: 2.50 / 1e6 }; // gemini-3.5-flash-lite 유료 단가(2026-12-31 확인)
 
 type Chunk = RetrievedChunk & { stale?: boolean };
@@ -59,7 +61,8 @@ async function pool<T>(items: T[], f: (x: T) => Promise<void>) {
 const sleep = (ms: number) => new Promise(r => setTimeout(r, ms));
 
 const evidence = new Map((JSON.parse(fs.readFileSync(path.join(ROOT, 'etl/smu-cheonan/bench/doc-questions.json'), 'utf8')) as { doc: string; evidence: string }[]).map(x => [x.doc, x.evidence]));
-const all = (JSON.parse(fs.readFileSync(path.join(dir, 'retrieval.json'), 'utf8')) as Found[]).filter(r => !r.error);
+const all = (JSON.parse(fs.readFileSync(path.join(dir, 'retrieval.json'), 'utf8')) as Found[]).filter(r => !r.error)
+  .map(r => ({ ...r, gate: evaluateSearchGate(r.q, r.chunks, DEFAULT_THRESHOLDS).action, chunks: r.chunks.slice(0, CONTEXT) }));
 const rows = LIMIT < all.length ? all.filter((_, i) => i % Math.ceil(all.length / LIMIT) === 0) : all;
 const file = path.join(dir, 'answers.json');
 const saved: Record<string, Entry> = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {};
@@ -85,7 +88,7 @@ async function reply(q: string, chunks: Chunk[]): Promise<Reply | null> {
 }
 const jobs = rows.flatMap(r => [
   ...(r.gate === 'generate' && !entry(r).real ? [{ r, k: 'real' as const, c: r.chunks }] : []),
-  ...(r.doc && r.oracle.length && !entry(r).oracle ? [{ r, k: 'oracle' as const, c: r.oracle }] : []),
+  ...(opt('oracle', 1) && r.doc && r.oracle.length && !entry(r).oracle ? [{ r, k: 'oracle' as const, c: r.oracle }] : []),
 ]);
 console.log(`답변 ${jobs.length}개 만들기`);
 await pool(jobs, async ({ r, k, c }) => { const a = await reply(r.q, c); if (a) entry(r)[k] = a; });
@@ -99,14 +102,14 @@ verdict:
 - wrong: 틀린 값, 다른 학과·학번·학기의 답, 또는 질문에 답하지 않음
 grounded: 답변의 사실이 모두 <context>에 있으면 true, 하나라도 없으면 false
 JSON 객체만 출력: {"items":[{"n":번호,"verdict":"correct|partial|wrong","grounded":true,"reason":"20자 이내"}]}`;
-const cut = (cs: Chunk[], n: number) => cs.slice(0, 5).map(c => `[${c.docTitle} / ${c.yearsLabel}]\n${c.content.slice(0, 1000)}`).join('\n---\n').slice(0, n);
+const cut = (cs: Chunk[], n: number) => cs.slice(0, CONTEXT).map(c => `[${c.docTitle} / ${c.yearsLabel}]\n${c.content.slice(0, 1000)}`).join('\n---\n').slice(0, n);
 const toJudge = rows.flatMap(r => (['real', 'oracle'] as const)
   .filter(k => entry(r)[k]?.mode === 'answer' && !entry(r)[k]!.verdict && r.doc)
   .map(k => ({ r, a: entry(r)[k]!, c: k === 'real' ? r.chunks : r.oracle })));
 const batches = Array.from({ length: Math.ceil(toJudge.length / 4) }, (_, i) => toJudge.slice(i * 4, i * 4 + 4));
 console.log(`채점 ${toJudge.length}개`);
 await pool(batches, async b => {
-  const user = b.map(({ r, a, c }, i) => `<item n="${i + 1}">\n<question>${r.q}</question>\n<gold>핵심 구절: ${evidence.get(r.doc!) || '(없음)'}\n${cut(r.oracle, 3000)}</gold>\n<context>${cut(c, 5300)}</context>\n<answer>${a.answer}</answer>\n</item>`).join('\n');
+  const user = b.map(({ r, a, c }, i) => `<item n="${i + 1}">\n<question>${r.q}</question>\n<gold>핵심 구절: ${evidence.get(r.doc!) || '(없음)'}\n${cut(r.oracle, 3000)}</gold>\n<context>${cut(c, CONTEXT * 1060)}</context>\n<answer>${a.answer}</answer>\n</item>`).join('\n');
   for (let i = 0; i < 4 && !stop; i++) {
     try {
       const res = await fetch('https://generativelanguage.googleapis.com/v1beta/openai/chat/completions', {
@@ -131,14 +134,14 @@ save();
 const flat = (s: string) => s.replace(/[\s|*#]+/g, '');
 const hasEvidence = (r: Found, cs: Chunk[]) => {
   const e = flat(evidence.get(r.doc!) ?? '').slice(0, 25);
-  return e.length < 6 ? null : cs.slice(0, 5).some(c => flat(c.content.slice(0, 1000)).includes(e));
+  return e.length < 6 ? null : cs.slice(0, CONTEXT).some(c => flat(c.content.slice(0, 1000)).includes(e));
 };
 const pct = (n: number, d: number) => (d ? `${((100 * n) / d).toFixed(1)}% (${n}/${d})` : '-');
 const q = (xs: number[], p: number) => { const s = [...xs].sort((a, b) => a - b); return s.length ? s[Math.min(s.length - 1, Math.floor(p * s.length))] : 0; };
 const time = (xs: number[]) => `${(xs.reduce((a, b) => a + b, 0) / (xs.length || 1) / 1000).toFixed(2)}초 | ${(q(xs, 0.5) / 1000).toFixed(2)}초 | ${(q(xs, 0.95) / 1000).toFixed(2)}초`;
 const gold = rows.filter(r => r.doc);
 const ood = rows.filter(r => !r.doc);
-const inPrompt = (r: Found) => r.chunks.slice(0, 5).some(c => c.docKey === r.doc);
+const inPrompt = (r: Found) => r.chunks.some(c => c.docKey === r.doc);
 
 /** 학생이 받은 답이 맞지 않을 때, 처음 어긋난 단계 하나로 나눈다 */
 function cause(r: Found): string {
