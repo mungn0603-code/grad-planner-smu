@@ -91,6 +91,14 @@ describe('chatbot gate & tokenizer', () => {
     assert.equal(h2.year, null);
   });
 
+  it('질문이 말한 과목이 찾은 조각에 있으면 유사도가 낮아도 거절하지 않는다', () => {
+    const chunk = sampleChunk({ cosineSim: 0.5, content: '- 세계신화의이해 (HBLA0001): 2학점, 1학기 개설' });
+    const act = (q: string) => evaluateSearchGate(q, [chunk], DEFAULT_THRESHOLDS).action;
+    assert.equal(act('세계신화의이해 몇 학기에 열려?'), 'generate');
+    assert.equal(act('HBLA0001 어떤 내용이야?'), 'generate');
+    assert.equal(act('오늘 학생식당 점심 메뉴 뭐야?'), 'refuse');
+  });
+
   it('evaluateSearchGate()는 T_refuse(0.52) 미만이면 즉시 거절하고, 짧은 모호 질문은 되묻기한다', () => {
     const ood = evaluateSearchGate('오늘 학생식당 점심 메뉴 뭐야?', [sampleChunk({ cosineSim: 0.45 })], DEFAULT_THRESHOLDS);
     assert.equal(ood.action, 'refuse');

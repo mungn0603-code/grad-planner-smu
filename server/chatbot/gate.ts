@@ -88,6 +88,15 @@ export function extractEntityIds(question: string): string[] {
   return [...ids];
 }
 
+/** 조각의 과목 줄('- 과목명 (학수번호): …', '## 과목명 (학수번호)') 중에 질문에 이름이나 학수번호가 적힌 과목이 있는지 */
+export function namesCourse(question: string, chunks: readonly { content: string }[]): boolean {
+  const q = normCourse(question);
+  return chunks.some(c => [...c.content.matchAll(/^(?:- |## )(.+?) \(([A-Z]{4}\d{4})\)/gm)].some(([, name, code]) => {
+    const n = normCourse(name);
+    return (n.length >= 4 && q.includes(n)) || q.includes(code.toLowerCase());
+  }));
+}
+
 /** '소프트웨어 23학번'처럼 끝의 학과·전공을 뺀 이름 */
 const deptStem = (d: string) => d.replace(/(?:공학과|학과|과|전공|학부)$/, '');
 
@@ -155,6 +164,11 @@ export function evaluateSearchGate(
   // 사용자가 되묻기 후보를 이미 선택한 경우 바로 생성 단계로 진입
   if (selectedDocId) {
     return { action: topCos < thresholds.refuseCos ? 'refuse' : 'generate', topCos, gapCos, topBm25 };
+  }
+
+  // 질문이 말한 과목이 찾은 조각에 있으면 과목 표·해설이라 유사도가 낮아도 답이 있다
+  if (namesCourse(question, chunks)) {
+    return { action: 'generate', topCos, gapCos, topBm25 };
   }
 
   if (topCos < thresholds.refuseCos) {
