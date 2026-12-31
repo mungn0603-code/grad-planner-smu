@@ -3,9 +3,6 @@ name: Chatbot Search Eval
 
 on:
   workflow_dispatch:
-  push:
-    branches: [feature/P14-doc-search-eval]
-    paths: [etl/smu-cheonan/bench/doc_search_eval.ts, .github/workflows/chatbot-search-eval.yml]
 
 permissions:
   contents: read
