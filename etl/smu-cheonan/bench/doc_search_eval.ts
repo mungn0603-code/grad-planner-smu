@@ -1,0 +1,102 @@
+/**
+ * 문서별 질문 평가 1단계: 검색과 거르기만 잰다 (AI 호출 0회).
+ *
+ * 실행 (Supabase·Cloudflare 키가 있는 곳. 보통 GitHub Actions 'Chatbot Search Eval'):
+ *   node etl/smu-cheonan/bench/doc_search_eval.ts <결과 폴더>
+ *
+ * - 운영과 같은 임베딩·검색 함수·거르기를 쓴다. DB는 읽기만 하고 질문 기록(chatbot_logs)은 남기지 않는다.
+ * - retrieval.json에는 2단계(doc_answer_eval.ts)가 쓸 조각이 들어간다. oracle은 정답 문서 하나만 놓고 검색한 조각이다.
+ * - 결과가 공개 저장소에 남으므로, 저장소 문서에 없는 본문(수집 전이라 DB에만 남은 옛 내용)은 비우고 stale로 표시한다.
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import { ROOT } from '../../../engine/load.node.ts';
+import { bigrams, evaluateSearchGate, extractQueryHints } from '../../../server/chatbot/gate.ts';
+import { createSupabaseChatRepo, createWorkersAiEmbedder } from '../../../server/chatbot/adapters.ts';
+import { DEFAULT_THRESHOLDS, type RetrievedChunk } from '../../../server/chatbot/types.ts';
+
+const env = process.env as Record<string, string | undefined>;
+const missing = ['SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY', 'CF_ACCOUNT_ID', 'CF_API_TOKEN'].filter(k => !env[k]);
+const out = process.argv[2];
+if (missing.length || !out) {
+  console.error(missing.length ? `missing: ${missing.join(', ')}` : '결과 폴더를 적어 주세요');
+  process.exit(1);
+}
+
+const BENCH = path.join(ROOT, 'etl', 'smu-cheonan', 'bench');
+const DOCS = path.join(ROOT, 'data', 'smu-cheonan', 'rules-docs');
+const read = (p: string) => JSON.parse(fs.readFileSync(p, 'utf8'));
+const questions: { doc: string | null; q: string }[] = [
+  ...(read(path.join(BENCH, 'doc-questions.json')) as { doc: string; q: string }[]).filter(x => x.q),
+  ...(read(path.join(BENCH, 'questions_eval_extra.json')).ood_questions as { q: string }[]).map(x => ({ doc: null, q: x.q })),
+];
+const deptNames = (read(path.join(ROOT, 'data/smu-cheonan/dept-names.json')) as { name: string }[]).map(p => p.name);
+const embedder = createWorkersAiEmbedder(env);
+const repo = createSupabaseChatRepo(env);
+
+const res = await fetch(`${env.SUPABASE_URL}/rest/v1/chatbot_documents?select=id,doc_key&status=eq.published&limit=1000`, {
+  headers: { apikey: env.SUPABASE_SERVICE_ROLE_KEY!, authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}` },
+});
+if (!res.ok) { console.error(`documents ${res.status}`); process.exit(1); }
+const idOf = new Map(((await res.json()) as { id: number; doc_key: string }[]).map(d => [d.doc_key, d.id]));
+console.log(`운영 DB 공개 문서 ${idOf.size}개, 질문 ${questions.length}개`);
+
+const flat = (s: string) => s.replace(/\s+/g, '');
+const files = new Map<string, string>();
+const fileText = (doc: string) => {
+  if (!files.has(doc)) {
+    const p = path.join(DOCS, doc);
+    files.set(doc, fs.existsSync(p) ? flat(fs.readFileSync(p, 'utf8')) : '');
+  }
+  return files.get(doc)!;
+};
+const slim = (c: RetrievedChunk) => {
+  const stale = !fileText(c.docKey).includes(flat(c.content));
+  return { ...c, content: stale ? '' : c.content, prefix: '', ...(stale ? { stale } : {}) };
+};
+
+async function once({ doc, q }: { doc: string | null; q: string }) {
+  const hints = extractQueryHints(q, deptNames, null);
+  const t0 = performance.now();
+  const embedding = await embedder.embed(q);
+  const embedMs = Math.round(performance.now() - t0);
+  const base = { embedding, queryTerms: bigrams(q), conceptIds: hints.conceptIds, year: hints.year, dept: hints.dept };
+  const t1 = performance.now();
+  const chunks = await repo.matchChunks({ ...base, selectedDocId: null, limit: 8 }); // 운영과 같은 호출
+  const searchMs = Math.round(performance.now() - t1);
+  const deep = await repo.matchChunks({ ...base, selectedDocId: null, limit: 60 });
+  const docId = doc ? idOf.get(doc) ?? null : null;
+  const oracle = docId ? await repo.matchChunks({ ...base, selectedDocId: docId, limit: 5 }) : [];
+  const gate = evaluateSearchGate(q, chunks, DEFAULT_THRESHOLDS);
+  const docs = [...new Set(deep.map(c => c.docKey))];
+  const at = doc ? docs.indexOf(doc) : -1;
+  return {
+    doc, q, inDb: docId !== null, rank: at < 0 ? null : at + 1, topDocs: docs.slice(0, 10),
+    gate: gate.action, topCos: Math.round(gate.topCos * 1000) / 1000, embedMs, searchMs,
+    chunks: chunks.map(slim), oracle: oracle.map(slim),
+  };
+}
+
+const rows: (Awaited<ReturnType<typeof once>> | { doc: string | null; q: string; error: string })[] = [];
+const queue = [...questions];
+await Promise.all(Array.from({ length: 4 }, async () => {
+  for (let x = queue.shift(); x; x = queue.shift()) {
+    for (let i = 0; ; i++) {
+      try {
+        rows.push(await once(x));
+        break;
+      } catch (err) {
+        if (i === 2) { rows.push({ ...x, error: (err as Error).message }); break; }
+        await new Promise(r => setTimeout(r, 2000 * (i + 1)));
+      }
+    }
+    if (rows.length % 100 === 0) console.log(`${rows.length}/${questions.length}`);
+    if (rows.length === 20 && rows.every(r => 'error' in r)) { console.error(rows[0]); process.exit(1); }
+  }
+}));
+rows.sort((a, b) => (a.doc ?? '~').localeCompare(b.doc ?? '~') || a.q.localeCompare(b.q));
+fs.mkdirSync(out, { recursive: true });
+fs.writeFileSync(path.join(out, 'retrieval.json'), JSON.stringify(rows));
+const ok = rows.filter(r => !('error' in r)) as Awaited<ReturnType<typeof once>>[];
+const g = ok.filter(r => r.doc);
+console.log(`오류 ${rows.length - ok.length} · DB에 없는 정답 문서 ${g.filter(r => !r.inDb).length} · Hit@1 ${g.filter(r => r.rank === 1).length}/${g.length} · Hit@5 ${g.filter(r => r.rank && r.rank <= 5).length}/${g.length}`);
