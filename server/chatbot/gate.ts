@@ -144,7 +144,7 @@ export function evaluateSearchGate(
   return { action: 'generate', topCos, gapCos, topBm25 };
 }
 
-const MAX_CONTEXT_CHUNKS = 5;
+export const MAX_CONTEXT_CHUNKS = 8;
 const MAX_CHUNK_CHARS = 1000;
 
 /** 답변 본문에 모델이 남긴 내부 인용 번호([C1], [C1, C2], (C1), [출처: C1])를 줄바꿈을 보존하며 제거한다 */
@@ -202,7 +202,7 @@ export function buildPrompts(
     '3. 상명대 천안캠퍼스 학사 규정과 무관하거나(타 대학·날씨·식당·일반 상식 등) 근거를 찾을 수 없으면 mode를 "refuse"로 반환하세요. 단, <student_summary>가 제공된 개인 졸업현황 질문은 이를 근거로 답하고 uses_student_summary를 true로 설정하세요(이수는 확정 실적, 계획 포함은 예정 합계이며, 관련 규정 문서도 참고했다면 citations에 함께 넣으세요). <student_summary>에는 과목별 이름·성적이 없으니 특정 과목 성적은 추측하지 말고 refuse로 반환하세요.',
     '4. 학교 공식 용어(심화전공, 다전공, 부전공, 마이크로전공)만 쓰고 내부 용어(임베딩·벡터·점수·검색)는 쓰지 마세요.',
     '5. 참고한 문서 ID는 citations 배열에만 넣으세요. 답변 본문에는 [C1] 같은 기호나 URL을 적지 마세요.',
-    '6. 모바일 가독성: 첫 줄에 핵심 결론을 짧게 쓰고, 조건·기준이 2개 이상이면 줄바꿈 뒤 "- " 목록(최대 4줄)으로 정리하세요. 표(|)나 제목(#)은 쓰지 말고, 핵심 숫자만 **굵게** 표시하세요.',
+    '6. 모바일 가독성: 첫 줄에 핵심 결론을 짧게 쓰고, 조건·기준이 2개 이상이면 줄바꿈 뒤 "- " 목록(최대 4줄)으로 정리하세요. 단, 과목·서류·일정처럼 항목을 나열하는 질문이면 줄 수 제한 없이 자료에서 조건에 맞는 항목을 하나도 빠뜨리지 말고 한 줄에 하나씩 쓰고(과목은 이름과 학점만), "외 다수"로 줄이지 마세요. 표(|)나 제목(#)은 쓰지 말고, 핵심 숫자만 **굵게** 표시하세요.',
     '7. 코드블록 없이 아래 JSON 객체 하나만 출력하세요:',
     '{"mode":"answer"|"refuse","answer":"한국어 답변","citations":["C1"],"uses_student_summary":false}',
   ].join('\n');

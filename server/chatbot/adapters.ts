@@ -50,6 +50,18 @@ const DEFAULT_GEMINI_MODELS = [
   'gemini-3.5-flash',
 ];
 
+/** verifyLlmOutput()이 읽는 답 형식 */
+const ANSWER_SCHEMA = {
+  type: 'object',
+  properties: {
+    mode: { type: 'string', enum: ['answer', 'refuse'] },
+    answer: { type: 'string' },
+    citations: { type: 'array', items: { type: 'string' } },
+    uses_student_summary: { type: 'boolean' },
+  },
+  required: ['mode', 'answer', 'citations', 'uses_student_summary'],
+};
+
 const DEFAULT_OPENROUTER_MODELS = [
   'google/gemma-3-27b-it:free',
   'meta-llama/llama-3.3-70b-instruct:free',
@@ -172,12 +184,12 @@ export function createLlmClient(e: Env): LlmClient {
       e.GEMINI_API_KEY,
       models.length > 0 ? models : DEFAULT_GEMINI_MODELS,
       // 실측(2026-12-11): Gemini 3.5에서 'none'은 HTTP 400 미지원, 'minimal'이 내부 추론 0토큰으로 최저 지연.
-      // json_object 강제로 마크다운 코드펜스 낭비·JSON 파싱 실패를 방지한다.
+      // 답 형식은 json_schema로 강제한다. json_object만으로는 글만 쓰거나 유니코드 표기가 깨진 답이 가끔 나와 거절됐다(2026-12-31, 612개 중 7개).
       {
         maxTokens: 1536,
         extraBody: {
           reasoning_effort: 'minimal',
-          response_format: { type: 'json_object' },
+          response_format: { type: 'json_schema', json_schema: { name: 'chat_answer', strict: true, schema: ANSWER_SCHEMA } },
         },
       },
     );
