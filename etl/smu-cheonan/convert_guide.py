@@ -12,7 +12,7 @@ import openpyxl
 from bs4 import BeautifulSoup
 
 sys.path.insert(0, str(Path(__file__).parent))
-from collect_rules import FILES, OUT, get, hwp_text, pdf_text, save, to_text  # noqa: E402
+from collect_rules import FILES, OUT, get, hwp_text, is_roster, pdf_text, save, to_text  # noqa: E402
 
 GEN = Path(__file__).resolve().parents[2] / 'data' / 'smu-cheonan' / 'gen'
 CATS = ['11_교육과정', '12_SM-CDR', '13_교양', '14_학과안내', '15_학과공지']
@@ -103,6 +103,8 @@ def dept_info(g: Path, index: list):
 # 학과 공지: 학과 홈페이지 게시판을 검색어로 찾아 졸업·논문·내규·포트폴리오 글만 받는다(가이드_학사자료 collect_meta.py와 같은 기준)
 NOTICE_KW = ['졸업', '논문', '내규', '포트폴리오']
 NOTICE_TITLE = re.compile(r'내규|졸업\s*논문|졸업\s*작품|졸업\s*인증|졸업\s*시험|졸업\s*요건|포트폴리오|논문\s*대체|졸업\s*심사|졸업\s*프로젝트|졸업\s*전시|졸업\s*공연')
+# 특정 학생에게만 해당하는 글(지도교수 배정, 심사·발표 결과)은 받지 않는다(사용자 결정 2026-12-31, ADR 0056). '지도교수 신청 안내'는 전체 안내라 받는다
+SKIP_NOTICE = re.compile(r'지도\s*교수님?\s*(안내|배정|선정|발표|확정)|(심사|발표)\s*결과')
 NOTICE_BOARD = {'정보보안공학과': 'https://dis.smu.ac.kr/dis/admission/notice.do'}  # 다른 학과는 <사이트>/community/notice.do
 
 
@@ -148,6 +150,8 @@ def notices(reg: dict, index: list):
             head, body = s.select_one('.board-view-title-wrap'), s.select_one('.board-view-content-wrap')
             if not (head and body):
                 continue
+            if SKIP_NOTICE.search(head.get_text(' ', strip=True)):  # 예전에 받은 글 번호로 다시 와도 여기서 걸린다
+                continue
             posted = re.search(r'작성일\s*(\d{4}-\d{2}-\d{2})', head.get_text(' '))
             for etc in head.select('.board-etc-wrap'):
                 etc.decompose()
@@ -162,7 +166,9 @@ def notices(reg: dict, index: list):
                 f.parent.mkdir(parents=True, exist_ok=True)
                 f.write_bytes(data)
                 t = attach_text(data, f)
-                if t:
+                if is_roster(name, t):
+                    print(f'  학생 명단 뺌: {dept} {no} 첨부{i}')
+                elif t:
                     text.append(f'## 첨부: {name}\n{t}')
                 else:
                     print(f'  첨부 글자 없음: {dept} {no} {name}')

@@ -36,6 +36,8 @@ export interface QueryHints {
   year: number | null;
   dept: string | null;
   conceptIds: string[];
+  /** 질문에 적힌 학기와 과목 이름 후보 (DB의 term·course 노드 id). 없는 id는 검색에서 무시된다 */
+  entityIds: string[];
   /** 내 현황을 묻는 말이 있음(규정 질문과 섞여 있어도 true). 동의 상태면 규정 유사도 선차단을 건너뛴다 */
   asksPersonalStatus: boolean;
   /** 내 현황만 묻고 규정·방법은 묻지 않음. 비동의 상태에서 공유 안내를 돌려줄 때만 쓴다 */
@@ -60,6 +62,44 @@ export function detectPersonal(question: string): { asksPersonalStatus: boolean;
   return { asksPersonalStatus: asks, personalOnly: asks && !rule };
 }
 
+const ROMAN: Record<string, string> = { Ⅰ: '1', Ⅱ: '2', Ⅲ: '3', Ⅳ: '4', I: '1', II: '2', III: '3', IV: '4' };
+
+/** 과목 이름 맞추기. etl/smu-cheonan/ontology_entities.py의 norm()과 같은 규칙이어야 한다 */
+export function normCourse(s: string): string {
+  return s
+    .replace(/\([^)]*\)/g, '')
+    .replace(/[ⅠⅡⅢⅣ]/g, m => ROMAN[m])
+    .replace(/(?<=[가-힣])(IV|I{1,3})(?![A-Za-z])/g, m => ROMAN[m])
+    .toLowerCase()
+    .replace(/[^0-9a-z가-힣]/g, '');
+}
+
+const RE_TERM = /(?<!\d)(20\d\d)\s*(?:학년도|년도|학년|년)?\s*[-,]?\s*제?\s*([12])\s*학기|(?<!\d)(20\d\d)-([12])(?!\d)/g;
+
+/** 질문에서 학기와 과목 이름 후보를 뽑는다. 과목 목록을 서버에 두지 않고, 낱말 첫 글자에서 시작하는 구절을 모두 후보로 보낸다 */
+export function extractEntityIds(question: string): string[] {
+  const q = question.slice(0, 100);
+  const ids = new Set([...q.matchAll(RE_TERM)].map(m => `term:${m[1] ?? m[3]}-${m[2] ?? m[4]}`));
+  const words = q.split(/\s+/).map(normCourse).filter(Boolean);
+  for (let i = 0; i < words.length; i++) {
+    const rest = words.slice(i).join('');
+    for (let n = 3; n <= Math.min(30, rest.length); n++) ids.add(`course:${rest.slice(0, n)}`);
+  }
+  return [...ids];
+}
+
+/** 조각의 과목 줄('- 과목명 (학수번호): …', '## 과목명 (학수번호)') 중에 질문에 이름이나 학수번호가 적힌 과목이 있는지 */
+export function namesCourse(question: string, chunks: readonly { content: string }[]): boolean {
+  const q = normCourse(question);
+  return chunks.some(c => [...c.content.matchAll(/^(?:- |## )(.+?) \(([A-Z]{4}\d{4})\)/gm)].some(([, name, code]) => {
+    const n = normCourse(name);
+    return (n.length >= 4 && q.includes(n)) || q.includes(code.toLowerCase());
+  }));
+}
+
+/** '소프트웨어 23학번'처럼 끝의 학과·전공을 뺀 이름 */
+const deptStem = (d: string) => d.replace(/(?:공학과|학과|과|전공|학부)$/, '');
+
 /** 2. 질문 속 학번·학과명 추출 (개념 분류는 DB의 개념 노드 임베딩 유사도로 자동 매칭) */
 export function extractQueryHints(
   question: string,
@@ -80,10 +120,13 @@ export function extractQueryHints(
   // 질문에 타 학과가 직접 언급되면 그 학과로 전환 (긴 이름 우선 매칭)
   const mentionedDept = [...deptNames]
     .sort((a, b) => b.length - a.length)
-    .find(d => d.length >= 2 && question.includes(d));
+    .find(d => d.length >= 2 && question.includes(d))
+    ?? [...deptNames]
+      .filter(d => /(?:과|전공|학부)$/.test(d) && deptStem(d).length >= 4 && question.includes(deptStem(d)))
+      .sort((a, b) => deptStem(b).length - deptStem(a).length)[0];
   const dept = mentionedDept ?? studentSummary?.dept ?? null;
 
-  return { year, dept, conceptIds: [], ...detectPersonal(question) };
+  return { year, dept, conceptIds: [], entityIds: extractEntityIds(question), ...detectPersonal(question) };
 }
 
 export interface SearchGateOutcome {
@@ -123,6 +166,11 @@ export function evaluateSearchGate(
     return { action: topCos < thresholds.refuseCos ? 'refuse' : 'generate', topCos, gapCos, topBm25 };
   }
 
+  // 질문이 말한 과목이 찾은 조각에 있으면 과목 표·해설이라 유사도가 낮아도 답이 있다
+  if (namesCourse(question, chunks)) {
+    return { action: 'generate', topCos, gapCos, topBm25 };
+  }
+
   if (topCos < thresholds.refuseCos) {
     return { action: 'refuse', topCos, gapCos, topBm25 };
   }
@@ -144,7 +192,7 @@ export function evaluateSearchGate(
   return { action: 'generate', topCos, gapCos, topBm25 };
 }
 
-const MAX_CONTEXT_CHUNKS = 5;
+export const MAX_CONTEXT_CHUNKS = 8;
 const MAX_CHUNK_CHARS = 1000;
 
 /** 답변 본문에 모델이 남긴 내부 인용 번호([C1], [C1, C2], (C1), [출처: C1])를 줄바꿈을 보존하며 제거한다 */
@@ -202,7 +250,7 @@ export function buildPrompts(
     '3. 상명대 천안캠퍼스 학사 규정과 무관하거나(타 대학·날씨·식당·일반 상식 등) 근거를 찾을 수 없으면 mode를 "refuse"로 반환하세요. 단, <student_summary>가 제공된 개인 졸업현황 질문은 이를 근거로 답하고 uses_student_summary를 true로 설정하세요(이수는 확정 실적, 계획 포함은 예정 합계이며, 관련 규정 문서도 참고했다면 citations에 함께 넣으세요). <student_summary>에는 과목별 이름·성적이 없으니 특정 과목 성적은 추측하지 말고 refuse로 반환하세요.',
     '4. 학교 공식 용어(심화전공, 다전공, 부전공, 마이크로전공)만 쓰고 내부 용어(임베딩·벡터·점수·검색)는 쓰지 마세요.',
     '5. 참고한 문서 ID는 citations 배열에만 넣으세요. 답변 본문에는 [C1] 같은 기호나 URL을 적지 마세요.',
-    '6. 모바일 가독성: 첫 줄에 핵심 결론을 짧게 쓰고, 조건·기준이 2개 이상이면 줄바꿈 뒤 "- " 목록(최대 4줄)으로 정리하세요. 표(|)나 제목(#)은 쓰지 말고, 핵심 숫자만 **굵게** 표시하세요.',
+    '6. 모바일 가독성: 첫 줄에 핵심 결론을 짧게 쓰고, 조건·기준이 2개 이상이면 줄바꿈 뒤 "- " 목록(최대 4줄)으로 정리하세요. 단, 과목·서류·일정처럼 항목을 나열하는 질문이면 줄 수 제한 없이 자료에서 조건에 맞는 항목을 하나도 빠뜨리지 말고 한 줄에 하나씩 쓰고(과목은 이름과 학점만), "외 다수"로 줄이지 마세요. 표(|)나 제목(#)은 쓰지 말고, 핵심 숫자만 **굵게** 표시하세요.',
     '7. 코드블록 없이 아래 JSON 객체 하나만 출력하세요:',
     '{"mode":"answer"|"refuse","answer":"한국어 답변","citations":["C1"],"uses_student_summary":false}',
   ].join('\n');

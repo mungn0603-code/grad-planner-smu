@@ -23,7 +23,9 @@ CF_ACCOUNT = os.environ.get('CF_ACCOUNT', 'afdce6720b364263bb4ec523f8eed280')
 
 # bench/chunk_bench.py, bench/graph_bench.py의 순수 함수를 재사용
 import sys
+sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE / 'bench'))
+from ontology_entities import add_entities  # noqa: E402
 from chunk_bench import chunk_baseline, chunk_structured, get_cf_token, cf_embed_batch, bigrams  # noqa: E402
 from graph_bench import load_docs as load_graph_docs, build_ontology_graph, parse_year_range  # noqa: E402
 
@@ -74,6 +76,7 @@ def prepare_payload(chunking: str):
         chunks, keys = chunk_structured(docs, repeat_table_header=True, use_hierarchy_prefix=True)
 
     graph = build_ontology_graph(docs)
+    add_entities(docs, chunks, keys, graph)
 
     doc_rows = []
     for d in docs:
@@ -275,6 +278,8 @@ def ingest_to_postgres(dsn: str, doc_rows, chunks_by_doc, graph, force: bool):
             ],
         )
 
+        # 과목·학기·공지 순서는 문서에서 매번 새로 만들므로 옛 관계를 지우고 넣는다(조각 번호나 바로 앞 공지가 바뀔 수 있다)
+        cur.execute("delete from public.chatbot_graph_edges where rel in ('teaches', 'held_in', 'newer_than')")
         cur.executemany(
             """
             insert into public.chatbot_graph_edges (src_id, rel, dst_id, weight, meta)

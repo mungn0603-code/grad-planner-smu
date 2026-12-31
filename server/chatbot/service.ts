@@ -106,7 +106,7 @@ export async function handleChatAsk(
   const chunks = await deps.repo.matchChunks({
     embedding,
     queryTerms: bigrams(question),
-    conceptIds: hints.conceptIds,
+    conceptIds: [...hints.conceptIds, ...hints.entityIds],
     year: hints.year,
     dept: hints.dept,
     selectedDocId: input.selectedDocId ?? null,

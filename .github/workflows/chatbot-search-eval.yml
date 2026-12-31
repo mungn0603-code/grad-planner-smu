@@ -1,0 +1,29 @@
+# 챗봇 문서별 질문 검색 평가 (운영 DB 읽기만, AI 호출 없음). 키가 여기에만 있어 Actions에서 돌린다.
+name: Chatbot Search Eval
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node etl/smu-cheonan/bench/doc_search_eval.ts out
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: retrieval
+          path: out/retrieval.json
+          retention-days: 7

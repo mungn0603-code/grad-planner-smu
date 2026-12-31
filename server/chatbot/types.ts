@@ -103,17 +103,17 @@ export interface ChatAskResponse {
 export interface GateThresholds {
   curatedCos: number;     // 0단계 담당자 지정 답 매칭 기준 (초기 0.88)
   refuseCos: number;      // 1단계 범위 밖 즉시 거절 기준 (실측 0.52: 정상 오거절 0, OOD 63.3% 선차단)
-  clarifyCos: number;     // 1단계 애매함 되묻기 상한 (실측 0.60)
+  clarifyCos: number;     // 1단계 애매함 되묻기 상한. refuseCos와 같으면 유사도만으로는 되묻지 않는다 (ADR 0057)
   clarifyGap: number;     // 1·2위 문서 코사인 격차 모호 기준 (실측 0.015: 모호 질문 8/10 포착)
-  clarifyMaxLen: number;  // 짧은 모호 질문 길이 기준 (16자)
+  clarifyMaxLen: number;  // 짧은 모호 질문 길이 기준 (10자, ADR 0057)
 }
 
 export const DEFAULT_THRESHOLDS: GateThresholds = {
   curatedCos: 0.88,
   refuseCos: 0.52,
-  clarifyCos: 0.60,
+  clarifyCos: 0.52,
   clarifyGap: 0.015,
-  clarifyMaxLen: 16,
+  clarifyMaxLen: 10,
 };
 
 /** ── 외부 연동 포트 인터페이스 (Web Standard 비종속) ── */

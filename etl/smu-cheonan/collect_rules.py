@@ -134,7 +134,41 @@ def is_seoul(text: str) -> bool:
     return bool(re.search(r'국어교육|역사콘텐츠|휴먼지능', text)) and not re.search(r'간호|그린화학', text)
 
 
+# 학생 정보는 저장하지 않는다(ADR 0056). 학교가 일부를 *로 가린 학번·이름도 명단으로 센다
+# 2026******처럼 연도만 남은 것은 안내 문구라 학번으로 보지 않는다
+STUDENT_ID = r'(?<![\d*])(?:19[89]|20[0-3])\d{6}(?![\d*])'
+MASKED_ID = r'(?<![0-9A-Za-z*])(?!\*+\d+\*+(?![\d*]))(?!20\d\d\*+(?!\d))(?=\d*\*)(?=\**\d+)[\d*]{8,10}(?![0-9A-Za-z*])'
+MASKED_NAME = r'(?<![가-힣*])[가-힣]\*{1,3}[가-힣]{0,2}(?![가-힣*])'
+SEP = r'[\s|_(),/:\[\]-]{0,4}'
+NOT_NAME = r'[가-힣]{0,2}(?:논문|전공|학과|학부|학번|성명|이름)(?![가-힣])'  # 학번 앞에 흔히 오는 일반 낱말
+ID_AND_NAME = re.compile(rf'((?<![가-힣])(?!{NOT_NAME})[가-힣]{{2,4}}{SEP})?(?:{STUDENT_ID}|{MASKED_ID})({SEP}[가-힣]{{2,4}}(?![가-힣]))?')
+YEAR_AND_NAME = rf'20\d\d\*{{4,6}}{SEP}[가-힣]{{2,4}}(?![가-힣])'  # 한두 번은 제출 예시, 세 번부터 명단
+STUDENT = re.compile(f'{STUDENT_ID}|{MASKED_ID}|{MASKED_NAME}|{YEAR_AND_NAME}')
+ROSTER_NAME = re.compile(r'명단|배정\s*(표|현황)|지도\s*학생|논문\s*대상자|(심사|발표)\s*결과')
+
+
+def is_roster(name: str, text: str) -> bool:
+    """첨부가 학생 명단인가: 파일 이름이 명단이거나, 학번·가린 이름이 세 번 넘게 나온다."""
+    return bool(ROSTER_NAME.search(name)) or len(STUDENT.findall(f'{name}\n{text}')) >= 3
+
+
+def mask_students(text: str) -> str:
+    """학번과 바로 앞뒤 이름을 가린다. 앞 낱말은 이름이 아닐 수도 있지만(2~4글자면 가린다) 놓치는 것보다 낫다."""
+    def mask(m):
+        before, after = (re.sub('[가-힣]+', '***', s or '') for s in m.groups())
+        return before + '*' * 9 + after
+    return ID_AND_NAME.sub(mask, text)
+
+
+def hide_students(text: str) -> str:
+    """본문에 섞인 명단 행은 빼고, 남은 학번과 이름은 가린다."""
+    if len(STUDENT.findall(text)) >= 3:
+        text = '\n'.join(line for line in text.split('\n') if not STUDENT.search(line))
+    return mask_students(text)
+
+
 def save(cat: str, slug: str, title: str, url: str, body: str, index: list, **extra):
+    title, body = mask_students(title), hide_students(body)
     d = OUT / cat
     d.mkdir(parents=True, exist_ok=True)
     meta = {'title': title, 'category': cat, 'url': url, 'campus': '공통', 'dept': '전체', 'years': '전체', 'fetched': TODAY, **extra}
@@ -161,6 +195,8 @@ def attachments(node, page_url: str, cat: str, slug: str, title: str, index: lis
         text = pdf_text(data) if ext == 'pdf' else hwp_text(f)
         if is_seoul(text):  # 졸업이수학점 첨부는 서울·천안 표가 섞여 있다. 서울 표는 혼동을 주므로 뺀다(사용자 결정 2026-11-30)
             print(f'  서울캠퍼스 표 뺌: {name}')
+        elif is_roster(name, text):
+            print(f'  학생 명단 뺌: {cat}/{slug} 첨부{n}')
         elif text:
             extra = {'attachment_of': page_url}
             if slug == 'credits' or slug == 'cheonan-guidebook':  # 천안 자료만 남긴 첨부
