@@ -98,6 +98,12 @@ describe('chatbot gate & tokenizer', () => {
     assert.equal(amb.action, 'clarify');
     assert.equal(amb.clarifyOptions?.length, 2);
 
+    // 무엇을 묻는지 분명한 질문은 1·2위가 비슷하거나 유사도가 낮아도 되묻지 않는다
+    for (const [q, cos] of [['대학 졸업하려면 총 몇 학점 들어야 돼?', 0.667], ['학생증 잃어버렸으면 어떻게 해야 돼?', 0.577]] as const) {
+      const clear = evaluateSearchGate(q, [sampleChunk({ docId: 1, cosineSim: cos }), sampleChunk({ chunkId: 102, docId: 2, cosineSim: cos - 0.004 })], DEFAULT_THRESHOLDS);
+      assert.equal(clear.action, 'generate', q);
+    }
+
     // 사용자가 되묻기에서 문서를 고른 뒤에는 바로 생성 단계로 진입
     const picked = evaluateSearchGate('학점 기준 알려줘', [sampleChunk({ docId: 1, cosineSim: 0.692 })], DEFAULT_THRESHOLDS, 1);
     assert.equal(picked.action, 'generate');
@@ -288,8 +294,8 @@ describe('컨텍스트 최적화 & createLlmClient() 설정', () => {
     }
   };
 
-  it('buildPrompts()는 최대 5청크·1000자 제한과 이수(done)/계획(have) 구분 압축 요약을 만든다', () => {
-    const many = Array.from({ length: 7 }, (_, i) =>
+  it('buildPrompts()는 최대 8청크·1000자 제한과 이수(done)/계획(have) 구분 압축 요약을 만든다', () => {
+    const many = Array.from({ length: 10 }, (_, i) =>
       sampleChunk({ chunkId: i + 1, docId: i + 1, content: '가'.repeat(1200) }),
     );
     const { userPrompt } = buildPrompts('남은 학점 알려줘', many, {
@@ -304,8 +310,8 @@ describe('컨텍스트 최적화 & createLlmClient() 설정', () => {
         { label: '졸업인증', have: 0, done: 0, need: 0, ok: false },
       ],
     });
-    assert.match(userPrompt, /id="C5"/);
-    assert.equal(userPrompt.includes('id="C6"'), false);
+    assert.match(userPrompt, /id="C8"/);
+    assert.equal(userPrompt.includes('id="C9"'), false);
     assert.equal(userPrompt.includes('가'.repeat(1001)), false);
     // 계획 과목(have=103)을 이수 완료(done=88)로 섞지 않고 부족 학점(42)을 정확히 계산한다
     assert.match(userPrompt, /총 학점 이수 88\/130, 계획 포함 103\(42 부족\)/);
@@ -313,16 +319,16 @@ describe('컨텍스트 최적화 & createLlmClient() 설정', () => {
     assert.equal(userPrompt.includes('"catalogYear"'), false);
   });
 
-  it('5조각 경계(C6 차단), 개인현황 단독 답변 허용, 줄바꿈 보존 인용 기호 제거를 검증한다', () => {
-    const many = Array.from({ length: 7 }, (_, i) => sampleChunk({ chunkId: i + 1, docId: i + 1 }));
+  it('8조각 경계(C9 차단), 개인현황 단독 답변 허용, 줄바꿈 보존 인용 기호 제거를 검증한다', () => {
+    const many = Array.from({ length: 10 }, (_, i) => sampleChunk({ chunkId: i + 1, docId: i + 1 }));
 
-    const c6 = verifyLlmOutput(
-      '{"mode":"answer","answer":"6번째 조각 인용","citations":["C6"],"uses_student_summary":false}',
+    const c9 = verifyLlmOutput(
+      '{"mode":"answer","answer":"9번째 조각 인용","citations":["C9"],"uses_student_summary":false}',
       many,
       false,
     );
-    assert.equal(c6.mode, 'refuse');
-    assert.equal(c6.downgradedReason, 'hallucinated_citation:C6');
+    assert.equal(c9.mode, 'refuse');
+    assert.equal(c9.downgradedReason, 'hallucinated_citation:C9');
 
     const personalOk = verifyLlmOutput(
       '{"mode":"answer","answer":"현재 42학점이 부족합니다.","citations":[],"uses_student_summary":true}',
@@ -339,7 +345,7 @@ describe('컨텍스트 최적화 & createLlmClient() 설정', () => {
     assert.equal(stripCitationTags(multiline), '첫 줄입니다.\n둘째 줄입니다\n- 항목');
   });
 
-  it('Gemini에는 reasoning_effort=minimal과 json_object를 보내고 OpenRouter에는 보내지 않는다', async () => {
+  it('Gemini에는 reasoning_effort=minimal과 json_schema를 보내고 OpenRouter에는 보내지 않는다', async () => {
     const bodies: Record<string, unknown>[] = [];
     await withFetch(
       async (_url, init) => {
@@ -353,7 +359,7 @@ describe('컨텍스트 최적화 & createLlmClient() 설정', () => {
     );
     assert.equal(bodies.length, 2);
     assert.equal(bodies[0].reasoning_effort, 'minimal');
-    assert.deepEqual(bodies[0].response_format, { type: 'json_object' });
+    assert.equal((bodies[0].response_format as { type: string }).type, 'json_schema');
     assert.equal(bodies[0].max_tokens, 1536);
     assert.equal('reasoning_effort' in bodies[1], false);
     assert.equal('response_format' in bodies[1], false);
