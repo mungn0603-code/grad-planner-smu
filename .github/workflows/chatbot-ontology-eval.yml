@@ -1,0 +1,73 @@
+# 온톨로지를 끈 것·바꾸기 전·바꾼 뒤를 같은 질문으로 비교한다. 운영 DB가 아니라 이 작업 안의 임시 DB를 쓴다.
+name: Chatbot Ontology Eval
+
+on:
+  workflow_dispatch:
+    inputs:
+      base:
+        description: '비교할 이전 커밋이나 브랜치'
+        default: 'dev'
+
+permissions:
+  contents: read
+
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      matrix:
+        side: [before, after]
+    services:
+      postgres:
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_PASSWORD: eval
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PGHOST: localhost
+      PGUSER: postgres
+      PGPASSWORD: eval
+      DATABASE_URL: postgresql://postgres:eval@localhost:5432/postgres
+      CF_ACCOUNT: ${{ secrets.CF_ACCOUNT_ID }}
+      CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+      CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+      SUPABASE_URL: http://localhost:3000
+      SUPABASE_SERVICE_ROLE_KEY: local
+      BASE: ${{ inputs.base }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -q -r etl/requirements-chatbot.txt
+      # 이전 쪽은 문서·적재·서버·마이그레이션을 이전 커밋으로 되돌린다. 평가 스크립트와 질문은 같다
+      - if: matrix.side == 'before'
+        run: |
+          rm -f supabase/migrations/20261231120000_chatbot_entities.sql
+          git checkout "origin/$BASE" -- server data supabase etl/smu-cheonan/ingest_chatbot.py etl/smu-cheonan/bench/graph_bench.py
+      - name: Fill the temporary database
+        run: |
+          psql -v ON_ERROR_STOP=1 -q -f supabase/tests/supabase_mock.sql
+          for f in supabase/migrations/*.sql; do psql -v ON_ERROR_STOP=1 -q -f "$f" > /dev/null; done
+          python etl/smu-cheonan/ingest_chatbot.py
+      - name: Start REST
+        run: |
+          docker run -d --network host -e PGRST_DB_URI="$DATABASE_URL" -e PGRST_DB_SCHEMAS=public -e PGRST_DB_ANON_ROLE=service_role -e PGRST_SERVER_PORT=3001 postgrest/postgrest:v12.2.3
+          nohup node etl/smu-cheonan/bench/local_rest.mjs > /dev/null 2>&1 &
+          sleep 5
+      - if: matrix.side == 'before'
+        run: EVAL_GRAPH=off node etl/smu-cheonan/bench/doc_search_eval.ts out/off --all
+      - run: node etl/smu-cheonan/bench/doc_search_eval.ts out/${{ matrix.side }} --all
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ontology-${{ matrix.side }}
+          path: out
+          retention-days: 7

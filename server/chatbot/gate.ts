@@ -36,6 +36,8 @@ export interface QueryHints {
   year: number | null;
   dept: string | null;
   conceptIds: string[];
+  /** 질문에 적힌 학기와 과목 이름 후보 (DB의 term·course 노드 id). 없는 id는 검색에서 무시된다 */
+  entityIds: string[];
   /** 내 현황을 묻는 말이 있음(규정 질문과 섞여 있어도 true). 동의 상태면 규정 유사도 선차단을 건너뛴다 */
   asksPersonalStatus: boolean;
   /** 내 현황만 묻고 규정·방법은 묻지 않음. 비동의 상태에서 공유 안내를 돌려줄 때만 쓴다 */
@@ -60,6 +62,44 @@ export function detectPersonal(question: string): { asksPersonalStatus: boolean;
   return { asksPersonalStatus: asks, personalOnly: asks && !rule };
 }
 
+const ROMAN: Record<string, string> = { Ⅰ: '1', Ⅱ: '2', Ⅲ: '3', Ⅳ: '4', I: '1', II: '2', III: '3', IV: '4' };
+
+/** 과목 이름 맞추기. etl/smu-cheonan/ontology_entities.py의 norm()과 같은 규칙이어야 한다 */
+export function normCourse(s: string): string {
+  return s
+    .replace(/\([^)]*\)/g, '')
+    .replace(/[ⅠⅡⅢⅣ]/g, m => ROMAN[m])
+    .replace(/(?<=[가-힣])(IV|I{1,3})(?![A-Za-z])/g, m => ROMAN[m])
+    .toLowerCase()
+    .replace(/[^0-9a-z가-힣]/g, '');
+}
+
+const RE_TERM = /(?<!\d)(20\d\d)\s*(?:학년도|년도|학년|년)?\s*[-,]?\s*제?\s*([12])\s*학기|(?<!\d)(20\d\d)-([12])(?!\d)/g;
+
+/** 질문에서 학기와 과목 이름 후보를 뽑는다. 과목 목록을 서버에 두지 않고, 낱말 첫 글자에서 시작하는 구절을 모두 후보로 보낸다 */
+export function extractEntityIds(question: string): string[] {
+  const q = question.slice(0, 100);
+  const ids = new Set([...q.matchAll(RE_TERM)].map(m => `term:${m[1] ?? m[3]}-${m[2] ?? m[4]}`));
+  const words = q.split(/\s+/).map(normCourse).filter(Boolean);
+  for (let i = 0; i < words.length; i++) {
+    const rest = words.slice(i).join('');
+    for (let n = 3; n <= Math.min(30, rest.length); n++) ids.add(`course:${rest.slice(0, n)}`);
+  }
+  return [...ids];
+}
+
+/** 조각의 과목 줄('- 과목명 (학수번호): …', '## 과목명 (학수번호)') 중에 질문에 이름이나 학수번호가 적힌 과목이 있는지 */
+export function namesCourse(question: string, chunks: readonly { content: string }[]): boolean {
+  const q = normCourse(question);
+  return chunks.some(c => [...c.content.matchAll(/^(?:- |## )(.+?) \(([A-Z]{4}\d{4})\)/gm)].some(([, name, code]) => {
+    const n = normCourse(name);
+    return (n.length >= 4 && q.includes(n)) || q.includes(code.toLowerCase());
+  }));
+}
+
+/** '소프트웨어 23학번'처럼 끝의 학과·전공을 뺀 이름 */
+const deptStem = (d: string) => d.replace(/(?:공학과|학과|과|전공|학부)$/, '');
+
 /** 2. 질문 속 학번·학과명 추출 (개념 분류는 DB의 개념 노드 임베딩 유사도로 자동 매칭) */
 export function extractQueryHints(
   question: string,
@@ -80,10 +120,13 @@ export function extractQueryHints(
   // 질문에 타 학과가 직접 언급되면 그 학과로 전환 (긴 이름 우선 매칭)
   const mentionedDept = [...deptNames]
     .sort((a, b) => b.length - a.length)
-    .find(d => d.length >= 2 && question.includes(d));
+    .find(d => d.length >= 2 && question.includes(d))
+    ?? [...deptNames]
+      .filter(d => /(?:과|전공|학부)$/.test(d) && deptStem(d).length >= 4 && question.includes(deptStem(d)))
+      .sort((a, b) => deptStem(b).length - deptStem(a).length)[0];
   const dept = mentionedDept ?? studentSummary?.dept ?? null;
 
-  return { year, dept, conceptIds: [], ...detectPersonal(question) };
+  return { year, dept, conceptIds: [], entityIds: extractEntityIds(question), ...detectPersonal(question) };
 }
 
 export interface SearchGateOutcome {
@@ -121,6 +164,11 @@ export function evaluateSearchGate(
   // 사용자가 되묻기 후보를 이미 선택한 경우 바로 생성 단계로 진입
   if (selectedDocId) {
     return { action: topCos < thresholds.refuseCos ? 'refuse' : 'generate', topCos, gapCos, topBm25 };
+  }
+
+  // 질문이 말한 과목이 찾은 조각에 있으면 과목 표·해설이라 유사도가 낮아도 답이 있다
+  if (namesCourse(question, chunks)) {
+    return { action: 'generate', topCos, gapCos, topBm25 };
   }
 
   if (topCos < thresholds.refuseCos) {

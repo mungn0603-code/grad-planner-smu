@@ -122,6 +122,11 @@ begin
   select rrf_score into sc_2024 from public.match_chatbot_chunks(v1, array['재수', '수강'], array['concept:재수강'], 2024, '그린화학공학과', null, 5, 60, 0.5) where doc_id = d_pub;
   select rrf_score into sc_2022 from public.match_chatbot_chunks(v1, array['재수', '수강'], array['concept:재수강'], 2022, '그린화학공학과', null, 5, 60, 0.5) where doc_id = d_pub;
   assert sc_2024 is not null and sc_2022 is not null and sc_2024 > sc_2022, 'FAIL 3a: soft year boost';
+  -- [3-1] 질문에 적힌 과목이 그 과목이 나오는 조각을 올린다 (ADR 0058)
+  insert into public.chatbot_graph_nodes (id, node_type, label) values ('course:시험과목', 'course', '시험과목');
+  insert into public.chatbot_graph_edges (src_id, rel, dst_id, meta) values ('doc:test/pub-common', 'teaches', 'course:시험과목', '{"chunks": [0]}');
+  select rrf_score into sc_2022 from public.match_chatbot_chunks(v1, array['재수', '수강'], array['concept:재수강', 'course:시험과목'], 2024, '그린화학공학과', null, 5, 60, 0.5) where doc_id = d_pub;
+  assert sc_2022 > sc_2024, 'FAIL 3a-1: named course boost';
   insert into public.chatbot_curated_answers (dept, question, answer, embedding, active)
   values ('그린화학공학과', '테스트 학과 질문', '그린화공 전용 답', v1, true);
   select count(*) into cnt from public.match_chatbot_curated(v1, null, 0.5);
