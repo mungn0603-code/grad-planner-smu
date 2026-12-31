@@ -23,13 +23,32 @@ def test_roster_by_file_name():
 
 
 @pytest.mark.parametrize('text', [
-    '졸업논문_2017****** 홍길동 으로 제출',
+    '신입생: 학번 앞 4자리숫자(2026******)\n졸업논문_2017****** 홍길동 으로 제출',
     '문의 041-550-5112, 2026-11-27, 20261127, HBEC0005',
     '**2026** 학년도 **2027** 학년도 **2028** 학년도 **20261127** **20261128** **20261129**',
 ])
 def test_general_text_is_kept(text):
     assert not cr.is_roster('졸업논문 시행 안내.pdf', text)
     assert cr.hide_students(text) == text
+
+
+@pytest.mark.parametrize('text, hidden', [
+    ('홍길동 201912345', '*** *********'),
+    ('논문_201912345_홍길동.hwp', '논문_*********_***.hwp'),
+    ('홍길동(201912345)', '***(*********)'),
+    ('홍길동-201912345', '***-*********'),
+    ('20192**45 홍길동', '********* ***'),
+    ('가나다라전공 201912345', '가나다라전공 *********'),
+])
+def test_name_next_to_id(text, hidden):
+    assert cr.mask_students(text) == hidden
+
+
+def test_save_masks_title(tmp_path, monkeypatch):
+    monkeypatch.setattr(cr, 'OUT', tmp_path)
+    index = []
+    cr.save('a', 't', '첨부: 201912345_홍길동.pdf', 'u', '본문', index)
+    assert '홍길동' not in (tmp_path / 'a/t.md').read_text(encoding='utf-8') + str(index)
 
 
 def test_save_hides_students(tmp_path, monkeypatch):
