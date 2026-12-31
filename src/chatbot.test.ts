@@ -9,6 +9,7 @@ import {
   bigrams,
   buildPrompts,
   evaluateSearchGate,
+  extractEntityIds,
   extractQueryHints,
   maskStudentNumbers,
   stripCitationTags,
@@ -77,6 +78,13 @@ describe('chatbot gate & tokenizer', () => {
     assert.equal(h1.dept, '소프트웨어학과');
     assert.equal(h1.year, 2025);
     assert.deepEqual(h1.conceptIds, []);
+
+    // 학과 이름을 줄여 써도 찾고, 질문 속 과목 이름과 학기를 개념 id로 뽑는다
+    assert.equal(extractQueryHints('소프트웨어 23학번 전공', ['소프트웨어학과', '식품공학과'], null).dept, '소프트웨어학과');
+    assert.ok(extractEntityIds('회로망론Ⅰ 어떤 수업이야?').includes('course:회로망론1'));
+    assert.ok(extractEntityIds('기초 수학 몇 학점이야?').includes('course:기초수학'));
+    assert.ok(extractEntityIds('졸업시험 2024학년도 제2학기 언제야?').includes('term:2024-2'));
+    assert.equal(extractEntityIds('23학번 3학년 1학기 전공').some(x => x.startsWith('term:')), false);
 
     // 두 연도 비교 질문이면 연도 가점을 풀어 두 판 모두 검색되게 한다
     const h2 = extractQueryHints('2022학번과 2026학번 졸업이수학점 차이', [], null);
