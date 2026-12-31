@@ -140,6 +140,11 @@ function createOpenAiCompatLlm(
             fails.push(`${model}:http400:retry-no-effort:${elapsed()}ms`);
             const { reasoning_effort: _omit, ...fallbackExtras } = extraBody;
             r = await post(model, fallbackExtras, remaining());
+          } else if (r.status === 503 && remaining() >= MIN_ATTEMPT_MS) {
+            // 503(서버 사용 불가)은 운영에서 약 1초 만에 돌아왔다. 같은 모델을 한 번만 더 부른다(#226)
+            void r.body?.cancel();
+            fails.push(`${model}:http503:retry:${elapsed()}ms`);
+            r = await post(model, extraBody, remaining());
           }
           if (!r.ok) {
             void r.body?.cancel();

@@ -501,6 +501,27 @@ describe('컨텍스트 최적화 & createLlmClient() 설정', () => {
         },
       );
       assert.equal(calls, 2);
+
+      // 4) 503이면 같은 모델을 한 번만 더 부르고, 또 503이면 다음 모델로 넘어간다. 남은 시간이 없으면 다시 부르지 않는다
+      const ok = () => okJson({ choices: [{ message: { content: '{"mode":"answer"}' }, finish_reason: 'stop' }] });
+      const run = async (fails503: number, tookMs: number) => {
+        clock = 0;
+        const models: string[] = [];
+        let result = '';
+        await withFetch(
+          async (_url, init) => {
+            models.push((JSON.parse(String(init.body)) as { model: string }).model);
+            clock += tookMs;
+            return models.length <= fails503 ? okJson({ error: 'x' }, 503) : ok();
+          },
+          async () => { result = await gemini().generate('s', 'u').then(r => r.model, () => 'fail'); },
+        );
+        return [models.join(','), result];
+      };
+      assert.deepEqual(await run(1, 1_000), ['m1,m1', 'm1']);
+      assert.deepEqual(await run(2, 1_000), ['m1,m1,m2', 'm2']);
+      assert.deepEqual(await run(9, 1_000), ['m1,m1,m2,m2', 'fail']);
+      assert.deepEqual(await run(9, 11_000), ['m1', 'fail']);
     } finally {
       if (desc) Object.defineProperty(performance, 'now', desc);
       else delete (performance as unknown as { now?: unknown }).now;
