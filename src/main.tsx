@@ -183,7 +183,8 @@ function App() {
         page === 'chat' && 'max-md:hidden',
       )}
     >
-      <a href="#/terms" className="underline underline-offset-2">이용안내</a> · 졸업요건 결과는 학교의 공식 판정이 아니에요. 졸업 사정은 학과 사무실과 샘물에서 확인해 주세요.</footer>
+      <a href="#/terms" className="underline underline-offset-2">이용안내</a> · 졸업요건 결과는 학교의 공식 판정이 아니에요. 졸업 사정은 학과 사무실과 샘물에서 확인해 주세요.
+      <p className="mt-2 text-xs">© 2026 gyunam. All rights reserved.<br />학사 규정·공지 등 학교 자료의 권리는 상명대학교에 있어요.</p></footer>
     <div role="status" aria-live="polite" className={cn('pointer-events-none fixed bottom-6 left-1/2 z-50 max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-xl bg-[#333B3D] px-4 py-2.5 text-sm text-white shadow-lift transition duration-300 ease-soft max-md:bottom-[calc(1rem+var(--tab)+env(safe-area-inset-bottom))]',
       msg ? 'translate-y-0 opacity-100' : 'translate-y-3 opacity-0')}>{msg}</div>
     <OopsDialog oops={oops?.o ?? null} retry={oops?.retry} onClose={() => setOops(null)} />
