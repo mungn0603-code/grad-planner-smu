@@ -1,21 +1,11 @@
-MIT License
+Copyright (c) 2026 Gyunam Moon. All rights reserved.
 
-Copyright (c) 2026 mungn0603-code
+이 저장소에서 Gyunam Moon이 만든 코드, 화면 디자인, 문서의 권리는 Gyunam Moon에게 있습니다.
+미리 서면으로 허락받지 않은 복제, 수정, 배포, 상업적 이용을 금지합니다.
+저작권법과 GitHub 이용약관이 허용하는 이용(열람, GitHub 안에서의 포크 등)은 그대로 가능합니다.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+다음은 위 권리 표시의 대상이 아닙니다.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+- 상명대학교의 학사 규정, 공지, 교육과정 자료와 캠퍼스 사진(`public/campus.jpg`): 권리는 상명대학교 등 원래 권리자에게 있습니다.
+- 오픈소스 패키지와 옮겨 온 코드(shadcn/ui, stageshow 등): 각자의 라이선스를 따릅니다.
+- 2026-12-07부터 이 파일이 바뀌기 전까지 MIT 라이선스로 공개한 버전: 그 버전에는 MIT 조건이 계속 적용됩니다.
