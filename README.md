@@ -257,4 +257,4 @@ Claude Code로 개발했습니다. Claude Code는 개발 도구로, 브랜치·�
 
 ## 라이선스
 
-© 2026 gyunam. All rights reserved. 허락 없이 복제·수정·배포할 수 없습니다. 학교 자료와 오픈소스는 원래 권리자의 조건을 따릅니다([LICENSE](LICENSE)).
+© 2026 Gyunam Moon. All rights reserved. 허락 없이 복제·수정·배포할 수 없습니다. 학교 자료와 오픈소스는 원래 권리자의 조건을 따릅니다([LICENSE](LICENSE)).
