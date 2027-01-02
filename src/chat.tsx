@@ -52,6 +52,14 @@ function saveTurns(turns: ChatTurn[]) {
   } catch { /* 사생활 모드 등 저장 불가 무시 */ }
 }
 
+// 대화(내 성적이 담길 수 있다)와 공유 동의를 지운다. 로그아웃하거나 다른 학번으로 바뀔 때
+export function clearChat() {
+  try {
+    sessionStorage.removeItem(TURNS_KEY);
+    localStorage.removeItem(CONSENT_KEY);
+  } catch { /* 저장 불가 */ }
+}
+
 function loadConsent(): ConsentState | null {
   try {
     const raw = localStorage.getItem(CONSENT_KEY);

@@ -6,6 +6,7 @@ import { primaries, yearsOf, collegesOf, canExt } from './data.ts';
 import { termOrd, termLabel, termOptions, isPlanned, blank, modeOf, progName, roleText, canDeep, type Me, type PageProps } from './state.ts';
 import { useChecks } from './checks.tsx';
 import { MajorRows } from './join.tsx';
+import { clearChat } from './chat.tsx';
 import { ExtFields } from './major.tsx';
 import { ChevronRight, ClipboardCheck, Cloud, LogOut, Pencil, Shield, UserRound, type LucideIcon } from 'lucide-react';
 import { Page, Seg, Switch, Loading, LoginButtons, Modal, Box, InfoTable, Field, PillToggle, Confirm, OopsDialog, oopsOf, cn, type Oops } from './ui.tsx';
@@ -171,7 +172,7 @@ const NAME: Record<string, string> = { google: '구글', kakao: '카카오' };
 function Account({ s, dispatch, toast, acct, setAcct }: PageProps & AcctProps) {
   const [oops, setOops] = useState<Oops | null>(null);
   if (acct === undefined) return null;
-  const out = () => { if (acct) logout(); dispatch({ t: 'load', s: blank() }); setAcct(null); };
+  const out = () => { if (acct) logout(); clearChat(); dispatch({ t: 'load', s: blank() }); setAcct(null); };
   const del = async () => { try { await quit(); setAcct(null); toast('탈퇴했어요.'); } catch (x) { setOops(oopsOf(x)); } };
   return <>
     <OopsDialog oops={oops} onClose={() => setOops(null)} retry={del} />
