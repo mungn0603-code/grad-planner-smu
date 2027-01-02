@@ -6,7 +6,7 @@ import { rowsToEnrollments, guessLeaves } from './paste.ts';
 import { fromSmul, programId, type Student } from './student.ts';
 import { termOrd, termLabel, termOptions, isPlanned, norm, blank, toProfile, modeOf, type Major, type Me, type PageProps } from './state.ts';
 import { Loader2 } from 'lucide-react';
-import { Loading, LoginButtons, Box, BoxTitle, InfoTable, DataTable, Field, cn } from './ui.tsx';
+import { Page, Loading, LoginButtons, Box, BoxTitle, InfoTable, DataTable, Field, cn } from './ui.tsx';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
@@ -28,8 +28,8 @@ export const MajorRows = ({ ms }: { ms: Major[] }) => <>
 export function JoinPage({ s, dispatch, univ, ctx, acct }: PageProps & { acct: Acct | null | undefined }) {
   const [got, setGot] = useState<Got | null>(null), [pick, setPick] = useState('');
   // 체험 계정: 불러오면 확인 단계 없이 바로 저장하고 결과로 간다(quick). 홈에서 누르면 sessionStorage로 넘겨받는다
-  const [quick, setQuick] = useState(false), [dbusy, setDbusy] = useState(''), [derr, setDerr] = useState('');
-  const runDemo = (id: string) => { setDbusy(id); setDerr(''); getSmul(id, DEMO_PW).then(g => { setQuick(true); setGot(g); }, x => setDerr(x.message)).finally(() => setDbusy('')); };
+  const [quick, setQuick] = useState(false), [dbusy, setDbusy] = useState(() => { try { return sessionStorage.getItem('demo') ?? ''; } catch { return ''; } }), [derr, setDerr] = useState('');
+  const runDemo = (id: string) => { setDbusy(id); setDerr(''); getSmul(id, DEMO_PW).then(g => { setQuick(true); setGot(g); }, () => setDerr('체험 기록을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.')).finally(() => setDbusy('')); };
   useEffect(() => { let id: string | null = null; try { id = sessionStorage.getItem('demo'); sessionStorage.removeItem('demo'); } catch { /* 저장 불가 */ } if (id) runDemo(id); }, []); // eslint-disable-line
   const consent = !!s.consent;
   // 다른 학번을 불러오면 앞 학생의 기록·설정을 이어받지 않는다(동의 시각만 남긴다)
@@ -57,6 +57,8 @@ export function JoinPage({ s, dispatch, univ, ctx, acct }: PageProps & { acct: A
   };
   useEffect(() => { if (!quick || !got || !me || !program || !univ || !ctx) return; setQuick(false);
     const res = rowsToEnrollments(got.rows); if (res.header) save(res.es.map(e => (e.term ? e : { ...e, term: old.me.now }))); }, [quick, got, me, program, univ, ctx]); // eslint-disable-line
+  // 체험 계정을 불러오는 동안은 학번 입력 화면을 보이지 않는다
+  if (dbusy || (quick && (!univ || program))) return <Page title="체험 기록을 불러오는 중이에요" narrow><Loading /></Page>;
   const step = (on: boolean, t: string) => <span className={cn('rounded-full px-3 py-1 text-sm font-medium transition-colors', on ? 'bg-brand text-white' : 'bg-[#E6E8EC] text-muted-foreground')}>{t}</span>;
   return <div className="px-4 py-5 md:py-10"><div className="mx-auto grid max-w-5xl items-start gap-6 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
     <div className="hidden md:sticky md:top-[calc(var(--nav)+24px)] md:block"><BrandPanel /></div>
