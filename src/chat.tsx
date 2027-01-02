@@ -386,7 +386,7 @@ export function ChatPage(p: PageProps) {
       </div>
 
       <Box className="flex min-h-0 flex-1 flex-col overflow-hidden p-0 max-sm:p-0 md:h-[min(68dvh,640px)] md:flex-none">
-        <div ref={listRef} className="min-h-0 flex-1 space-y-3.5 overflow-y-auto overscroll-contain p-3 sm:space-y-4 sm:p-5">
+        <div ref={listRef} role="log" aria-label="챗봇 대화" className="min-h-0 flex-1 space-y-3.5 overflow-y-auto overscroll-contain p-3 sm:space-y-4 sm:p-5">
           {turns.length === 0 ? (
             <div className="px-1 py-5 text-center sm:py-6">
               <div className="mx-auto mb-3 grid size-12 place-items-center rounded-2xl bg-brand-50 text-brand">
@@ -559,6 +559,7 @@ export function ChatPage(p: PageProps) {
         >
           <input
             type="text"
+            aria-label="질문"
             value={input}
             onChange={e => setInput(e.target.value)}
             maxLength={500}
