@@ -248,7 +248,8 @@ export function ChatPage(p: PageProps) {
   };
 
   const toggleShare = (on: boolean) => {
-    const next: ConsentState = { mode: on ? 'full' : 'rules_only', hideModal: consent?.hideModal ?? true };
+    if (!consent) { setModalOpen(true); return; } // 고지를 보고 고르기 전에는 스위치로 켤 수 없다
+    const next: ConsentState = { mode: on ? 'full' : 'rules_only', hideModal: consent.hideModal };
     setConsent(next);
     saveConsent(next);
     p.toast(on ? '내 졸업현황 요약을 포함해 답변해요.' : '규정만 질문 모드로 전환했어요.');
@@ -577,7 +578,7 @@ export function ChatPage(p: PageProps) {
       </p>
 
       {/* 첫 진입 동의 팝업 · 공유 설정 상세 (ADR 0035 · 개인정보 보호법 제28조의8 국외 이전 고지 · ADR 0046 결정 5) */}
-      <Modal open={modalOpen} onClose={() => { if (consent) setModalOpen(false); }} title="내 졸업현황에 맞춰 답변해 드릴까요?">
+      <Modal open={modalOpen} onClose={() => { setModalOpen(false); setPendingAsk(null); }} title="내 졸업현황에 맞춰 답변해 드릴까요?">
         <div className="space-y-3 text-sm leading-relaxed text-ink">
           <p>
             정확한 안내를 위해 <strong>입학년도·학과·학점 요약·평점</strong>을 AI가 볼 수 있어요.
