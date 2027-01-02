@@ -581,7 +581,7 @@ export function ChatPage(p: PageProps) {
         <div className="space-y-3 text-sm leading-relaxed text-ink">
           <p>
             정확한 안내를 위해 <strong>입학년도·학과·학점 요약·평점</strong>을 AI가 볼 수 있어요.
-            학번·이름·성적표 원문은 보내지 않으며, 답변이 끝나면 바로 지워져요.
+            학번·이름·성적표 원문은 보내지 않아요.
           </p>
 
           <div>
@@ -598,10 +598,11 @@ export function ChatPage(p: PageProps) {
             {detailsOpen && (
               <div className="mt-2 space-y-2 rounded-xl bg-slate-50 p-3 text-[13px] text-muted-foreground">
                 <ul className="space-y-1">
-                  <li>• <b>전달 항목:</b> 입학년도, 학과, 전공제도, 영역별 이수·부족 학점 요약, 평점</li>
+                  <li>• <b>전달 항목:</b> 질문 내용, 입학년도, 학과, 전공제도, 영역별 이수·부족 학점 요약, 평점</li>
                   <li>• <b>전달되는 곳:</b> Google(미국), OpenRouter 및 AI 모델 제공사(미국), Cloudflare(글로벌)</li>
-                  <li>• <b>전달 방식·보관:</b> 질문 시 암호화하여 실시간 전달, 답변 후 즉시 삭제(학적 요약 서버 미저장)</li>
-                  <li>• <b>동의 거부 안내:</b> 동의하지 않아도 &lsquo;규정만 질문하기&rsquo;로 챗봇을 이용할 수 있어요.</li>
+                  <li>• <b>전달 방식:</b> 질문할 때마다 암호화하여 전달</li>
+                  <li>• <b>저장 항목:</b> 답변 개선을 위해 질문 내용, 학과, 입학년도, 답변 평가를 저장해요. 학점 요약과 평점은 저장하지 않아요.</li>
+                  <li>• <b>동의 거부 안내:</b> 동의하지 않아도 &lsquo;규정만 질문하기&rsquo;로 챗봇을 이용할 수 있어요. 이때는 질문 내용만 전달돼요.</li>
                 </ul>
                 {previewSummary && (
                   <div className="border-t border-line-2 pt-2.5 text-xs text-ink">
