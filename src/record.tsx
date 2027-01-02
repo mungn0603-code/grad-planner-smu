@@ -4,7 +4,7 @@ import { Fragment, useState } from 'react';
 import { Download, Plus } from 'lucide-react';
 import type { Item } from '../engine/audit.ts';
 import { termOrd, termLabel, termOptions, gpaText, type PageProps, type State, type Action } from './state.ts';
-import { Page, Loading, Caret, Modal, Swipe, Box, Empty, Pill, Cat, CR, TermCard, Collapsible, CollapsibleContent, CollapsibleTrigger, cn, type Tone } from './ui.tsx';
+import { Page, Loading, Caret, Modal, Swipe, Box, Empty, Pill, Confirm, Cat, CR, TermCard, Collapsible, CollapsibleContent, CollapsibleTrigger, cn, type Tone } from './ui.tsx';
 import { AddCourse } from './my.tsx';
 import { byYear } from './years.ts';
 import { Button } from '@/components/ui/button';
@@ -93,7 +93,9 @@ export function RecordPage(p: PageProps) {
         <span className="text-muted-foreground">학수번호 {it.code ?? '—'}{e?.src ? ` · ${e.src === 'transfer' ? '편입 인정' : '학점교류'}` : ''}{e?.lump ? ' · 일괄' : ''}</span>
         <span className="flex flex-wrap gap-1.5">{mine && <TermSelect s={s} i={it.i} dispatch={dispatch} />}
           {!it.out && <Button variant="outline" size="sm" onClick={() => dispatch({ t: 'edit', i: it.i, v: { planned: e?.planned ? undefined : true } })}>{e?.planned ? '이수로 바꾸기' : '이수 예정으로 바꾸기'}</Button>}
-          <Button variant="destructive" size="sm" onClick={del}>삭제</Button></span>
+          {mine ? <Button variant="destructive" size="sm" onClick={del}>삭제</Button>
+            : <Confirm title={`'${it.name}' 삭제할까요?`} action="삭제" danger onAction={del} desc="이수 현황과 졸업요건 계산에서 빠져요."
+              trigger={<Button variant="destructive" size="sm">삭제</Button>} />}</span>
       </div>}</div>;
     // 밀어서 빼기는 이수 예정 과목만(이수한 기록은 실수로 지우지 않게 눌러서 연 칸에서만 삭제)
     return mine ? <Swipe key={it.i} label="빼기" tone="del" onAct={del}>{row}</Swipe> : <Fragment key={it.i}>{row}</Fragment>; };

@@ -168,7 +168,7 @@ function describe(c: LocalCourse): string {
   return `${when}, **${cr}**, ${g}${note}`;
 }
 
-const SOURCE_NOTE = '앱에 저장된 내 수강 기록 기준이에요. 샘물 기록과 다르면 플래너에서 다시 가져와 주세요.';
+const SOURCE_NOTE = '앱에 저장된 내 수강 기록 기준이에요. 샘물 기록과 다르면 이수 현황에서 다시 가져와 주세요.';
 
 /**
  * 과목별 내 기록 질문이면 답을 만들고, 아니면 null(서버로 보냄).
@@ -182,7 +182,7 @@ export function answerCourseQuestion(question: string, records: readonly LocalCo
   const { courses, missingName } = matchCourses(q, records);
   if (courses.length === 0) {
     if (!missingName) return null;
-    return `내 수강 기록에서 **${missingName}** 과목을 찾지 못했어요.\n아직 듣지 않았거나 다른 이름으로 저장됐을 수 있어요. 플래너에서 샘물 기록을 다시 가져와 확인해 주세요.`;
+    return `내 수강 기록에서 **${missingName}** 과목을 찾지 못했어요.\n아직 듣지 않았거나 다른 이름으로 저장됐을 수 있어요. 이수 현황에서 샘물 기록을 다시 가져와 확인해 주세요.`;
   }
 
   if (courses.length === 1) {

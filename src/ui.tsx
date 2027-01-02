@@ -61,10 +61,10 @@ export const TermCard = ({ className, ...p }: ComponentProps<'section'>) =>
 // 이름·값 두 칸 표(가져온 정보 확인·마이페이지 학적)
 export const InfoTable = ({ children, className }: { children: ReactNode; className?: string }) =>
   <table className={cn('w-full text-[15px] [&_ol]:list-decimal [&_ol]:pl-5 [&_td]:border-b [&_td]:border-line-2 [&_td]:py-3 [&_td]:align-top [&_td:first-child]:w-28 [&_td:first-child]:pr-3 [&_td:first-child]:whitespace-nowrap [&_td:first-child]:text-muted-foreground [&_tr:last-child_td]:border-0', className)}><tbody>{children}</tbody></table>;
-// 데이터 표(과목 목록): 머리 회색, 줄 구분선, 가로로 넘치면 표 안에서 밀기
+// 데이터 표(과목 목록): 머리 회색(세로로 밀어도 고정), 줄 구분선, 가로·세로로 넘치면 표 안에서 밀기
 export const DataTable = ({ head, children, className }: { head: ReactNode[]; children: ReactNode; className?: string }) =>
-  <div className={cn('overflow-auto rounded-xl border border-line', className)}><table className="w-full text-sm tabular-nums [&_td]:border-t [&_td]:border-line-2 [&_td]:px-3 [&_td]:py-2.5 [&_td]:text-center [&_td]:whitespace-nowrap [&_tbody_tr:hover]:bg-brand-50/50">
-    <thead className="bg-slate-50 text-[13px] text-muted-foreground"><tr>{head.map((h, i) => <th key={i} className="px-3 py-2.5 font-semibold whitespace-nowrap">{h}</th>)}</tr></thead><tbody>{children}</tbody></table></div>;
+  <div className={cn('max-h-[60dvh] overflow-auto rounded-xl border border-line', className)}><table className="w-full text-sm tabular-nums [&_td]:border-t [&_td]:border-line-2 [&_td]:px-3 [&_td]:py-2.5 [&_td]:text-center [&_td]:whitespace-nowrap [&_tbody_tr:hover]:bg-brand-50/50">
+    <thead className="sticky top-0 z-1 bg-slate-50 text-[13px] text-muted-foreground"><tr>{head.map((h, i) => <th key={i} className="px-3 py-2.5 font-semibold whitespace-nowrap">{h}</th>)}</tr></thead><tbody>{children}</tbody></table></div>;
 // 이름 + 입력 칸
 export const Field = ({ label, hint, className, children }: { label: ReactNode; hint?: ReactNode; className?: string; children: ReactNode }) =>
   <label className={cn('flex min-w-0 flex-col gap-1.5 text-sm font-medium text-muted-foreground', className)}>{label}{hint && <small className="-mt-1 text-[13px] font-normal">{hint}</small>}{children}</label>;

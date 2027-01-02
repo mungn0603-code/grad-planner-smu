@@ -14,7 +14,7 @@ import { ResultPage } from './reqs.tsx';
 import { PlanPage } from './plan.tsx';
 import { RecordPage } from './record.tsx';
 import { MyPage } from './my.tsx';
-import { ChatPage } from './chat.tsx';
+import { ChatPage, clearChat } from './chat.tsx';
 import { AdminPage } from './admin.tsx';
 import { start, push, nudge, type Acct } from './account.ts';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
@@ -59,6 +59,9 @@ const pageOf = (): Page => { const h = location.hash.replace(/^#\/?/, ''); retur
 function App() {
   const [s, dispatch] = useReducer(reduce, undefined, init);
   useEffect(() => store.set(KEY, JSON.stringify(s)), [s]);
+  // 다른 학번으로 바뀌면(로그아웃·계정 기록·샘물 가져오기) 앞 학생의 챗봇 대화와 공유 동의를 지우고, 열려 있는 챗봇 화면도 새로 그린다
+  const prevSno = useRef(s.me.sno), [chatKey, setChatKey] = useState(0);
+  useEffect(() => { const was = prevSno.current; prevSno.current = s.me.sno; if (was && was !== s.me.sno) { clearChat(); setChatKey(k => k + 1); } }, [s.me.sno]);
 
   // ── 계정(구글·카카오, ADR 0029): undefined = 확인 중, null = 로그인 안 함. 로그인돼 있으면 계정 저장값을 불러오고, 바뀌면 1.5초 뒤 올린다 ──
   // 막 로그인했는데 이 기기와 계정 모두에 내용이 있으면 고를 때까지(ask) 올리지 않는다. 그 밖에는 계정 저장값이 이긴다
@@ -170,7 +173,7 @@ function App() {
         <span className="min-w-[200px] flex-1 max-sm:pr-8">로그인하면 다른 기기에서도 이어서 볼 수 있어요.</span><LoginButtons className="max-sm:w-full" />
         <Button variant="ghost" size="icon-sm" className="text-muted-foreground max-sm:absolute max-sm:top-2 max-sm:right-2" aria-label="닫기" onClick={() => { nudge.off(); setSkip(true); }}><Icon id="x" className="size-4" /></Button></div>}
       {page === '' ? <HomePage start={s.es.length ? '#/result' : '#/join'} />
-        : page === 'join' ? <JoinPage {...props} acct={acct} /> : page === 'result' ? <ResultPage {...props} /> : page === 'plan' ? <PlanPage {...props} /> : page === 'chat' ? <ChatPage {...props} /> : page === 'record' ? <RecordPage {...props} />
+        : page === 'join' ? <JoinPage {...props} acct={acct} /> : page === 'result' ? <ResultPage {...props} /> : page === 'plan' ? <PlanPage {...props} /> : page === 'chat' ? <ChatPage key={chatKey} {...props} /> : page === 'record' ? <RecordPage {...props} />
         : page === 'my' ? <MyPage {...props} acct={acct} setAcct={setAcct} /> : page === 'admin' ? <AdminPage toast={toast} /> : <TermsPage />}
     </main>
     {/* 휴대폰: 주 메뉴를 아래 탭바로(Material 내비게이션 바·iOS 탭바, 3~5개 목적지) */}

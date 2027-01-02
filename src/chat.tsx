@@ -52,6 +52,14 @@ function saveTurns(turns: ChatTurn[]) {
   } catch { /* 사생활 모드 등 저장 불가 무시 */ }
 }
 
+// 대화(내 성적이 담길 수 있다)와 공유 동의를 지운다. 로그아웃하거나 다른 학번으로 바뀔 때
+export function clearChat() {
+  try {
+    sessionStorage.removeItem(TURNS_KEY);
+    localStorage.removeItem(CONSENT_KEY);
+  } catch { /* 저장 불가 */ }
+}
+
 function loadConsent(): ConsentState | null {
   try {
     const raw = localStorage.getItem(CONSENT_KEY);
@@ -240,7 +248,8 @@ export function ChatPage(p: PageProps) {
   };
 
   const toggleShare = (on: boolean) => {
-    const next: ConsentState = { mode: on ? 'full' : 'rules_only', hideModal: consent?.hideModal ?? true };
+    if (!consent) { setModalOpen(true); return; } // 고지를 보고 고르기 전에는 스위치로 켤 수 없다
+    const next: ConsentState = { mode: on ? 'full' : 'rules_only', hideModal: consent.hideModal };
     setConsent(next);
     saveConsent(next);
     p.toast(on ? '내 졸업현황 요약을 포함해 답변해요.' : '규정만 질문 모드로 전환했어요.');
@@ -377,7 +386,7 @@ export function ChatPage(p: PageProps) {
       </div>
 
       <Box className="flex min-h-0 flex-1 flex-col overflow-hidden p-0 max-sm:p-0 md:h-[min(68dvh,640px)] md:flex-none">
-        <div ref={listRef} className="min-h-0 flex-1 space-y-3.5 overflow-y-auto overscroll-contain p-3 sm:space-y-4 sm:p-5">
+        <div ref={listRef} role="log" aria-label="챗봇 대화" className="min-h-0 flex-1 space-y-3.5 overflow-y-auto overscroll-contain p-3 sm:space-y-4 sm:p-5">
           {turns.length === 0 ? (
             <div className="px-1 py-5 text-center sm:py-6">
               <div className="mx-auto mb-3 grid size-12 place-items-center rounded-2xl bg-brand-50 text-brand">
@@ -550,6 +559,7 @@ export function ChatPage(p: PageProps) {
         >
           <input
             type="text"
+            aria-label="질문"
             value={input}
             onChange={e => setInput(e.target.value)}
             maxLength={500}
@@ -563,12 +573,17 @@ export function ChatPage(p: PageProps) {
         </form>
       </Box>
 
+      {/* 휴대폰 챗봇은 화면 높이를 꽉 채워 아래 푸터(main.tsx)가 없으므로 여기에 줄여 둔다(키보드·가로 화면처럼 낮으면 대화 칸을 위해 숨김) */}
+      <p className="mt-2 shrink-0 text-center text-[11px] leading-snug text-muted-foreground md:hidden [@media(max-height:500px)]:hidden">
+        <a href="#/terms" className="underline underline-offset-2">이용안내</a> · © 2026 Gyunam Moon. All rights reserved.<br />학교 자료의 권리는 상명대학교에 있습니다.
+      </p>
+
       {/* 첫 진입 동의 팝업 · 공유 설정 상세 (ADR 0035 · 개인정보 보호법 제28조의8 국외 이전 고지 · ADR 0046 결정 5) */}
-      <Modal open={modalOpen} onClose={() => { if (consent) setModalOpen(false); }} title="내 졸업현황에 맞춰 답변해 드릴까요?">
+      <Modal open={modalOpen} onClose={() => { setModalOpen(false); setPendingAsk(null); }} title="내 졸업현황에 맞춰 답변해 드릴까요?">
         <div className="space-y-3 text-sm leading-relaxed text-ink">
           <p>
             정확한 안내를 위해 <strong>입학년도·학과·학점 요약·평점</strong>을 AI가 볼 수 있어요.
-            학번·이름·성적표 원문은 보내지 않으며, 답변이 끝나면 바로 지워져요.
+            학번·이름·성적표 원문은 보내지 않아요.
           </p>
 
           <div>
@@ -585,10 +600,11 @@ export function ChatPage(p: PageProps) {
             {detailsOpen && (
               <div className="mt-2 space-y-2 rounded-xl bg-slate-50 p-3 text-[13px] text-muted-foreground">
                 <ul className="space-y-1">
-                  <li>• <b>전달 항목:</b> 입학년도, 학과, 전공제도, 영역별 이수·부족 학점 요약, 평점</li>
+                  <li>• <b>전달 항목:</b> 질문 내용, 입학년도, 학과, 전공제도, 영역별 이수·부족 학점 요약, 평점</li>
                   <li>• <b>전달되는 곳:</b> Google(미국), OpenRouter 및 AI 모델 제공사(미국), Cloudflare(글로벌)</li>
-                  <li>• <b>전달 방식·보관:</b> 질문 시 암호화하여 실시간 전달, 답변 후 즉시 삭제(학적 요약 서버 미저장)</li>
-                  <li>• <b>동의 거부 안내:</b> 동의하지 않아도 &lsquo;규정만 질문하기&rsquo;로 챗봇을 이용할 수 있어요.</li>
+                  <li>• <b>전달 방식:</b> 질문할 때마다 암호화하여 전달</li>
+                  <li>• <b>저장 항목:</b> 답변 개선을 위해 질문 내용, 학과, 입학년도, 답변 평가를 저장해요. 학점 요약과 평점은 저장하지 않아요.</li>
+                  <li>• <b>동의 거부 안내:</b> 동의하지 않아도 &lsquo;규정만 질문하기&rsquo;로 챗봇을 이용할 수 있어요. 이때는 질문 내용만 전달돼요.</li>
                 </ul>
                 {previewSummary && (
                   <div className="border-t border-line-2 pt-2.5 text-xs text-ink">

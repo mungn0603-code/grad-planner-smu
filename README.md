@@ -204,7 +204,8 @@ GitHub Actions 비밀값 `ANDROID_KEYSTORE`·`ANDROID_KEYSTORE_PASSWORD`는 Andr
 | [검증 기준](docs/VERIFICATION.md) | 학사 용어와 규칙, 시나리오별 확인 방법(자동·수동), 다루지 않는 경우, 검산 대조표 |
 | [설계 결정 기록](docs/decisions/README.md) | 결정마다 근거와 검토한 대안 (ADR). 처음이라면 맨 위 다섯 개부터 |
 | [구현 기록](docs/ARCHITECTURE.md) | 첫 버전의 설계·검증 기록 |
-| [최근 작업 정리](docs/handoff/2026-12-31-chatbot-quality.md) | 챗봇 검색·답변 개선, 운영 DB 적용, 남은 일 |
+| [최근 작업 정리](docs/handoff/2027-01-02-screen-and-chat-fixes.md) | 화면 넓어짐·챗봇 안내·체험 계정 수정, 남은 일 |
+| [챗봇 개선 작업 정리](docs/handoff/2026-12-31-chatbot-quality.md) | 챗봇 검색·답변 개선, 운영 DB 적용, 남은 일 |
 | [3차 피드백 작업 정리](docs/handoff/2026-12-29-feedback-3.md) | 3차 피드백 반영과 전체 점검 |
 | [12월 중순 작업 정리](docs/handoff/2026-12-18-recent-updates.md) | 재수강 개편, 상태 표시, 조기졸업, 여러 기기 저장 |
 | [챗봇 운영 핸드오프](docs/handoff/2026-12-08-chatbot-ops.md) | 학사 챗봇 운영 가동 현황·DB 적재·환경 변수 키 위치 |

@@ -301,7 +301,7 @@ export function Reqs({ props, a, profile, ctx, es, plan, calc }: { props: PagePr
     {cards.length > 0 && <div className="-mb-5 flex justify-end"><NativeSelect size="sm" className="w-auto" aria-label="정렬" value={by}
       onChange={e => { const v = e.target.value as 'area' | 'status'; setBy(v); try { localStorage.setItem(SORT_KEY, v); } catch { /* 저장 못 해도 이번 화면엔 반영 */ } }}>
       <option value="area">영역별</option><option value="status">부족한 순</option></NativeSelect></div>}
-    {shown.map(([l, cs]) => cs.length > 0 && <section key={l}><GroupHead n={head(cs)}>{l}</GroupHead><div className="grid gap-2.5">{cs.map(row)}</div></section>)}
+    {shown.map(([l, cs]) => cs.length > 0 && <section key={l}><GroupHead n={head(cs)}>{l}</GroupHead><div className="grid grid-cols-1 gap-2.5">{cs.map(row)}</div></section>)}
     {!!tracks.length && <section><GroupHead n="SM-CDR · 선택">진로 트랙 인증</GroupHead>
       {(() => { const mine = tracks.filter(g => s.me.tracks.includes(g.id)), list = mine.length ? mine : tracks;
         const tc: Card = { key: 'tracks', title: '진로 트랙 인증(SM-CDR)', rs: list.map(g => ({ r: g.result, program: g.id, title: univ.programs[g.id]?.name })) };
