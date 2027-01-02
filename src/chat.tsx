@@ -563,6 +563,11 @@ export function ChatPage(p: PageProps) {
         </form>
       </Box>
 
+      {/* 휴대폰 챗봇은 화면 높이를 꽉 채워 아래 푸터(main.tsx)가 없으므로 여기에 줄여 둔다(키보드·가로 화면처럼 낮으면 대화 칸을 위해 숨김) */}
+      <p className="mt-2 shrink-0 text-center text-[11px] leading-snug text-muted-foreground md:hidden [@media(max-height:500px)]:hidden">
+        <a href="#/terms" className="underline underline-offset-2">이용안내</a> · © 2026 Gyunam Moon. All rights reserved.<br />학교 자료의 권리는 상명대학교에 있습니다.
+      </p>
+
       {/* 첫 진입 동의 팝업 · 공유 설정 상세 (ADR 0035 · 개인정보 보호법 제28조의8 국외 이전 고지 · ADR 0046 결정 5) */}
       <Modal open={modalOpen} onClose={() => { if (consent) setModalOpen(false); }} title="내 졸업현황에 맞춰 답변해 드릴까요?">
         <div className="space-y-3 text-sm leading-relaxed text-ink">
